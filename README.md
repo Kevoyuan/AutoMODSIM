@@ -47,6 +47,10 @@ flowchart LR
 
 The inner search can sample random candidates, use a fixed procedural geometry, poll coordinate directions, or refine a sampled design using FEM cell energy. The deterministic outer agent switches search algorithms, records a hypothesis, and compares results. A terminal coding agent can replace the entire proposal function in a temporary workspace and receives actual per-proposal development metrics and failures. The optional `automodsim-codex-editor` CLI adapter is available for authenticated Codex installations; a live model-driven experiment remains unverified. The initial strategy lives in the checkout's design.py. [Research brief](program.md) · [Coding-agent interface](docs/agent_interface.md)
 
+## Optional pretrained neural generation
+
+The inference-only OAT adapter uses official pretrained diffusion/autoencoder checkpoints, archives raw topology fields, and evaluates projected 2D and extruded 3D geometries with the existing FEM solver. It can independently cross-check the 3D mesh volume using PhysicsNeMo. This is a separate neural backend; no weights or training data are bundled. Actual CPU inference is subject to the dedicated integration workflow. [Installation, provenance and limits](docs/pretrained_generation.md).
+
 ## Fair comparison protocol
 
 ```sh

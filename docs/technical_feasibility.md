@@ -11,3 +11,7 @@
 For the optional backend, try installing the physicsnemo extra in a separate supported environment. Then run the explicit volume probe against the CPU reference. Reproducing the original TopoDiff workflow requires its conditioning data, compatible code and three authorized checkpoint files. A future adapter should record checksums and model version, reproduce the original sampler output, align the physical boundary and load channels, and independently validate the projected field. Feeding an already registered density field through the local projection has a test. No native 3D pretrained generator is part of this release.
 
 [Original TopoDiff sampler](https://github.com/francoismaze/topodiff/blob/main/scripts/topodiff_sample.py) · [Pretrained model project](https://decode.mit.edu/projects/topodiff/) · [NVIDIA recipe](https://docs.nvidia.com/physicsnemo/26.11/physicsnemo/examples/generative/topodiff/README.html)
+
+## OAT pretrained integration
+
+The new optional OAT adapter targets official Hub safetensors and a pinned upstream code revision. It uses the official conditional DDIM pipeline and explicit independent 2D/3D FEM projection. Refer to [the model integration guide](pretrained_generation.md) and dedicated workflow for actual inference evidence. TopoDiff's original CUDA and checkpoint-compatibility limitations remain unchanged. The earlier PhysicsNeMo installation failure was resolved for the Linux implicit meshing workflow; see [verified results](physicsnemo_integration.md).
