@@ -95,3 +95,7 @@ The CPU solver covers static, small-strain isotropic elasticity. Its regular vox
 [Technical article](article/README.md) · [Implementation and test report](docs/implementation_report.md) · [Architecture](docs/architecture.md) · [Numerical methods](docs/numerical_methods.md) · [Benchmarks](docs/benchmark_design.md) · [Sources and licensing](docs/references.md)
 
 Original repository code is released under the [MIT License](LICENSE).
+
+## Live LLM algorithm discovery (optional)
+
+The local CPU coding-model editor proposes new ranking and material-swap formulas from actual FEM evidence. A restricted compiler produces strategy source, and the existing controller accepts or rejects it against the fixed reference suite. No API key, training or GPU is required by this optional path. See [the live research protocol](docs/live_llm_discovery.md) and its workflow for actual execution status.

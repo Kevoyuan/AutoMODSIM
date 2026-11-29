@@ -18,7 +18,7 @@ generative = [
     "huggingface_hub>=0.34,<1", "safetensors>=0.5",
     "einops", "transformers>=4.50,<5", "matplotlib>=3.8", "tqdm",
 ]
-llm = []
+llm = ["torch>=2.6,<3", "transformers>=4.50,<5", "huggingface_hub>=0.34,<1", "safetensors>=0.5"]
 [project.scripts]
 automodsim = "automodsim.cli:main"
 automodsim-codex-editor = "automodsim.codex_editor:main"
@@ -26,6 +26,7 @@ automodsim-implicit = "automodsim.implicit:main"
 automodsim-implicit-research = "automodsim.implicit_research:main"
 automodsim-oat = "automodsim.pretrained_oat:main"
 automodsim-neural-research = "automodsim.neural_research:main"
+automodsim-local-editor = "automodsim.local_editor:main"
 [tool.setuptools.packages.find]
 include = ["automodsim*"]
 [tool.setuptools.package-data]
