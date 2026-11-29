@@ -38,10 +38,21 @@ flowchart LR
 | `automodsim optimize --case cantilever_3d --strategy numerical --budget 20 --out runs/num` | Optimize one design with a bounded coordinate search |
 | `automodsim research --agent heuristic --iterations 5 --fem-budget 100 --out runs/research` | Compare algorithm revisions across cases and seeds |
 | `automodsim report --out runs/research` | Plot fields, convergence, decisions and costs from saved results |
-| `automodsim validate --out runs/research` | Apply the frozen winner once to the final suite |
+| `automodsim validate --out runs/research` | Apply the frozen winner once to the original final suite |
+| `automodsim compare --research-run runs/research --out runs/comparison` | Compare the frozen winner and four baselines on expanded held-out cases with matched proposal and FEM-call budgets |
 | `automodsim check-integrations` | Attempt a PhysicsNeMo-Mesh CPU volume check and report optional model status |
 
 The inner search can sample random candidates, use a fixed procedural geometry, poll coordinate directions, or refine a sampled design using FEM cell energy. The deterministic outer agent switches search algorithms, records a hypothesis, and compares results. A terminal coding agent can replace the entire proposal function in a temporary workspace and receives actual per-proposal development metrics and failures. The optional `automodsim-codex-editor` CLI adapter is available for authenticated Codex installations; a live model-driven experiment remains unverified. The initial strategy lives in the checkout's design.py. [Research brief](program.md) · [Coding-agent interface](docs/agent_interface.md)
+
+## Fair comparison protocol
+
+```sh
+automodsim research --out runs/frozen
+automodsim compare --research-run runs/frozen --suite heldout \
+  --mode both --budget 5 --max-proposals 25 --out runs/heldout
+```
+
+All four built-in strategies and the optional accepted algorithm receive the same case/seed pairs. Proposal-matched runs charge every proposal, while FEM-matched runs stop at the same charged solve count, subject to a finite proposal cap. Incomplete runs and cases without feasible designs are not credited with an aggregate score. The comparison saves source snapshots, per-case traces, best geometries and JSON/TSV summaries. Historical research runs must be reproduced at the current revision before comparison because their evaluator hashes differ. [Protocol](docs/evaluation_protocol.md)
 
 ## What the reference run found
 

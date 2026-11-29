@@ -50,6 +50,7 @@ def fingerprints() -> dict:
         "strategies.py",
         "cli.py",
         "worker.py",
+        "comparison.py",
     )
     return {
         name: hashlib.sha256((PACKAGE / name).read_bytes()).hexdigest()
@@ -116,13 +117,18 @@ def time_limit(deadline):
         signal.signal(signal.SIGALRM, previous)
 
 
-def episode(problem, seed, budget, source, folder, deadline):
+def episode(problem, seed, budget, source, folder, deadline, *, fem_limit=None):
+    """Run at most budget proposals, optionally stopping at a charged FEM-call cap."""
+    if budget < 1 or (fem_limit is not None and fem_limit < 1):
+        raise ValueError("episode budgets must be positive")
     folder.mkdir()
-    trace, best = [], None
+    trace, best, charged = [], None, 0
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         (work / "design.py").write_text(source)
         for step in range(budget):
+            if fem_limit is not None and charged >= fem_limit:
+                break
             row = {"step": step, "fem_calls": 0, "feasible": False}
             trace.append(row)
             request = dict(
@@ -145,8 +151,11 @@ def episode(problem, seed, budget, source, folder, deadline):
                 from .problems import validate
 
                 mask = validate(problem, proposal["mask"])
-                row["fem_calls"] = 1
                 with time_limit(deadline):
+                    # Invalid geometry does not consume a solve. A solver attempt,
+                    # including a numerical failure, consumes one charged call.
+                    charged += 1
+                    row["fem_calls"] = 1
                     metrics, fields = evaluate(problem, mask)
                 row.update(metrics)
                 if metrics["feasible"] and (
