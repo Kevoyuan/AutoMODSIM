@@ -13,13 +13,18 @@ license = {file = "LICENSE"}
 dev = ["pytest>=8"]
 visualization = ["matplotlib>=3.8"]
 physicsnemo = ["nvidia-physicsnemo==2.3.0"]
-generative = []
+generative = [
+    "torch>=2.6,<3", "torchvision", "diffusers>=0.35,<0.37",
+    "huggingface_hub>=0.34,<1", "safetensors>=0.5",
+    "einops", "transformers>=4.50,<5", "matplotlib>=3.8", "tqdm",
+]
 llm = []
 [project.scripts]
 automodsim = "automodsim.cli:main"
 automodsim-codex-editor = "automodsim.codex_editor:main"
 automodsim-implicit = "automodsim.implicit:main"
 automodsim-implicit-research = "automodsim.implicit_research:main"
+automodsim-oat = "automodsim.pretrained_oat:main"
 [tool.setuptools.packages.find]
 include = ["automodsim*"]
 [tool.setuptools.package-data]
