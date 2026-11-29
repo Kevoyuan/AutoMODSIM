@@ -34,3 +34,22 @@ The output directory includes resolved checkpoint hashes, conditions, raw and al
 ## Verification
 
 The optional GitHub Actions workflow attempts an actual checkpoint download, strict model loading, conditional CPU sampling and independent FEM/PhysicsNeMo volume evaluation. It is not part of the lightweight core CI. Until its complete run succeeds, mark neural inference as runtime-unverified. Download, model API, license or memory problems must be reported rather than silently substituted. TopoDiff CPU inference, native 3D pretrained generation and integration into the mutable outer research loop remain future work.
+
+## Verified PR #6 inference
+
+The Linux CPU workflow loaded the real checkpoints (NFAE 58,977,926 parameters, LDM 677,910,147 parameters). One sample at five DDIM steps took 11.148 s, excluding model load. OAT vs random projected 3D compliance was 1.062324 vs 0.346638 N mm, respectively, at the same 64.583% discrete material fraction. Both had a 186 mm³ PhysicsNeMo mesh volume check. The neural sample was worse, not a positive result. [Verified workflow](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46313501640).
+
+## Fixed-pool neural autoresearch
+
+The next research task freezes both pretrained and seeded random candidates before any FEM evaluation. Official model revisions are pinned to the successful run. Generation and projection cost is recorded separately from the solver budget; every algorithm sees the same pool, and the same exact material cap and 3D solver. The engine allows selecting a candidate or a single material swap from a previously evaluated design. Raw model fields, aligned fields, masks and their checksums are retained. The loader rechecks hashes and reproduces alignment/projection. This is an integrity/reproducibility mechanism, not a secure proof of third-party inference.
+
+```sh
+automodsim-neural-research pool --upstream /tmp/oat --out runs/neural-pool \
+  --count 3 --steps 5 --seeds 11 29
+automodsim-neural-research research --pool runs/neural-pool --out runs/neural-research \
+  --budget 2 --iterations 4 --total-fem 16
+```
+
+The four human-authored policies are random-density selection, neural-density selection, mixed-source approximate bending-stiffness ranking, and ranking followed by an energy-guided material swap. Every revision must complete the same FEM budget per seed and obtain a feasible result in every group to receive a score. A duplicate/invalid geometry consumes a proposal but not a solve and causes the fixed-budget episode to be incomplete. Mean best 3D compliance is minimized. The external coding-editor contract can change the selection/refinement algorithm; use `--agent-env HOME --agent-env CODEX_HOME --agent-command automodsim-codex-editor` after the research options. Live LLM invocation remains unverified.
+
+The shared pool uses a single engineering problem with multiple development seeds, not independent held-out geometry. The proxy does not run FEM and is not guaranteed accurate. The fixed pool excludes new model sampling during the outer loop, so this is not diffusion-sampler research or physics-gradient guidance. All methods share the upfront neural generation cost for this comparison; a random-only standalone method need not incur it. No statistical superiority or native 3D neural generation is claimed. The optional CI executes a real multi-sample pool and all four policies; check the new run before claiming verified results.
