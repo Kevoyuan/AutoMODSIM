@@ -44,6 +44,10 @@ def main() -> int:
             sub.add_argument("--experiment-seconds", type=int, default=90)
             sub.add_argument("--patience", type=int, default=5)
             sub.add_argument("--design", type=Path)
+            sub.add_argument(
+                "--agent-env", action="append", default=[], metavar="NAME",
+                help="Forward an environment variable to the coding editor only; repeat as needed.",
+            )
             sub.add_argument("--agent-command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     if args.command == "prepare":
@@ -118,6 +122,10 @@ def main() -> int:
     else:
         if (args.agent == "coding") != bool(args.agent_command):
             parser.error("coding mode requires --agent-command")
+        if args.agent_env and args.agent != "coding":
+            parser.error("--agent-env requires coding mode")
+        if any(not name.isidentifier() for name in args.agent_env):
+            parser.error("--agent-env takes variable names, not values")
         default_design = Path("design.py")
         initial = args.design or (default_design if default_design.exists() else None)
         result = run(
@@ -130,6 +138,7 @@ def main() -> int:
             args.agent_command,
             initial,
             args.experiment_seconds,
+            agent_env=args.agent_env,
         )
         if args.command == "demo" and result["winner"]:
             try:

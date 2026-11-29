@@ -17,6 +17,7 @@ generative = []
 llm = []
 [project.scripts]
 automodsim = "automodsim.cli:main"
+automodsim-codex-editor = "automodsim.codex_editor:main"
 [tool.setuptools.packages.find]
 include = ["automodsim*"]
 [tool.setuptools.package-data]

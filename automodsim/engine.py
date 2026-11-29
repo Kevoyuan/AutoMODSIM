@@ -57,7 +57,7 @@ def fingerprints() -> dict:
     }
 
 
-def invoke(command, work, deadline, data=None):
+def invoke(command, work, deadline, data=None, *, extra_env=(), redact_failure=False):
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError("wall-clock budget exhausted")
@@ -66,6 +66,11 @@ def invoke(command, work, deadline, data=None):
         for k in ("PATH", "SYSTEMROOT", "TMPDIR", "LANG")
         if k in os.environ
     }
+    # Only the explicitly selected editor receives additional environment values.
+    # Proposal workers never receive this allowlist.
+    for name in extra_env:
+        if name in os.environ:
+            env[name] = os.environ[name]
     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", PYTHONNOUSERSITE="1")
     with subprocess.Popen(
         command,
@@ -84,6 +89,8 @@ def invoke(command, work, deadline, data=None):
             except ProcessLookupError:
                 pass
         if p.returncode:
+            if redact_failure:
+                raise ValueError(f"external editor exited with status {p.returncode}")
             raise ValueError(
                 stderr.decode(errors="replace")[-1500:] or f"worker exit {p.returncode}"
             )
@@ -153,6 +160,9 @@ def episode(problem, seed, budget, source, folder, deadline):
                     )
                     np.savez_compressed(folder / "best.npz", **fields)
                     save(folder / "best.json", metrics)
+            except (TimeoutError, subprocess.TimeoutExpired) as exc:
+                row["error"] = f"{type(exc).__name__}: {exc}"
+                raise
             except (
                 ValueError,
                 TypeError,
@@ -188,6 +198,7 @@ def run(
     agent=None,
     initial=None,
     experiment_seconds=90,
+    agent_env=(),
 ):
     if min(iterations, budget, total, seconds, patience, experiment_seconds) < 1:
         raise ValueError("budgets must be positive")
@@ -214,6 +225,7 @@ def run(
         cases=[asdict(CASES[c]) for c in DEV],
         protected_sha256=protected,
         agent=agent,
+        agent_env=list(agent_env),
         python=sys.version,
         numpy=np.__version__,
     )
@@ -254,13 +266,34 @@ def run(
                     )
                     (work / "program.md").write_text(program)
                     save(work / "history.json", history)
+                    # Provide observed per-proposal metrics and failure reasons, not
+                    # just the aggregate score. Never copy final/held-out artifacts.
+                    evidence = []
+                    for previous in history:
+                        previous_dir = out / previous["id"]
+                        traces = {
+                            p.parent.name: json.loads(p.read_text())
+                            for p in sorted(previous_dir.glob("*/trace.json"))
+                        }
+                        evidence.append({"experiment": previous["id"], "traces": traces})
+                    save(work / "evidence.json", evidence)
                     hypothesis = (
                         "External proposal failed before declaring a hypothesis."
                     )
                     try:
-                        invoke(agent, work, deadline)
+                        invoke(
+                            agent, work, deadline, extra_env=agent_env,
+                            redact_failure=True,
+                        )
                     finally:
-                        source = (work / "design.py").read_text()
+                        edited = work / "design.py"
+                        if edited.is_file():
+                            source = edited.read_text()
+                        rationale = work / "hypothesis.md"
+                        if rationale.is_file():
+                            hypothesis = rationale.read_text().strip() or hypothesis
+                    if not (work / "design.py").is_file():
+                        raise ValueError("editor removed design.py")
                     hypothesis = (work / "hypothesis.md").read_text().strip()
                     if not hypothesis:
                         raise ValueError("empty hypothesis")
