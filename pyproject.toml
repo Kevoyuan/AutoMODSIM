@@ -18,6 +18,7 @@ llm = []
 [project.scripts]
 automodsim = "automodsim.cli:main"
 automodsim-codex-editor = "automodsim.codex_editor:main"
+automodsim-implicit = "automodsim.implicit:main"
 [tool.setuptools.packages.find]
 include = ["automodsim*"]
 [tool.setuptools.package-data]

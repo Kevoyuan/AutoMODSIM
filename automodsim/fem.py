@@ -59,7 +59,24 @@ def traction(points, cells, force, axis):
 def evaluate(problem: Problem, candidate) -> tuple:
     mask = validate(problem, candidate)
     points, cells, owners = mesh(mask, problem.spacing)
-    dim = mask.ndim
+    fraction = mask.sum() / problem.domain().sum()
+    metrics, fields, energy = solve_mesh(problem, points, cells, fraction=fraction)
+    fields.update(
+        owners=owners, mask=mask,
+        cell_energy=np.bincount(
+            owners, weights=energy.mean(axis=1), minlength=mask.size
+        ).reshape(mask.shape),
+    )
+    return metrics, fields
+
+
+def solve_mesh(problem: Problem, points, cells, *, fraction=None):
+    """Solve an explicitly meshed geometry using the same elasticity formulation.
+
+    Caller must validate topology and physical support/load regions. The supplied
+    coordinates must lie in the problem frame with exact x=0 and x=L end faces.
+    """
+    dim = points.shape[1]
     B, D, volumes = operators(points, cells, problem.young, problem.poisson)
     dofs = (cells[:, :, None] * dim + np.arange(dim)).reshape(len(cells), -1)
     ke = (B.transpose(0, 2, 1) @ D @ B) * volumes[:, None, None]
@@ -99,7 +116,8 @@ def evaluate(problem: Problem, candidate) -> tuple:
     energy = (strain * stress).sum(axis=1) * volumes[:, None] / 2
     compliance = (U * F).sum(axis=0)
     displacement = U.reshape(len(points), dim, -1)
-    fraction = mask.sum() / problem.domain().sum()
+    if fraction is None:
+        fraction = volumes.sum() / (problem.domain().sum() * problem.spacing**dim)
     metrics = dict(
         compliance=float(compliance.mean()),
         by_load=compliance.tolist(),
@@ -117,14 +135,9 @@ def evaluate(problem: Problem, candidate) -> tuple:
     fields = dict(
         points=points,
         cells=cells,
-        owners=owners,
         displacement=displacement,
         strain=strain,
         stress=stress,
         von_mises=vm,
-        mask=mask,
-        cell_energy=np.bincount(
-            owners, weights=energy.mean(axis=1), minlength=mask.size
-        ).reshape(mask.shape),
     )
-    return metrics, fields
+    return metrics, fields, energy

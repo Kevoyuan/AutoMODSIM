@@ -5,3 +5,18 @@ The adapter targets nvidia-physicsnemo 2.3.0. It passes the actual simplex array
 In a separate compatible environment, install the project with its physicsnemo extra, run automodsim check-integrations and then python integrations/physicsnemo/measure.py with a best.npz path. The reference host resolved the package but failed building NVTX. The optional test is skipped, so these calls are source-checked and runtime-unverified. The default numerical path constructs and measures its own simplices. [Installation evidence](technical_feasibility.md)
 
 NVIDIA documents mesh geometry, SDF queries and a CUDA signed-distance example. The older physicsnemo-sym CSG primitives are a different API. PhysicsInformer computes PDE residuals given equations and field data. The CPU experiment does not require a differentiable surrogate, and its binary material selection breaks a continuous gradient path to diffusion latents. Surface sampling, differentiable mesh refinement and PhysicsInformer are potential integrations. [Physics-guided methods](https://docs.nvidia.com/physicsnemo/26.11/user-guide/physics_addition.html)
+
+## Native 3D implicit geometry study
+
+`automodsim-implicit` is an optional separate study that constructs a rectangular 3D cantilever with a through-elliptical hole (not a 2D neural model). The negative-inside implicit field is passed to the documented PhysicsNeMo 26.11 `mesh_implicit_domain` API on CPU. The resulting tetrahedra go to the same elasticity assembly used by voxel benchmarks; no voxel projection or fake mesher is used. The existing voxel autoresearch benchmark and its proposal interface remain independent.
+
+```sh
+# Use a clean Linux Python 3.12 virtual environment.
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e '.[physicsnemo]'
+automodsim-implicit --out runs/implicit --hole 3.4 1.7 --hole 3.6 1.6 --h 0.8
+```
+
+All candidates are checked for connected, nondegenerate tetrahedra, design bounds and complete load/clamp faces. The analytic hole volume is also checked against the computed mesh volume, and both must satisfy the material cap for acceptance. The solver uses the actual mesh for stiffness and displacement. Element p95 stress remains an unweighted diagnostic, not a failure limit. Mesh discrepancy is screened, not a proof of convergence; test finer h separately. The study saves actual points, tetrahedra, physical fields, costs, and candidate metrics in NPZ/JSON.
+
+The geometry adapter is based on [PhysicsNeMo 26.11 implicit meshing documentation](https://docs.nvidia.com/physicsnemo/26.11/physicsnemo/api/mesh/generate.html). The optional Linux workflow attempts installation and a real end-to-end simulation. Until that workflow or an equivalent local run succeeds, mark the new backend runtime-unverified. It does not claim pretrained diffusion, physics-gradient-guided sampling, or integration into the autonomous outer research loop. The original source hashes change when the shared FEM module is refactored; reproduce historical research at its original revision.
