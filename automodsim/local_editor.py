@@ -17,7 +17,7 @@ import numpy as np
 
 MODEL_ID = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 MODEL_REVISION = "2e1fd397ee46e1388853d2af2c993145b0f1098a"
-RANK_NAMES = ("proxy", "neural", "min_width", "mean_width", "roughness", "step")
+RANK_NAMES = ("proxy", "neural", "min_width", "mean_width", "max_width", "roughness", "step")
 SWAP_NAMES = ("remove_energy", "add_energy", "remove_x", "add_x", "distance", "step")
 OPS = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Add, ast.Sub, ast.Mult,
        ast.Div, ast.UAdd, ast.USub, ast.Constant, ast.Name, ast.Load, ast.Call)
@@ -35,7 +35,7 @@ def expression(value, names):
         if not isinstance(node, OPS):
             raise ValueError("unsupported expression syntax")
         if isinstance(node, ast.Name) and node.id not in (*names, *BUILTINS):
-            raise ValueError("unsupported name")
+            raise ValueError(f"unsupported name: {node.id}")
         if isinstance(node, ast.Constant) and (type(node.value) not in (int, float)
                 or not math.isfinite(node.value) or abs(node.value) > 10000):
             raise ValueError("unsupported constant")
@@ -133,9 +133,14 @@ def generated_policy(request, rank, swap):
         if mask_hash(mask) in seen:
             continue
         widths = mask.sum(axis=1)/mask.shape[1]
+        # Full-width mandatory end pads would make the maximum identically 1.
+        # Exclude them from the section statistics, but retain transitions
+        # into/out of the pads in the roughness feature.
+        interior = widths[1:-1]
         roughness = float(np.abs(np.diff(widths)).mean())
         score = finite_score(rank, (float(c["proxy"]), int(c["kind"] == "oat"),
-            float(widths.min()), float(widths.mean()), roughness, step))
+            float(interior.min()), float(interior.mean()), float(interior.max()),
+            roughness, step))
         if math.isfinite(score):
             ranked.append((score, c["index"]))
     if not ranked:
@@ -161,12 +166,15 @@ def prompt_for(work):
         "Design two arithmetic scores (lower is better). The first ranks initial candidates; "
         "the second ranks material swaps after FEM. These are new algorithms, not policy names.\n"
         "RANK variables: proxy (approximate bending compliance, lower is better), neural (0 or 1), "
-        "min_width and mean_width (occupied section fractions), roughness (section width change), step.\n"
+        "min_width, mean_width, max_width (minimum, mean, maximum occupied interior section fractions, "
+        "excluding mandatory end pads), roughness (section width change), step.\n"
         "SWAP variables: remove_energy (normalized FEM energy in removed cell), add_energy "
         "(maximum neighboring normalized FEM energy of added cell), remove_x and add_x "
         "(0=clamp, 1=free end), distance (normalized Manhattan distance), step. "
         "Use only these variables, finite numeric constants, + - * / and abs/min/max. "
-        "Avoid division by zero. No imports, code blocks, assignments, powers or other functions.\n"
+        "Avoid division by zero with a positive constant or max(denominator, 0.001). "
+        "No imports, code blocks, assignments, powers or other functions. "
+        "Explain why your new rule might improve on the observed baseline; do not copy an old hypothesis.\n"
         "Current accepted source:\n" + (work / "design.py").read_text()[:2500] +
         "\nObserved development results:\n" + json.dumps(compact, separators=(",",":"))[:14000] +
         "\nRespond with EXACTLY three single lines: HYPOTHESIS: a short evidence-based idea; "
@@ -228,10 +236,19 @@ def main():
     (work/"prompt.txt").write_text(prompt)
     result, metadata = infer(prompt, args.threads, args.max_tokens)
     (work/"response.txt").write_text(result)
+    metadata["validation"] = "pending"
     (work/"model.json").write_text(json.dumps(metadata, indent=2))
-    hypothesis, rank, swap = parse_response(result)
+    try:
+        hypothesis, rank, swap = parse_response(result)
+        source = render_source(rank, swap)
+    except (ValueError, SyntaxError) as exc:
+        metadata.update(validation="rejected", validation_error=str(exc))
+        (work/"model.json").write_text(json.dumps(metadata, indent=2))
+        raise
+    metadata.update(validation="passed", formulas={"rank": rank, "swap": swap})
+    (work/"model.json").write_text(json.dumps(metadata, indent=2))
     (work/"hypothesis.md").write_text(hypothesis + "\n")
-    (work/"design.py").write_text(render_source(rank, swap))
+    (work/"design.py").write_text(source)
     return 0
 
 

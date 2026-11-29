@@ -55,8 +55,9 @@ jobs:
                   raw = (folder / "response.txt").read_text()
                   assert hashlib.sha256(raw.encode()).hexdigest() == meta["response_sha256"]
                   assert meta["provider"] == "local_transformers" and meta["output_tokens"] > 0
-                  print(row["id"], meta["model_id"], meta["output_tokens"], raw)
-              if meta and row["complete"] and row["fem_calls"] == 4:
+                  print(row["id"], meta["model_id"], meta["output_tokens"],
+                        "validation:", meta.get("validation"), meta.get("validation_error"), raw)
+              if meta and meta.get("validation") == "passed" and row["complete"] and row["fem_calls"] == 4:
                   assert (folder / "algorithm.diff").read_text().strip()
                   assert "def rank(" in (folder / "design.py").read_text()
                   valid.append(row)
