@@ -36,6 +36,12 @@ class EllipticHole:
     def analytic_volume(self, size):
         return float(np.prod(size) - np.pi * self.rx * self.ry * size[2])
 
+    def level_set(self, x, size):
+        import torch
+        c = x.new_tensor(size[:2] / 2)
+        r = x.new_tensor([self.rx, self.ry])
+        return (1 - torch.linalg.vector_norm((x[..., :2] - c) / r, dim=-1)) * min(self.rx, self.ry)
+
 
 def dimensions(problem):
     if len(problem.shape) != 3 or not problem.domain().all():
@@ -52,15 +58,10 @@ def generate_physicsnemo(problem, shape, h, seed=0):
     shape.validate(size)
     if not np.isfinite(h) or h <= 0:
         raise ValueError("mesh spacing must be finite and positive")
-    center = size[:2] / 2
-    radii = [shape.rx, shape.ry]
-
     def phi(x):
-        c = x.new_tensor(center)
-        r = x.new_tensor(radii)
-        # Negative in the material, positive inside the through-hole.
-        # This is an implicit level-set, not a true Euclidean signed distance.
-        return (1 - torch.linalg.vector_norm((x[..., :2] - c) / r, dim=-1)) * min(radii)
+        # Negative in material, positive in the removed regions. The fields
+        # are implicit level sets, not necessarily Euclidean signed distances.
+        return shape.level_set(x, size)
 
     corners = torch.tensor(list(product(*[(0.0, s) for s in size])),
                            dtype=torch.float64, device="cpu")
