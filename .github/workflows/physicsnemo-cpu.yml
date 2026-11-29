@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'automodsim/implicit.py'
+      - 'automodsim/composite.py'
+      - 'tests/test_composite.py'
       - 'automodsim/implicit_research.py'
       - 'automodsim/codex_editor.py'
       - 'tests/test_implicit_research.py'
@@ -15,6 +17,7 @@ on:
     branches:
       - enhancement/physicsnemo-implicit-geometry
       - enhancement/implicit-autoresearch
+      - enhancement/composable-implicit-geometry
       - main
 jobs:
   implicit:
@@ -36,6 +39,9 @@ jobs:
       - run: python -m unittest discover -s tests -p test_implicit_research.py -v
       - run: automodsim-implicit-research --out runs/implicit-research --iterations 2 --budget 2 --total-proposals 8 --seeds 11
       - run: cat runs/implicit-research/results.tsv
+      - run: python -m unittest discover -s tests -p test_composite.py -v
+      - run: automodsim-implicit-research --family composite --out runs/composite-research --iterations 2 --budget 1 --total-proposals 4 --seeds 11
+      - run: cat runs/composite-research/results.tsv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,4 +49,5 @@ jobs:
           path: |
             runs/implicit/
             runs/implicit-research/
+            runs/composite-research/
           if-no-files-found: warn

@@ -20,6 +20,7 @@ import numpy as np
 from .engine import PACKAGE, invoke, save, time_limit
 from .implicit import PROBLEM, EllipticHole, dimensions, evaluate_candidate
 from .engine import normalize
+from .composite import Composite, COMPOSITE_METHODS, COMPOSITE_PROGRAM
 
 CASES = {
     "cantilever_3d": PROBLEM,
@@ -75,7 +76,12 @@ def propose(request, method):
     return {"rx": float(x * length / 2), "ry": float(y * height / 2)}
 
 
-def source_for(method):
+def source_for(method, family="ellipse"):
+    if family == "composite":
+        return (
+            "from automodsim.composite import propose_composite\n\n"
+            f"def propose_design(request):\n    return propose_composite(request, {method!r})\n"
+        )
     return (
         "from automodsim.implicit_research import propose\n\n"
         f"def propose_design(request):\n    return propose(request, {method!r})\n"
@@ -84,12 +90,12 @@ def source_for(method):
 
 def protected_hashes():
     names = ("implicit_research.py", "implicit.py", "fem.py", "problems.py",
-             "engine.py", "worker.py", "codex_editor.py")
+             "engine.py", "worker.py", "codex_editor.py", "composite.py")
     return {name: hashlib.sha256((PACKAGE / name).read_bytes()).hexdigest()
             for name in names}
 
 
-def episode(problem, seed, budget, source, folder, deadline, h):
+def episode(problem, seed, budget, source, folder, deadline, h, family="ellipse"):
     folder.mkdir()
     trace, best = [], None
     with tempfile.TemporaryDirectory() as tmp:
@@ -107,13 +113,18 @@ def episode(problem, seed, budget, source, folder, deadline, h):
                 packet = invoke([sys.executable, "-I", str(PACKAGE / "worker.py")],
                                 work, deadline, json.dumps(request).encode())
                 proposal = json.loads(packet)
-                if not isinstance(proposal, dict) or set(proposal) != {"rx", "ry"}:
-                    raise ValueError("proposal must contain exactly rx and ry")
-                if any(type(proposal[k]) not in (int, float) for k in ("rx", "ry")):
-                    raise ValueError("rx and ry must be numeric")
-                shape = EllipticHole(float(proposal["rx"]), float(proposal["ry"]))
-                shape.validate(dimensions(problem))
-                row.update(asdict(shape))
+                if family == "composite":
+                    shape = Composite.from_spec(proposal)
+                    shape.validate(dimensions(problem))
+                    row.update(shape.to_spec())
+                else:
+                    if not isinstance(proposal, dict) or set(proposal) != {"rx", "ry"}:
+                        raise ValueError("proposal must contain exactly rx and ry")
+                    if any(type(proposal[k]) not in (int, float) for k in ("rx", "ry")):
+                        raise ValueError("rx and ry must be numeric")
+                    shape = EllipticHole(float(proposal["rx"]), float(proposal["ry"]))
+                    shape.validate(dimensions(problem))
+                    row.update(asdict(shape))
 
                 def charge_fem():
                     row["fem_calls"] = 1
@@ -142,7 +153,11 @@ def episode(problem, seed, budget, source, folder, deadline, h):
 
 def run(out, *, iterations=3, budget=3, total_proposals=36, h=0.35,
         seeds=(11, 29), seconds=600, experiment_seconds=240,
-        agent=None, agent_env=(), initial=None):
+        agent=None, agent_env=(), initial=None, family="ellipse"):
+    if family not in ("ellipse", "composite"):
+        raise ValueError("unknown geometry family")
+    policies = COMPOSITE_METHODS if family == "composite" else METHODS
+    program = COMPOSITE_PROGRAM if family == "composite" else PROGRAM
     if (min(iterations, budget, total_proposals, seconds, experiment_seconds) < 1
             or not np.isfinite(h) or h <= 0):
         raise ValueError("budgets and mesh spacing must be positive")
@@ -160,15 +175,15 @@ def run(out, *, iterations=3, budget=3, total_proposals=36, h=0.35,
                   seconds=seconds, experiment_seconds=experiment_seconds,
                   cases={k: asdict(p) for k, p in CASES.items()},
                   protected_sha256=hashes, physicsnemo_version=physicsnemo_version,
-                  agent="external" if agent else "heuristic",
+                  family=family, agent="external" if agent else "heuristic",
                   agent_env=list(agent_env))
     save(out / "config.json", config)
-    (out / "program.md").write_text(PROGRAM)
+    (out / "program.md").write_text(program)
     history, accepted = [], None
     used = mesh_calls = fem_calls = 0
     start = time.monotonic()
     stop = "experiment limit"
-    methods = tuple(METHODS)
+    methods = tuple(policies)
     for i in range(iterations):
         if total_proposals - used < budget * len(CASES) * len(seeds):
             stop = "insufficient proposal budget for full suite"
@@ -181,7 +196,7 @@ def run(out, *, iterations=3, budget=3, total_proposals=36, h=0.35,
         exp = out / f"exp_{i:03d}"
         exp.mkdir()
         method = methods[i % len(methods)]
-        source, hypothesis = source_for(method), METHODS[method]
+        source, hypothesis = source_for(method, family), policies[method]
         if i == 0 and initial is not None:
             method, source = "initial", Path(initial).read_text()
             hypothesis = "Evaluate the supplied starting search algorithm."
@@ -194,8 +209,8 @@ def run(out, *, iterations=3, budget=3, total_proposals=36, h=0.35,
                 with tempfile.TemporaryDirectory() as tmp:
                     work = Path(tmp)
                     (work / "design.py").write_text(source)
-                    (work / "program.md").write_text(PROGRAM)
-                    save(work / "contract.json", {"kind": "implicit"})
+                    (work / "program.md").write_text(program)
+                    save(work / "contract.json", {"kind": "composite" if family == "composite" else "implicit"})
                     save(work / "history.json", history)
                     evidence = []
                     for prev in history:
@@ -217,7 +232,7 @@ def run(out, *, iterations=3, budget=3, total_proposals=36, h=0.35,
             for case_id, problem in CASES.items():
                 for seed in seeds:
                     best, trace = episode(problem, seed, budget, source,
-                                          exp / f"{case_id}_{seed}", deadline, h)
+                                          exp / f"{case_id}_{seed}", deadline, h, family)
                     cases.append({"case": case_id, "seed": seed,
                                   "best": best, "proposals": len(trace)})
                     if best is not None:
@@ -270,6 +285,7 @@ def run(out, *, iterations=3, budget=3, total_proposals=36, h=0.35,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--family", choices=("ellipse", "composite"), default="ellipse")
     parser.add_argument("--iterations", type=int, default=3)
     parser.add_argument("--budget", type=int, default=3)
     parser.add_argument("--total-proposals", type=int, default=36)
@@ -289,7 +305,8 @@ def main():
         result = run(args.out, iterations=args.iterations, budget=args.budget,
                      total_proposals=args.total_proposals, h=args.h, seeds=args.seeds,
                      seconds=args.seconds, experiment_seconds=args.experiment_seconds,
-                     initial=args.design, agent=args.agent_command, agent_env=args.agent_env)
+                     initial=args.design, agent=args.agent_command, agent_env=args.agent_env,
+                     family=args.family)
     except (ValueError, OSError, ImportError, PackageNotFoundError) as exc:
         parser.exit(2, f"Implicit research unavailable: {exc}\n")
     print(json.dumps(result, indent=2))

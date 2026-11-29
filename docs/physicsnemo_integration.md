@@ -39,3 +39,18 @@ automodsim-implicit-research --out runs/implicit-research \
 The default heuristic compares three human-authored search policies. For a live authenticated Codex installation, add `--agent-env HOME --agent-env CODEX_HOME --agent-command automodsim-codex-editor` at the end of the command, and set a suitable wall-clock budget. The adapter receives the implicit contract, source, and historical per-candidate evidence. Authentication is not required for the default heuristic. This interface is intended for trusted local execution; the subprocess is not a security sandbox.
 
 The mutable algorithm controls how ellipse parameters are proposed, not arbitrary SDF code or topology generation. Held-out validation, mesh convergence, native pretrained generation, and real model-driven algorithm discovery remain separate milestones. The optional GitHub workflow executes a small actual PhysicsNeMo research study; check its logs and artifacts for verification, rather than treating implementation as a successful run.
+
+## Verified implicit autoresearch reference
+
+PR #4 completed the actual PhysicsNeMo CPU research workflow: two rectangular domains, seed 11, two proposals per domain per revision. Random scored 2.852531141 (4 meshes, 2 FEM calls); adaptive scored 2.601993836 (4 meshes, 4 FEM calls) and was kept. This is a fixed-proposal smoke study, not equal-FEM-budget evidence or live LLM discovery. [Workflow and artifacts](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46305335484).
+
+## Composable implicit geometry family
+
+```sh
+automodsim-implicit-research --family composite --out runs/composite-research \
+  --iterations 3 --budget 3 --total-proposals 36
+```
+
+The declarative geometry contract permits one to four void primitives: through-z elliptical cylinders and enclosed ellipsoids. It subtracts their Boolean union from the fixed box using a maximum of negative-inside-material level sets. Bounding boxes must have a 0.5 mm separation along at least one coordinate for every pair, ensuring disjoint voids and a conservative ligament; outer walls and end pads have the same minimum thickness except the intentional through-z openings. Thus analytic material volume is exact for the validated shape. The independent mesh, connectivity, face-area, volume and FEM checks remain in force. The same outer controller supports single-hole, double-hole and adaptive double-hole search policies and external algorithm edits using the composite schema.
+
+The dedicated Linux workflow runs a real double-hole mesh-to-FEM test and a small composite research comparison. Verify its results before claiming runtime support. Ellipsoids have analytic and contract tests but their enclosed-cavity meshing is not yet demonstrated by the smoke workflow. This is a deliberately bounded constructive-geometry language, not unrestricted CSG, arbitrary SDF code, neural generation, industrial validation or a manufacturability guarantee.

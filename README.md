@@ -43,6 +43,7 @@ flowchart LR
 | `automodsim check-integrations` | Attempt a PhysicsNeMo-Mesh CPU volume check and report optional model status |
 | `automodsim-implicit --out runs/implicit` | Optional native 3D PhysicsNeMo mesh-to-FEM candidate study |
 | `automodsim-implicit-research --out runs/implicit-research` | Optional autonomous ellipse-search strategy research on two 3D implicit domains |
+| `automodsim-implicit-research --family composite --out runs/composite-research` | Research search algorithms for combinations of disjoint void primitives |
 
 The inner search can sample random candidates, use a fixed procedural geometry, poll coordinate directions, or refine a sampled design using FEM cell energy. The deterministic outer agent switches search algorithms, records a hypothesis, and compares results. A terminal coding agent can replace the entire proposal function in a temporary workspace and receives actual per-proposal development metrics and failures. The optional `automodsim-codex-editor` CLI adapter is available for authenticated Codex installations; a live model-driven experiment remains unverified. The initial strategy lives in the checkout's design.py. [Research brief](program.md) · [Coding-agent interface](docs/agent_interface.md)
 
