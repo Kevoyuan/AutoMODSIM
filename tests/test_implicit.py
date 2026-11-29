@@ -45,7 +45,11 @@ class ImplicitTests(unittest.TestCase):
         except ImportError as exc:
             self.skipTest(f"optional implicit mesher unavailable: {exc}")
         from automodsim.implicit import evaluate_candidate
-        result, fields = evaluate_candidate(self.p, EllipticHole(3.4, 1.7), 0.8)
+        result, fields = evaluate_candidate(self.p, EllipticHole(3.4, 1.7), 0.35)
+        print(
+            "PhysicsNeMo candidate volume/compliance:",
+            result["volume_mm3"], result["analytic_volume_mm3"], result["compliance"],
+        )
         self.assertTrue(result["feasible"])
         self.assertGreater(result["compliance"], 0)
         self.assertEqual(fields["cells"].shape[1], 4)

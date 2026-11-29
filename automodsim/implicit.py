@@ -133,7 +133,10 @@ def evaluate_candidate(problem, shape, h, seed=0, *, mesher=generate_physicsnemo
     # Bound mesh approximation error before treating its physical volume as a constraint.
     discrepancy = abs(measured - reference) / np.prod(size)
     if discrepancy > 0.08:
-        raise ValueError("mesh volume differs from analytic geometry by over 8% of domain")
+        raise ValueError(
+            f"mesh volume {measured:.8g} mm^3 differs from analytic "
+            f"{reference:.8g} mm^3 by {discrepancy:.2%} of domain (limit 8%)"
+        )
     metrics.update(
         analytic_volume_mm3=reference, volume_discrepancy_fraction=float(discrepancy),
         analytic_fraction=float(reference / np.prod(size)),
@@ -146,7 +149,7 @@ def evaluate_candidate(problem, shape, h, seed=0, *, mesher=generate_physicsnemo
     return metrics, fields
 
 
-def run_study(out, shapes, h=0.8, seed=0):
+def run_study(out, shapes, h=0.35, seed=0):
     """Evaluate native 3D implicit candidates; no model weights or GPU."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
@@ -186,7 +189,7 @@ def run_study(out, shapes, h=0.8, seed=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--h", type=float, default=0.8)
+    parser.add_argument("--h", type=float, default=0.35)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--hole", nargs=2, type=float, action="append", metavar=("RX", "RY"),
                         help="Ellipse semiaxes in mm; repeat for more candidates.")

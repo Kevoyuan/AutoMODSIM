@@ -14,9 +14,11 @@ NVIDIA documents mesh geometry, SDF queries and a CUDA signed-distance example. 
 # Use a clean Linux Python 3.12 virtual environment.
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -e '.[physicsnemo]'
-automodsim-implicit --out runs/implicit --hole 3.4 1.7 --hole 3.6 1.6 --h 0.8
+automodsim-implicit --out runs/implicit --hole 3.4 1.7 --hole 3.6 1.6 --h 0.35
 ```
 
 All candidates are checked for connected, nondegenerate tetrahedra, design bounds and complete load/clamp faces. The analytic hole volume is also checked against the computed mesh volume, and both must satisfy the material cap for acceptance. The solver uses the actual mesh for stiffness and displacement. Element p95 stress remains an unweighted diagnostic, not a failure limit. Mesh discrepancy is screened, not a proof of convergence; test finer h separately. The study saves actual points, tetrahedra, physical fields, costs, and candidate metrics in NPZ/JSON.
 
 The geometry adapter is based on [PhysicsNeMo 26.11 implicit meshing documentation](https://docs.nvidia.com/physicsnemo/26.11/physicsnemo/api/mesh/generate.html). The optional Linux workflow attempts installation and a real end-to-end simulation. Until that workflow or an equivalent local run succeeds, mark the new backend runtime-unverified. It does not claim pretrained diffusion, physics-gradient-guided sampling, or integration into the autonomous outer research loop. The original source hashes change when the shared FEM module is refactored; reproduce historical research at its original revision.
+
+The first Linux integration run successfully installed PhysicsNeMo 2.3.0 and imported the implicit mesher. At h=0.8 mm the candidate failed the existing 8% domain-volume discrepancy guard. The default and smoke test now use h=0.35 mm to resolve the narrow ligaments more finely, retaining the original guard. Error messages report both measured and analytic volume. The finer result still requires a successful runtime test; mesh convergence is a separate milestone. [Initial failed run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46301310291)
