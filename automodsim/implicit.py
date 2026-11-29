@@ -122,11 +122,13 @@ def validate_volume_mesh(points, cells, size):
     return points, cells
 
 
-def evaluate_candidate(problem, shape, h, seed=0, *, mesher=generate_physicsnemo):
+def evaluate_candidate(problem, shape, h, seed=0, *, mesher=generate_physicsnemo, on_fem=None):
     size = dimensions(problem)
     shape.validate(size)
     points, cells = mesher(problem, shape, h, seed)
     points, cells = validate_volume_mesh(points, cells, size)
+    if on_fem is not None:
+        on_fem()
     metrics, fields, energy = solve_mesh(problem, points, cells)
     reference = shape.analytic_volume(size)
     measured = metrics["volume_mm3"]
