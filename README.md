@@ -1,0 +1,79 @@
+# AutoMODSIM
+
+AutoMODSIM lets a researcher change an engineering design algorithm and measure what that change buys under a fixed simulation budget. A CPU solver turns occupied pixels or voxels into a physical mesh, applies the prescribed loads, and returns displacements and stresses. A controller keeps the algorithm revision only when its feasible designs improve performance across the development suite.
+
+A forward model answers “how will this part respond?” Here the inner question is “where should material go?” The outer question is “which search procedure finds better layouts with five proposals?” The repository follows Karpathy's separation of a human research brief, mutable source and a fixed experiment harness. [autoresearch](https://github.com/karpathy/autoresearch)
+
+## CPU quickstart
+
+From the checkout, on Linux or macOS with Python 3.12:
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -e '.[visualization]'
+automodsim demo --out runs/my-demo
+```
+
+The last command runs both loops, saves the winning algorithm, writes the research journal and renders the figures. Install just the project for a NumPy/SciPy-only run. Use a fresh output directory for each run. The demo runs without credentials, network calls, model weights, training data or a GPU. The reference study used Matplotlib 3.9.4.
+
+```mermaid
+flowchart LR
+ P[Human research program] --> A[Heuristic or coding agent]
+ A --> S[Candidate algorithm source]
+ S --> G[Propose binary geometry]
+ G --> F[Geometry checks and FEM]
+ F -->|Best mask and strain energy| G
+ F -->|Fixed case and seed results| D[Compare algorithms]
+ D --> M[Archive decision and accepted source]
+ M --> A
+```
+
+## Design research and algorithm research
+
+| Command | Result |
+| --- | --- |
+| `automodsim prepare` | Print benchmark geometry and material definitions |
+| `automodsim benchmark --case cantilever_3d --out runs/solid3` | Solve the fully solid reference and save mesh and fields |
+| `automodsim optimize --case cantilever_3d --strategy numerical --budget 20 --out runs/num` | Optimize one design with a bounded coordinate search |
+| `automodsim research --agent heuristic --iterations 5 --fem-budget 100 --out runs/research` | Compare algorithm revisions across cases and seeds |
+| `automodsim report --out runs/research` | Plot fields, convergence, decisions and costs from saved results |
+| `automodsim validate --out runs/research` | Apply the frozen winner once to the final suite |
+| `automodsim check-integrations` | Attempt a PhysicsNeMo-Mesh CPU volume check and report optional model status |
+
+The inner search can sample random candidates, use a fixed procedural geometry, poll coordinate directions, or refine a sampled design using FEM cell energy. The deterministic outer agent switches search algorithms, records a hypothesis, and compares results. A terminal coding agent can replace the entire proposal function in a temporary workspace. The initial strategy lives in the checkout's design.py. [Research brief](program.md) · [Coding-agent interface](docs/agent_interface.md)
+
+## What the reference run found
+
+Each revision received five proposals per case/seed on the plane-stress 2D cantilever and volumetric 3D cantilever. Both used 75% volume caps, two fixed seeds and distributed end loads. The outer score averages dimensionless compliance, with lower scores preferred. The fully solid calibration bodies exceed the volume cap.
+
+| Algorithm revision | Suite score | Feasible proposals | FEM calls | Decision |
+| --- | ---: | ---: | ---: | --- |
+| Initial random search | 1.40880 | 15/20 | 15 | Keep |
+| Coordinate search | 1.31726 | 14/20 | 14 | Keep |
+| Random starts with energy-based material swaps | 1.29998 | 16/20 | 16 | Keep |
+| Fixed procedural section | 1.32485 | 20/20 | 20 | Discard |
+| Random search replay | 1.40880 | 15/20 | 15 | Discard |
+
+The winning algorithm lowered the aggregate score by 7.72% from the starting algorithm. Coordinate search produced the lowest 3D development compliance on both seeds. The frozen winner reached 0.034438 N mm on the stepped mounting bracket and 0.019467 N mm mean compliance under two independent 3D loads. Development used 80 FEM calls. Final assessment used six. [Per-case evidence](results/study/history.json) · [Held-out assessment](results/study/final/summary.json)
+
+![Winning 3D design, tetrahedral mesh, displacement, stress and convergence](results/study/fields.png)
+
+![Algorithm decisions, best score and cumulative simulations](results/study/research.png)
+
+## Reproduce and inspect
+
+```sh
+python -m unittest discover -s tests -v
+python evaluate.py cantilever_3d results/study/exp_002/cantilever_3d_11/best.npz
+```
+
+NPZ archives contain points, actual simplex connectivity, element-to-voxel indices, mask, displacement vectors, strain, stress, von Mises values and cell energy. The report reconstructs the exterior faces of the solved tetrahedra. Each experiment retains its source, parent, metrics, trial traces, errors and decisions. The historical two-dimensional 192-cell benchmark has its own entry point and score. [Historical demo](docs/legacy.md)
+
+## Scope and evidence
+
+The CPU solver covers static, small-strain isotropic elasticity. Its regular voxel grid limits feature resolution. The optional PhysicsNeMo adapter targets a CPU mesh volume calculation. Local installation failed building NVTX. The TopoDiff bridge accepts aligned 2D density fields. Upstream pretrained inference and native 3D generation remain unverified. A useful next experiment would test the frozen algorithms on finer meshes and additional load positions. [Integration feasibility](docs/technical_feasibility.md) · [Limitations](docs/limitations.md)
+
+[Technical article](article/README.md) · [Implementation and test report](docs/implementation_report.md) · [Architecture](docs/architecture.md) · [Numerical methods](docs/numerical_methods.md) · [Benchmarks](docs/benchmark_design.md) · [Sources and licensing](docs/references.md)
+
+Original repository code is released under the [MIT License](LICENSE).

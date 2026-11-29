@@ -1,0 +1,104 @@
+[
+  {
+    "step": 0,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.0517621942873116,
+    "by_load": [
+      0.0517621942873116
+    ],
+    "volume_mm3": 108.0,
+    "mass_kg": 0.0002916,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.006179666811567902,
+    "stress_p95_mpa": 10.61164475580861,
+    "strain_energy_Nmm": [
+      0.025881097143659538
+    ],
+    "reactions_N": [
+      [
+        -4.489741911584133e-13,
+        10.000000000001291,
+        6.816769371198461e-14
+      ]
+    ]
+  },
+  {
+    "step": 1,
+    "fem_calls": 0,
+    "feasible": false,
+    "error": "disconnected solid"
+  },
+  {
+    "step": 2,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.0512049087657401,
+    "by_load": [
+      0.0512049087657401
+    ],
+    "volume_mm3": 108.0,
+    "mass_kg": 0.0002916,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.006061035091312181,
+    "stress_p95_mpa": 10.166624951963115,
+    "strain_energy_Nmm": [
+      0.025602454382874094
+    ],
+    "reactions_N": [
+      [
+        -2.822186928597148e-13,
+        10.000000000001535,
+        3.191891195797325e-14
+      ]
+    ]
+  },
+  {
+    "step": 3,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.041622626346745045,
+    "by_load": [
+      0.041622626346745045
+    ],
+    "volume_mm3": 108.0,
+    "mass_kg": 0.0002916,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.0050194028113298445,
+    "stress_p95_mpa": 9.254554003504369,
+    "strain_energy_Nmm": [
+      0.020811313173377203
+    ],
+    "reactions_N": [
+      [
+        -4.317657342767234e-13,
+        10.00000000000238,
+        1.9984014443252818e-14
+      ]
+    ]
+  },
+  {
+    "step": 4,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.03443791230927271,
+    "by_load": [
+      0.03443791230927271
+    ],
+    "volume_mm3": 108.0,
+    "mass_kg": 0.0002916,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.00416048926591098,
+    "stress_p95_mpa": 8.018028169752451,
+    "strain_energy_Nmm": [
+      0.01721895615463887
+    ],
+    "reactions_N": [
+      [
+        -3.1596947280831955e-13,
+        10.00000000000134,
+        -3.247402347028583e-15
+      ]
+    ]
+  }
+]

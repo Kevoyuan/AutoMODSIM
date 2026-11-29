@@ -1,0 +1,6 @@
+id	parent	strategy	decision	score	fem_calls	runtime_seconds	hypothesis	error
+exp_000		initial	keep	1.4088021628580274	15	3.064080083044246	Evaluate the supplied starting algorithm under the fixed suite.
+exp_001	exp_000	numerical	keep	1.3172608433533424	14	3.5594285420374945	Polling coordinate directions around the best feasible parameters reduces compliance.
+exp_002	exp_001	hybrid	keep	1.2999772422130196	16	3.46899579197634	Moving low-energy voxels toward highly loaded neighborhoods improves seeded geometries.
+exp_003	exp_002	procedural	discard	1.3248473017495142	20	4.509687374928035	A fixed flange-and-web design can match an adaptive search with this budget.
+exp_004	exp_002	random	discard	1.4088021628580274	15	3.289965583011508	Uniformly sampling flange, web and taper weights can find a feasible low-compliance layout.

@@ -1,0 +1,40 @@
+{
+  "id": "exp_004",
+  "parent": "exp_002",
+  "strategy": "random",
+  "hypothesis": "Uniformly sampling flange, web and taper weights can find a feasible low-compliance layout.",
+  "score": 1.4088021628580274,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16560351639041704,
+      "feasible_rate": 0.6
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16560351639041704,
+      "feasible_rate": 0.6
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014279457665465903,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01519093518372604,
+      "feasible_rate": 0.8
+    }
+  ],
+  "fem_calls": 15,
+  "cumulative_fem": 80,
+  "runtime_seconds": 3.289965583011508,
+  "error": null,
+  "timestamp": "2026-11-29T16:47:45.932408+00:00",
+  "source_sha256": "bb40681ab2049b189c98bd25e583fe15b8cbbab3f7e95937c93e001fe2ea9aee"
+}

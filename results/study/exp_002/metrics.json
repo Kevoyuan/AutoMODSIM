@@ -1,0 +1,40 @@
+{
+  "id": "exp_002",
+  "parent": "exp_001",
+  "strategy": "hybrid",
+  "hypothesis": "Moving low-energy voxels toward highly loaded neighborhoods improves seeded geometries.",
+  "score": 1.2999772422130196,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.14522978182978755,
+      "feasible_rate": 0.6
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.1434817388684676,
+      "feasible_rate": 0.6
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014346127308835131,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014631360565115957,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 16,
+  "cumulative_fem": 45,
+  "runtime_seconds": 3.46899579197634,
+  "error": null,
+  "timestamp": "2026-11-29T16:47:38.125801+00:00",
+  "source_sha256": "2c6ac9b65c51518eb5ae4cfaf890ba38c0727010949c24b94b3c8e07b7b58484"
+}

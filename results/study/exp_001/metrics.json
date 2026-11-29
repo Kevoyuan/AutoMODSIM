@@ -1,0 +1,40 @@
+{
+  "id": "exp_001",
+  "parent": "exp_000",
+  "strategy": "numerical",
+  "hypothesis": "Polling coordinate directions around the best feasible parameters reduces compliance.",
+  "score": 1.3172608433533424,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15065410443714064,
+      "feasible_rate": 0.6
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15065410443714064,
+      "feasible_rate": 0.6
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014219519199293146,
+      "feasible_rate": 0.8
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014219519199293146,
+      "feasible_rate": 0.8
+    }
+  ],
+  "fem_calls": 14,
+  "cumulative_fem": 29,
+  "runtime_seconds": 3.5594285420374945,
+  "error": null,
+  "timestamp": "2026-11-29T16:47:34.652597+00:00",
+  "source_sha256": "b7deafc4fa9745fb230c050ee87a7b39a317be9bf2ae14bbb63073b7c0bf59b1"
+}

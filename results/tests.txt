@@ -1,0 +1,21 @@
+test_axial_bar (test_adapters.AdapterTests.test_axial_bar) ... ok
+test_density_projection (test_adapters.AdapterTests.test_density_projection) ... ok
+test_agent_rejection_and_rollback (test_framework.AlgorithmResearch.test_agent_rejection_and_rollback) ... ok
+test_budget (test_framework.AlgorithmResearch.test_budget) ... ok
+test_integrity (test_framework.AlgorithmResearch.test_integrity) ... ok
+test_affine_patch (test_framework.Physics.test_affine_patch) ... ok
+test_invalid (test_framework.Physics.test_invalid) ... ok
+test_mesh_and_fields (test_framework.Physics.test_mesh_and_fields) ... ok
+test_optional_mesh (test_framework.Physics.test_optional_mesh) ... skipped "optional PhysicsNeMo mesh unavailable: No module named 'physicsnemo'"
+test_refinement (test_framework.Physics.test_refinement) ... ok
+test_sdf_and_generation (test_framework.Physics.test_sdf_and_generation) ... ok
+test_baseline (test_research.BenchmarkTests.test_baseline) ... ok
+test_invalid_masks (test_research.BenchmarkTests.test_invalid_masks) ... ok
+test_single_triangle_analytical (test_research.BenchmarkTests.test_single_triangle_analytical) ... ok
+test_agent_keeps_improvement_and_discards_invalid_edit (test_research.ResearchTests.test_agent_keeps_improvement_and_discards_invalid_edit) ... ok
+test_repeatable_demo_and_replay (test_research.ResearchTests.test_repeatable_demo_and_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 6.483s
+
+OK (skipped=1)

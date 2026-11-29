@@ -1,0 +1,150 @@
+"""Command-line interface for design and algorithm experiments."""
+
+import argparse
+from dataclasses import asdict
+import json
+import hashlib
+from pathlib import Path
+import sys
+import time
+
+import numpy as np
+from .engine import HYPOTHESES, episode, run, save, strategy_source
+from .fem import evaluate
+from .problems import CASES
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="automodsim")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("prepare")
+    commands.add_parser("check-integrations")
+    for name in ("benchmark", "optimize", "research", "demo", "report", "validate"):
+        sub = commands.add_parser(name)
+        sub.add_argument(
+            "--out",
+            type=Path,
+            default=Path("runs")
+            / ("research" if name in ("report", "validate") else name),
+        )
+        if name in ("benchmark", "optimize"):
+            sub.add_argument("--case", choices=CASES, default="cantilever_3d")
+        if name == "optimize":
+            sub.add_argument("--strategy", choices=HYPOTHESES, default="random")
+            sub.add_argument("--budget", type=int, default=5)
+            sub.add_argument("--seed", type=int, default=11)
+        if name in ("research", "demo"):
+            sub.add_argument(
+                "--agent", choices=("heuristic", "coding"), default="heuristic"
+            )
+            sub.add_argument("--iterations", type=int, default=5)
+            sub.add_argument("--budget", type=int, default=5)
+            sub.add_argument("--fem-budget", type=int, default=100)
+            sub.add_argument("--seconds", type=int, default=240)
+            sub.add_argument("--experiment-seconds", type=int, default=90)
+            sub.add_argument("--patience", type=int, default=5)
+            sub.add_argument("--design", type=Path)
+            sub.add_argument("--agent-command", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    if args.command == "prepare":
+        result = [asdict(p) for p in CASES.values()]
+    elif args.command == "check-integrations":
+        from .optional import probe
+
+        result = probe()
+    elif args.command == "benchmark":
+        p = CASES[args.case]
+        result, fields = evaluate(p, p.domain())
+        args.out.mkdir(parents=True, exist_ok=False)
+        save(args.out / "metrics.json", result)
+        np.savez_compressed(args.out / "solid.npz", **fields)
+    elif args.command == "optimize":
+        if args.budget < 1:
+            parser.error("--budget must be positive")
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        best, trace = episode(
+            CASES[args.case],
+            args.seed,
+            args.budget,
+            strategy_source(args.strategy),
+            args.out,
+            time.monotonic() + 240,
+        )
+        result = dict(
+            compliance=best and best["score"],
+            fem_calls=sum(r["fem_calls"] for r in trace),
+        )
+    elif args.command == "report":
+        from .report import render
+
+        result = render(args.out)
+    elif args.command == "validate":
+        # Explicit final assessment only. Winner is frozen and development memory stays separate.
+        config = json.loads((args.out / "config.json").read_text())
+        source = (args.out / "accepted.py").read_text()
+        from .engine import fingerprints
+
+        summary = json.loads((args.out / "summary.json").read_text())
+        winner = json.loads((args.out / summary["winner"] / "metrics.json").read_text())
+        if (
+            hashlib.sha256(source.encode()).hexdigest() != winner["source_sha256"]
+            or fingerprints() != config["protected_sha256"]
+        ):
+            parser.error(
+                "accepted strategy or evaluation harness changed after development"
+            )
+        dest = args.out / "final"
+        dest.mkdir()
+        results = []
+        for name in ("bracket_3d", "multi_load"):
+            best, trace = episode(
+                CASES[name],
+                47,
+                config["candidates_per_case"],
+                source,
+                dest / name,
+                time.monotonic() + 120,
+            )
+            results.append(
+                dict(
+                    case=name,
+                    seed=47,
+                    compliance=best and best["score"],
+                    fem_calls=sum(r["fem_calls"] for r in trace),
+                )
+            )
+        save(dest / "summary.json", results)
+        result = results
+    else:
+        if (args.agent == "coding") != bool(args.agent_command):
+            parser.error("coding mode requires --agent-command")
+        default_design = Path("design.py")
+        initial = args.design or (default_design if default_design.exists() else None)
+        result = run(
+            args.out,
+            args.iterations,
+            args.budget,
+            args.fem_budget,
+            args.seconds,
+            args.patience,
+            args.agent_command,
+            initial,
+            args.experiment_seconds,
+        )
+        if args.command == "demo" and result["winner"]:
+            try:
+                from .report import render
+
+                render(args.out)
+            except ModuleNotFoundError as exc:
+                if exc.name != "matplotlib":
+                    raise
+        if not result["winner"]:
+            print(json.dumps(result))
+            return 1
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

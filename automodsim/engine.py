@@ -1,0 +1,373 @@
+"""Controlled design episodes and evidence-driven algorithm selection."""
+
+from contextlib import contextmanager
+import csv
+from dataclasses import asdict
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+
+import numpy as np
+from .fem import evaluate
+from .problems import CASES, DEV, SEEDS
+
+PACKAGE = Path(__file__).resolve().parent
+from importlib.resources import files
+
+ASSETS = files("automodsim").joinpath("assets")
+HYPOTHESES = {
+    "random": "Uniformly sampling flange, web and taper weights can find a feasible low-compliance layout.",
+    "numerical": "Polling coordinate directions around the best feasible parameters reduces compliance.",
+    "hybrid": "Moving low-energy voxels toward highly loaded neighborhoods improves seeded geometries.",
+    "procedural": "A fixed flange-and-web design can match an adaptive search with this budget.",
+}
+
+
+def save(path: Path, obj) -> None:
+    path.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n")
+
+
+def strategy_source(method: str) -> str:
+    return (
+        "from automodsim.strategies import next_candidate\n\n"
+        f'def propose_design(request):\n    return next_candidate(request, "{method}")\n'
+    )
+
+
+def fingerprints() -> dict:
+    names = (
+        "problems.py",
+        "fem.py",
+        "engine.py",
+        "strategies.py",
+        "cli.py",
+        "worker.py",
+    )
+    return {
+        name: hashlib.sha256((PACKAGE / name).read_bytes()).hexdigest()
+        for name in names
+    }
+
+
+def invoke(command, work, deadline, data=None):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("wall-clock budget exhausted")
+    env = {
+        k: os.environ[k]
+        for k in ("PATH", "SYSTEMROOT", "TMPDIR", "LANG")
+        if k in os.environ
+    }
+    env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", PYTHONNOUSERSITE="1")
+    with subprocess.Popen(
+        command,
+        cwd=work,
+        env=env,
+        start_new_session=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    ) as p:
+        try:
+            stdout, stderr = p.communicate(data, timeout=remaining)
+        finally:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        if p.returncode:
+            raise ValueError(
+                stderr.decode(errors="replace")[-1500:] or f"worker exit {p.returncode}"
+            )
+        return stdout
+
+
+@contextmanager
+def time_limit(deadline):
+    """Main-thread POSIX timer for the trusted solver."""
+
+    def expired(signum, frame):
+        raise TimeoutError("FEM wall-clock budget exhausted")
+
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("wall-clock budget exhausted")
+    previous = signal.signal(signal.SIGALRM, expired)
+    signal.setitimer(signal.ITIMER_REAL, remaining)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def episode(problem, seed, budget, source, folder, deadline):
+    folder.mkdir()
+    trace, best = [], None
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        (work / "design.py").write_text(source)
+        for step in range(budget):
+            row = {"step": step, "fem_calls": 0, "feasible": False}
+            trace.append(row)
+            request = dict(
+                step=step,
+                seed=seed,
+                domain=problem.domain().tolist(),
+                pads=problem.pads().tolist(),
+                target=int(problem.domain().sum() * problem.fraction),
+                best=best,
+                problem=asdict(problem),
+            )
+            try:
+                packet = invoke(
+                    [sys.executable, "-I", str(PACKAGE / "worker.py")],
+                    work,
+                    deadline,
+                    json.dumps(request).encode(),
+                )
+                proposal = json.loads(packet)
+                from .problems import validate
+
+                mask = validate(problem, proposal["mask"])
+                row["fem_calls"] = 1
+                with time_limit(deadline):
+                    metrics, fields = evaluate(problem, mask)
+                row.update(metrics)
+                if metrics["feasible"] and (
+                    best is None or metrics["compliance"] < best["score"] - 1e-12
+                ):
+                    best = dict(
+                        score=metrics["compliance"],
+                        mask=mask.tolist(),
+                        energy=fields["cell_energy"].tolist(),
+                        params=proposal.get("params", []),
+                    )
+                    np.savez_compressed(folder / "best.npz", **fields)
+                    save(folder / "best.json", metrics)
+            except (
+                ValueError,
+                TypeError,
+                KeyError,
+                ArithmeticError,
+                RuntimeError,
+            ) as exc:
+                row["error"] = str(exc)
+            finally:
+                save(folder / "trace.json", trace)
+    return best, trace
+
+
+def choose(history: list) -> str:
+    tried = {r["strategy"] for r in history}
+    if not history:
+        return "random"
+    order = (
+        ("numerical", "hybrid", "procedural")
+        if history[-1]["decision"] == "keep"
+        else ("hybrid", "procedural", "numerical")
+    )
+    return next((s for s in order if s not in tried), "random")
+
+
+def run(
+    out,
+    iterations=5,
+    budget=5,
+    total=100,
+    seconds=240,
+    patience=5,
+    agent=None,
+    initial=None,
+    experiment_seconds=90,
+):
+    if min(iterations, budget, total, seconds, patience, experiment_seconds) < 1:
+        raise ValueError("budgets must be positive")
+    out.mkdir(parents=True, exist_ok=False)
+    history, accepted, used, stale = [], None, 0, 0
+    protected = fingerprints()
+    program_path = Path("program.md")
+    program = (
+        program_path.read_text()
+        if program_path.exists()
+        else ASSETS.joinpath("program.md").read_text()
+    )
+    (out / "program.md").write_text(program)
+    start = time.monotonic()
+    config = dict(
+        run_id=uuid.uuid4().hex,
+        iterations=iterations,
+        candidates_per_case=budget,
+        total_fem_budget=total,
+        seconds=seconds,
+        experiment_seconds=experiment_seconds,
+        patience=patience,
+        seeds=SEEDS,
+        cases=[asdict(CASES[c]) for c in DEV],
+        protected_sha256=protected,
+        agent=agent,
+        python=sys.version,
+        numpy=np.__version__,
+    )
+    import scipy
+
+    config["scipy"] = scipy.__version__
+    save(out / "config.json", config)
+    reason = "experiment limit"
+    for i in range(iterations):
+        if total - used < budget * len(DEV) * len(SEEDS):
+            reason = "insufficient budget for a comparable full suite"
+            break
+        if time.monotonic() - start >= seconds:
+            reason = "wall-clock limit"
+            break
+        method = choose(history)
+        exp = out / f"exp_{i:03d}"
+        exp.mkdir()
+        parent = accepted["id"] if accepted else None
+        source = initial.read_text() if i == 0 and initial else strategy_source(method)
+        hypothesis = HYPOTHESES[method]
+        if i == 0 and initial:
+            method, hypothesis = (
+                "initial",
+                "Evaluate the supplied starting algorithm under the fixed suite.",
+            )
+        cases, scores = [], []
+        before = time.monotonic()
+        deadline = min(start + seconds, before + experiment_seconds)
+        error = None
+        try:
+            if agent and i:
+                method = "external"
+                with tempfile.TemporaryDirectory() as tmp:
+                    work = Path(tmp)
+                    (work / "design.py").write_text(
+                        (out / accepted["id"] / "design.py").read_text()
+                    )
+                    (work / "program.md").write_text(program)
+                    save(work / "history.json", history)
+                    hypothesis = (
+                        "External proposal failed before declaring a hypothesis."
+                    )
+                    try:
+                        invoke(agent, work, deadline)
+                    finally:
+                        source = (work / "design.py").read_text()
+                    hypothesis = (work / "hypothesis.md").read_text().strip()
+                    if not hypothesis:
+                        raise ValueError("empty hypothesis")
+            (exp / "design.py").write_text(source)
+            for name in DEV:
+                for seed in SEEDS:
+                    folder = exp / f"{name}_{seed}"
+                    best, trace = episode(
+                        CASES[name], seed, budget, source, folder, deadline
+                    )
+                    cases.append(
+                        dict(
+                            case=name,
+                            seed=seed,
+                            best=best["score"] if best else None,
+                            feasible_rate=sum(r["feasible"] for r in trace) / budget,
+                        )
+                    )
+                    if best:
+                        scores.append(normalize(CASES[name], best["score"]))
+        except (
+            OSError,
+            ValueError,
+            subprocess.TimeoutExpired,
+            KeyboardInterrupt,
+        ) as exc:
+            error = type(exc).__name__ + " " + str(exc)
+        if fingerprints() != protected:
+            error = "protected evaluator changed"
+        cost = sum(
+            sum(r["fem_calls"] for r in json.loads(p.read_text()))
+            for p in exp.glob("*/trace.json")
+        )
+        used += cost
+        score = (
+            float(np.mean(scores))
+            if not error and len(scores) == len(DEV) * len(SEEDS)
+            else None
+        )
+        kept = score is not None and (
+            accepted is None or score < accepted["score"] - 1e-9
+        )
+        record = dict(
+            id=exp.name,
+            parent=parent,
+            strategy=method,
+            hypothesis=hypothesis,
+            score=score,
+            decision="keep" if kept else "discard",
+            cases=cases,
+            fem_calls=cost,
+            cumulative_fem=used,
+            runtime_seconds=time.monotonic() - before,
+            error=error,
+            timestamp=datetime.now(timezone.utc).isoformat(),
+            source_sha256=hashlib.sha256(source.encode()).hexdigest(),
+        )
+        (exp / "design.py").write_text(source)
+        (exp / "hypothesis.md").write_text(hypothesis + "\n")
+        save(exp / "metrics.json", record)
+        history.append(record)
+        save(out / "history.json", history)
+        with (out / "journal.md").open("a") as handle:
+            handle.write(
+                f"## {exp.name} · {record['decision']}\n\n{hypothesis}\n\n"
+                f"Score {score}. FEM calls {cost}. {error or ''}\n\n"
+            )
+        with (out / "results.tsv").open("a") as handle:
+            cols = (
+                "id",
+                "parent",
+                "strategy",
+                "decision",
+                "score",
+                "fem_calls",
+                "runtime_seconds",
+                "hypothesis",
+                "error",
+            )
+            writer = csv.DictWriter(handle, cols, delimiter="\t", extrasaction="ignore")
+            if i == 0:
+                writer.writeheader()
+            writer.writerow(record)
+        if kept:
+            accepted = record
+            (out / "accepted.py").write_text(source)
+            stale = 0
+        else:
+            stale += 1
+        if (
+            not accepted
+            or error == "protected evaluator changed"
+            or (error and "KeyboardInterrupt" in error)
+        ):
+            reason = error or "no feasible baseline"
+            break
+        if stale >= patience:
+            reason = "no improvement"
+            break
+    summary = dict(
+        winner=accepted["id"] if accepted else None, fem_calls=used, stop=reason
+    )
+    save(out / "summary.json", summary)
+    return summary
+
+
+def normalize(p, compliance):
+    length, height, *depth = np.asarray(p.shape) * p.spacing
+    inertia = (depth[0] if depth else 1) * height**3 / 12
+    return compliance / (p.force**2 * length**3 / (3 * p.young * inertia))

@@ -1,0 +1,40 @@
+{
+  "id": "exp_003",
+  "parent": "exp_002",
+  "strategy": "procedural",
+  "hypothesis": "A fixed flange-and-web design can match an adaptive search with this budget.",
+  "score": 1.3248473017495142,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15172993303251428,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15172993303251428,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014279457665465903,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014279457665465903,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 65,
+  "runtime_seconds": 4.509687374928035,
+  "error": null,
+  "timestamp": "2026-11-29T16:47:42.641476+00:00",
+  "source_sha256": "f7fe6965c7577c4943f8db498f9325a0a843ca1ce81c745d5ad3ae9c068c1abe"
+}

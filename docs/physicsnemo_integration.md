@@ -1,0 +1,7 @@
+# Optional PhysicsNeMo geometry backend
+
+The adapter targets nvidia-physicsnemo 2.3.0. It passes the actual simplex arrays to Mesh(points=..., cells=...) on CPU and sums mesh.cell_areas. For tetrahedra this property represents geometric volume. The check command compares a solid 3D cantilever against its voxel volume of 200 mm³. The standalone adapter accepts the saved geometry of an optimized design. [Tagged Mesh implementation](https://github.com/NVIDIA/physicsnemo/blob/v2.3.0/physicsnemo/mesh/mesh.py)
+
+In a separate compatible environment, install the project with its physicsnemo extra, run automodsim check-integrations and then python integrations/physicsnemo/measure.py with a best.npz path. The reference host resolved the package but failed building NVTX. The optional test is skipped, so these calls are source-checked and runtime-unverified. The default numerical path constructs and measures its own simplices. [Installation evidence](technical_feasibility.md)
+
+NVIDIA documents mesh geometry, SDF queries and a CUDA signed-distance example. The older physicsnemo-sym CSG primitives are a different API. PhysicsInformer computes PDE residuals given equations and field data. The CPU experiment does not require a differentiable surrogate, and its binary material selection breaks a continuous gradient path to diffusion latents. Surface sampling, differentiable mesh refinement and PhysicsInformer are potential integrations. [Physics-guided methods](https://docs.nvidia.com/physicsnemo/26.11/user-guide/physics_addition.html)

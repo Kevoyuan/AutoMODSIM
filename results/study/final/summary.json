@@ -1,0 +1,14 @@
+[
+  {
+    "case": "bracket_3d",
+    "seed": 47,
+    "compliance": 0.03443791230927271,
+    "fem_calls": 4
+  },
+  {
+    "case": "multi_load",
+    "seed": 47,
+    "compliance": 0.019466787141470984,
+    "fem_calls": 2
+  }
+]

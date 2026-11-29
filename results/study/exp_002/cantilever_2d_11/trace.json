@@ -1,0 +1,83 @@
+[
+  {
+    "step": 0,
+    "fem_calls": 0,
+    "feasible": false,
+    "error": "disconnected solid"
+  },
+  {
+    "step": 1,
+    "fem_calls": 0,
+    "feasible": false,
+    "error": "disconnected solid"
+  },
+  {
+    "step": 2,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.20391667787594664,
+    "by_load": [
+      0.20391667787594664
+    ],
+    "volume_mm3": 72.0,
+    "mass_kg": 0.0001944,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.020850434744394908,
+    "stress_p95_mpa": 26.431057058108102,
+    "strain_energy_Nmm": [
+      0.10195833893794494
+    ],
+    "reactions_N": [
+      [
+        1.623590151211829e-12,
+        9.99999999999434
+      ]
+    ]
+  },
+  {
+    "step": 3,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.1720849011366521,
+    "by_load": [
+      0.1720849011366521
+    ],
+    "volume_mm3": 72.0,
+    "mass_kg": 0.0001944,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.0175001608362868,
+    "stress_p95_mpa": 24.38187418983449,
+    "strain_energy_Nmm": [
+      0.08604245056832995
+    ],
+    "reactions_N": [
+      [
+        1.2718714970105793e-12,
+        9.999999999999131
+      ]
+    ]
+  },
+  {
+    "step": 4,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.14522978182978755,
+    "by_load": [
+      0.14522978182978755
+    ],
+    "volume_mm3": 72.0,
+    "mass_kg": 0.0001944,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.014942738855758203,
+    "stress_p95_mpa": 21.85592372697444,
+    "strain_energy_Nmm": [
+      0.0726148909148788
+    ],
+    "reactions_N": [
+      [
+        1.0658141036401503e-12,
+        9.999999999996554
+      ]
+    ]
+  }
+]

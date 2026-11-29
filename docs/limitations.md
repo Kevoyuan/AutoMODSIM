@@ -1,0 +1,7 @@
+# Limits of the evidence
+
+- A 1 mm voxel with first-order tetrahedra resolves global stiffness coarsely. Corners can concentrate stress. The 95th percentile is a diagnostic with mesh dependence, not a material failure criterion. The benchmark has no yielding, contact, buckling, fatigue, dynamics or multiphysics.
+- Face connectivity and complete pads screen gross geometric failures. They do not certify manufacturability, continuous wall thickness, watertight CAD, or freedom from artificial point contacts elsewhere in a voxel mesh. The bracket uses a clamped block rather than detailed fasteners.
+- The four development observations per algorithm come from two related beam domains. A deterministic numerical strategy repeats across seeds. Results are descriptive and cannot establish statistical superiority. The bracket and multi-load evaluation assesses only the frozen winner, without a held-out strategy comparison.
+- The heuristic has a finite human-authored operator library. General algorithm synthesis requires a separate editor. The trusted-local process boundary does not enforce security against malicious code or secret auxiliary computations.
+- The tested workflow uses POSIX process groups and timers. Peak memory and disk use are not hard-capped. Cloud execution, production security isolation, STEP reconstruction, SIMP, surrogate training, differentiable diffusion guidance and verified pretrained inference are outside this release.

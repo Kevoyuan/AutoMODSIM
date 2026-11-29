@@ -1,0 +1,202 @@
+[
+  {
+    "id": "exp_000",
+    "parent": null,
+    "strategy": "initial",
+    "hypothesis": "Evaluate the supplied starting algorithm under the fixed suite.",
+    "score": 1.4088021628580274,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16560351639041704,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16560351639041704,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014279457665465903,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01519093518372604,
+        "feasible_rate": 0.8
+      }
+    ],
+    "fem_calls": 15,
+    "cumulative_fem": 15,
+    "runtime_seconds": 3.064080083044246,
+    "error": null,
+    "timestamp": "2026-11-29T16:47:31.089582+00:00",
+    "source_sha256": "ec5483f67df59d24a9493e84968fd9e785a19bbd81b3a71b6c55ce93115495c5"
+  },
+  {
+    "id": "exp_001",
+    "parent": "exp_000",
+    "strategy": "numerical",
+    "hypothesis": "Polling coordinate directions around the best feasible parameters reduces compliance.",
+    "score": 1.3172608433533424,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15065410443714064,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.15065410443714064,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014219519199293146,
+        "feasible_rate": 0.8
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014219519199293146,
+        "feasible_rate": 0.8
+      }
+    ],
+    "fem_calls": 14,
+    "cumulative_fem": 29,
+    "runtime_seconds": 3.5594285420374945,
+    "error": null,
+    "timestamp": "2026-11-29T16:47:34.652597+00:00",
+    "source_sha256": "b7deafc4fa9745fb230c050ee87a7b39a317be9bf2ae14bbb63073b7c0bf59b1"
+  },
+  {
+    "id": "exp_002",
+    "parent": "exp_001",
+    "strategy": "hybrid",
+    "hypothesis": "Moving low-energy voxels toward highly loaded neighborhoods improves seeded geometries.",
+    "score": 1.2999772422130196,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.14522978182978755,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.1434817388684676,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014346127308835131,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014631360565115957,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 16,
+    "cumulative_fem": 45,
+    "runtime_seconds": 3.46899579197634,
+    "error": null,
+    "timestamp": "2026-11-29T16:47:38.125801+00:00",
+    "source_sha256": "2c6ac9b65c51518eb5ae4cfaf890ba38c0727010949c24b94b3c8e07b7b58484"
+  },
+  {
+    "id": "exp_003",
+    "parent": "exp_002",
+    "strategy": "procedural",
+    "hypothesis": "A fixed flange-and-web design can match an adaptive search with this budget.",
+    "score": 1.3248473017495142,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15172993303251428,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.15172993303251428,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014279457665465903,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014279457665465903,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 65,
+    "runtime_seconds": 4.509687374928035,
+    "error": null,
+    "timestamp": "2026-11-29T16:47:42.641476+00:00",
+    "source_sha256": "f7fe6965c7577c4943f8db498f9325a0a843ca1ce81c745d5ad3ae9c068c1abe"
+  },
+  {
+    "id": "exp_004",
+    "parent": "exp_002",
+    "strategy": "random",
+    "hypothesis": "Uniformly sampling flange, web and taper weights can find a feasible low-compliance layout.",
+    "score": 1.4088021628580274,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16560351639041704,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16560351639041704,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014279457665465903,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01519093518372604,
+        "feasible_rate": 0.8
+      }
+    ],
+    "fem_calls": 15,
+    "cumulative_fem": 80,
+    "runtime_seconds": 3.289965583011508,
+    "error": null,
+    "timestamp": "2026-11-29T16:47:45.932408+00:00",
+    "source_sha256": "bb40681ab2049b189c98bd25e583fe15b8cbbab3f7e95937c93e001fe2ea9aee"
+  }
+]
