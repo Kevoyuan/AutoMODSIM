@@ -49,8 +49,28 @@ def main() -> int:
                 help="Forward an environment variable to the coding editor only; repeat as needed.",
             )
             sub.add_argument("--agent-command", nargs=argparse.REMAINDER)
+    comp = commands.add_parser("compare", help="Compare frozen algorithms under common budgets")
+    comp.add_argument("--out", type=Path, default=Path("runs/compare"))
+    comp.add_argument("--suite", choices=("development", "heldout"), default="heldout")
+    comp.add_argument("--mode", choices=("proposals", "fem", "both"), default="both")
+    comp.add_argument("--budget", type=int, default=5)
+    comp.add_argument("--max-proposals", type=int, default=25)
+    comp.add_argument("--seeds", nargs="+", type=int)
+    comp.add_argument("--episode-seconds", type=int, default=120)
+    comp.add_argument("--research-run", type=Path)
     args = parser.parse_args()
-    if args.command == "prepare":
+    if args.command == "compare":
+        from .comparison import compare
+
+        try:
+            result = compare(
+                args.out, suite=args.suite, mode=args.mode, budget=args.budget,
+                proposal_cap=args.max_proposals, seeds=args.seeds,
+                seconds=args.episode_seconds, research_run=args.research_run,
+            )
+        except (ValueError, OSError, KeyError) as exc:
+            parser.error(str(exc))
+    elif args.command == "prepare":
         result = [asdict(p) for p in CASES.values()]
     elif args.command == "check-integrations":
         from .optional import probe
