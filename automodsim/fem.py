@@ -79,7 +79,10 @@ def evaluate(problem: Problem, candidate) -> tuple:
     U = np.zeros_like(F)
     with warnings.catch_warnings():
         warnings.simplefilter("error", MatrixRankWarning)
-        U[free] = spsolve(K[free][:, free], F[free]).reshape(-1, len(axes))
+        try:
+            U[free] = spsolve(K[free][:, free], F[free]).reshape(-1, len(axes))
+        except MatrixRankWarning as exc:
+            raise ArithmeticError("singular stiffness matrix") from exc
     reaction = K @ U - F
     if not np.isfinite(U).all() or np.max(abs(reaction[free])) > 1e-7:
         raise ArithmeticError("elasticity equilibrium failed")
