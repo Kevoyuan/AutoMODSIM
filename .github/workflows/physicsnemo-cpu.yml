@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'automodsim/implicit.py'
+      - 'automodsim/implicit_research.py'
+      - 'automodsim/codex_editor.py'
+      - 'tests/test_implicit_research.py'
       - 'automodsim/fem.py'
       - 'tests/test_implicit.py'
       - 'pyproject.toml'
@@ -11,6 +14,8 @@ on:
   push:
     branches:
       - enhancement/physicsnemo-implicit-geometry
+      - enhancement/implicit-autoresearch
+      - main
 jobs:
   implicit:
     runs-on: ubuntu-latest
@@ -28,9 +33,14 @@ jobs:
       - run: python -c "from physicsnemo.mesh.generate import mesh_implicit_domain; import torch; print(torch.__version__, torch.cuda.is_available())"
       - run: python -m unittest discover -s tests -p test_implicit.py -v
       - run: automodsim-implicit --out runs/implicit --hole 3.4 1.7 --hole 3.6 1.6 --h 0.35
+      - run: python -m unittest discover -s tests -p test_implicit_research.py -v
+      - run: automodsim-implicit-research --out runs/implicit-research --iterations 2 --budget 2 --total-proposals 8 --seeds 11
+      - run: cat runs/implicit-research/results.tsv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: implicit-study
-          path: runs/implicit/
+          path: |
+            runs/implicit/
+            runs/implicit-research/
           if-no-files-found: warn

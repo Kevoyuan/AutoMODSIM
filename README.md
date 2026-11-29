@@ -41,6 +41,8 @@ flowchart LR
 | `automodsim validate --out runs/research` | Apply the frozen winner once to the original final suite |
 | `automodsim compare --research-run runs/research --out runs/comparison` | Compare the frozen winner and four baselines on expanded held-out cases with matched proposal and FEM-call budgets |
 | `automodsim check-integrations` | Attempt a PhysicsNeMo-Mesh CPU volume check and report optional model status |
+| `automodsim-implicit --out runs/implicit` | Optional native 3D PhysicsNeMo mesh-to-FEM candidate study |
+| `automodsim-implicit-research --out runs/implicit-research` | Optional autonomous ellipse-search strategy research on two 3D implicit domains |
 
 The inner search can sample random candidates, use a fixed procedural geometry, poll coordinate directions, or refine a sampled design using FEM cell energy. The deterministic outer agent switches search algorithms, records a hypothesis, and compares results. A terminal coding agent can replace the entire proposal function in a temporary workspace and receives actual per-proposal development metrics and failures. The optional `automodsim-codex-editor` CLI adapter is available for authenticated Codex installations; a live model-driven experiment remains unverified. The initial strategy lives in the checkout's design.py. [Research brief](program.md) · [Coding-agent interface](docs/agent_interface.md)
 
@@ -83,7 +85,7 @@ NPZ archives contain points, actual simplex connectivity, element-to-voxel indic
 
 ## Scope and evidence
 
-The CPU solver covers static, small-strain isotropic elasticity. Its regular voxel grid limits feature resolution. The optional PhysicsNeMo adapter targets a CPU mesh volume calculation. Local installation failed building NVTX. The TopoDiff bridge accepts aligned 2D density fields. Upstream pretrained inference and native 3D generation remain unverified. A useful next experiment would test the frozen algorithms on finer meshes and additional load positions. [Integration feasibility](docs/technical_feasibility.md) · [Limitations](docs/limitations.md)
+The CPU solver covers static, small-strain isotropic elasticity. Its regular voxel grid limits feature resolution. The optional PhysicsNeMo 2.3.0 CPU implicit mesh-to-FEM workflow passed on Linux ([verified run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46304042650)); macOS installation previously failed building NVTX. The separate implicit autoresearch command adds fixed-budget strategy selection over ellipse parameters, with its own optional integration tests. See [the geometry integration guide](docs/physicsnemo_integration.md) for the actual verification status. The TopoDiff bridge accepts aligned 2D density fields. Upstream pretrained inference and native 3D generation remain unverified. A useful next experiment would test the frozen algorithms on finer meshes and additional load positions. [Integration feasibility](docs/technical_feasibility.md) · [Limitations](docs/limitations.md)
 
 [Technical article](article/README.md) · [Implementation and test report](docs/implementation_report.md) · [Architecture](docs/architecture.md) · [Numerical methods](docs/numerical_methods.md) · [Benchmarks](docs/benchmark_design.md) · [Sources and licensing](docs/references.md)
 

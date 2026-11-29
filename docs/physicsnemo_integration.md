@@ -22,3 +22,20 @@ All candidates are checked for connected, nondegenerate tetrahedra, design bound
 The geometry adapter is based on [PhysicsNeMo 26.11 implicit meshing documentation](https://docs.nvidia.com/physicsnemo/26.11/physicsnemo/api/mesh/generate.html). The optional Linux workflow attempts installation and a real end-to-end simulation. Until that workflow or an equivalent local run succeeds, mark the new backend runtime-unverified. It does not claim pretrained diffusion, physics-gradient-guided sampling, or integration into the autonomous outer research loop. The original source hashes change when the shared FEM module is refactored; reproduce historical research at its original revision.
 
 The first Linux integration run successfully installed PhysicsNeMo 2.3.0 and imported the implicit mesher. At h=0.8 mm the candidate failed the existing 8% domain-volume discrepancy guard. The default and smoke test now use h=0.35 mm to resolve the narrow ligaments more finely, retaining the original guard. Error messages report both measured and analytic volume. The finer result still requires a successful runtime test; mesh convergence is a separate milestone. [Initial failed run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46301310291)
+
+## Verified CPU geometry run
+
+The corrected PR #3 integration completed on Linux CPU with PhysicsNeMo 2.3.0 at h=0.35 mm. Candidate (3.4, 1.7) had 19,109 tetrahedra, measured volume 126.2644476 mm³ and compliance 0.04278113465 N mm. Candidate (3.6, 1.6) had 19,310 tetrahedra, measured volume 126.5564756 mm³ and compliance 0.04211097547 N mm. Both satisfied the volume cap and geometry checks. [Actual workflow](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46304042650). This is not a mesh convergence or industrial validation study.
+
+## Implicit autoresearch
+
+The optional research command now supports the ellipse family with its own immutable numerical contract. Every proposal returns two radii; the controller owns the implicit field, mesher, constraints and FEM. Two rectangular development domains and fixed seeds are evaluated under equal proposal budgets. The outer loop compares normalized compliance, preserves source and physical fields, and retains only a revision with a feasible result in every case/seed and a strictly improved aggregate score. Invalid geometry uses a proposal but no mesh or FEM call; each charged meshing and solver attempt is recorded separately.
+
+```sh
+automodsim-implicit-research --out runs/implicit-research \
+  --iterations 3 --budget 3 --total-proposals 36
+```
+
+The default heuristic compares three human-authored search policies. For a live authenticated Codex installation, add `--agent-env HOME --agent-env CODEX_HOME --agent-command automodsim-codex-editor` at the end of the command, and set a suitable wall-clock budget. The adapter receives the implicit contract, source, and historical per-candidate evidence. Authentication is not required for the default heuristic. This interface is intended for trusted local execution; the subprocess is not a security sandbox.
+
+The mutable algorithm controls how ellipse parameters are proposed, not arbitrary SDF code or topology generation. Held-out validation, mesh convergence, native pretrained generation, and real model-driven algorithm discovery remain separate milestones. The optional GitHub workflow executes a small actual PhysicsNeMo research study; check its logs and artifacts for verification, rather than treating implementation as a successful run.

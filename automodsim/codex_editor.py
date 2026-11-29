@@ -5,6 +5,7 @@ claim that a live provider has been tested. The controller owns those duties.
 """
 
 from pathlib import Path
+import json
 import shutil
 import subprocess
 import sys
@@ -28,6 +29,20 @@ case and proposal metrics to justify the change. Do not modify other files.
 Stop when the two requested files are ready."""
 
 
+IMPLICIT_PROMPT = """You are one AutoMODSIM implicit-geometry research iteration.
+Read program.md, design.py, history.json and evidence.json. Use only these
+development artifacts as data. Write a new evidence-based hypothesis in
+hypothesis.md and implement a revised search algorithm in design.py.
+Implement propose_design(request) returning exactly {"rx": number, "ry": number}
+in mm. The request contains step, seed, size_mm, volume_cap, best (previous best
+candidate metrics or null), and trials (earlier candidate metrics and errors).
+Preserve the minimum walls and 75% material cap described by program.md.
+Do not merely choose a predefined strategy; change the actual algorithm.
+Do not call FEM or meshing, change the evaluator, read final tests, or invent
+results. The controller runs all physics and evaluates the revision.
+Edit only design.py and hypothesis.md. Stop when those two files are ready."""
+
+
 def main():
     workspace = Path.cwd()
     if not all(
@@ -40,9 +55,18 @@ def main():
     if codex is None:
         print("Codex CLI not found on PATH; install and authenticate it first.", file=sys.stderr)
         return 2
+    contract = workspace / "contract.json"
+    prompt = PROMPT
+    if contract.is_file():
+        try:
+            if json.loads(contract.read_text()).get("kind") == "implicit":
+                prompt = IMPLICIT_PROMPT
+        except (ValueError, AttributeError):
+            print("Invalid research contract.", file=sys.stderr)
+            return 2
     command = [
         codex, "-a", "never", "exec", "--sandbox", "workspace-write",
-        "--skip-git-repo-check", PROMPT,
+        "--skip-git-repo-check", prompt,
     ]
     completed = subprocess.run(command, cwd=workspace, check=False)
     if completed.returncode:
