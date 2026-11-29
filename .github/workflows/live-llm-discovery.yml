@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - enhancement/live-llm-discovery
+      - enhancement/neural-heldout-validation
 permissions:
   contents: read
 jobs:
@@ -64,6 +65,11 @@ jobs:
           assert valid, "No actual model-generated revision completed the full fixed FEM budget"
           print("LIVE_LLM_COMPLETE", [(r["id"],r["score"],r["decision"]) for r in valid])
           PY
+      - run: python -m unittest discover -s tests -p test_neural_heldout.py -v
+      - run: >
+          automodsim-neural-heldout --development-run runs/live-research --development-pool runs/live-pool
+          --upstream upstream-oat --out runs/heldout --seeds 47
+      - run: cat runs/heldout/summary.tsv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -71,4 +77,5 @@ jobs:
           path: |
             runs/live-pool/
             runs/live-research/
+            runs/heldout/
           if-no-files-found: warn

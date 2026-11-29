@@ -2,7 +2,7 @@
 import argparse
 import csv
 import difflib
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import hashlib
 import json
 from pathlib import Path
@@ -64,7 +64,7 @@ def stiffness_proxy(mask):
 
 
 def build_pool(out, upstream, *, seeds=(11, 29), count=3, steps=5,
-               scale=4, guidance=1.0, threads=2):
+               scale=4, guidance=1.0, threads=2, problem=CASE_3D):
     import torch
 
     if (not seeds or len(set(seeds)) != len(seeds) or min(seeds) < 0
@@ -76,13 +76,14 @@ def build_pool(out, upstream, *, seeds=(11, 29), count=3, steps=5,
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(threads)
-    spec = condition_spec(CASE_2D, scale)
+    planar = planar_problem(problem)
+    spec = condition_spec(planar, scale)
     started = time.monotonic()
     pipeline, provenance = load_models(upstream, AE_REVISION, LDM_REVISION)
     manifest = dict(
         provenance=provenance, model_load_seconds=time.monotonic() - started,
         seeds=list(seeds), count_per_source=count, steps=steps, scale=scale,
-        guidance=guidance, conditions=spec, problem=asdict(CASE_3D),
+        guidance=guidance, conditions=spec, problem=asdict(problem),
         generator_sha256=sha256_file(PACKAGE / "pretrained_oat.py"),
         groups={}, complete=False,
     )
@@ -100,11 +101,11 @@ def build_pool(out, upstream, *, seeds=(11, 29), count=3, steps=5,
                 if kind == "oat":
                     raw = sample_oat(pipeline, spec, sample_seed, steps, guidance)
                     np.save(group / (stem + "_raw.npy"), raw)
-                    density = align_density(raw, CASE_2D, scale)
+                    density = align_density(raw, planar, scale)
                 else:
-                    density = np.random.default_rng(sample_seed).random(CASE_2D.shape)
+                    density = np.random.default_rng(sample_seed).random(planar.shape)
                     raw = None
-                mask = connected_projection(CASE_2D, density)
+                mask = connected_projection(planar, density)
                 np.save(group / (stem + "_density.npy"), density)
                 np.save(group / (stem + "_mask.npy"), mask)
                 files = [stem + "_density.npy", stem + "_mask.npy"]
@@ -122,7 +123,26 @@ def build_pool(out, upstream, *, seeds=(11, 29), count=3, steps=5,
     return manifest
 
 
-def load_pool(root):
+def planar_problem(problem):
+    if (len(problem.shape) != 3 or min(problem.shape) < 1
+            or problem.shape[0] < 3 or problem.shape[1] < 2
+            or problem.name != CASE_3D.name or not problem.domain().all()):
+        raise ValueError("expected rectangular single-load cantilever")
+    return replace(CASE_2D, shape=problem.shape[:2], spacing=problem.spacing,
+                   young=problem.young, poisson=problem.poisson, density=problem.density,
+                   force=problem.force, fraction=problem.fraction)
+
+
+def request_planar(request):
+    if "problem" not in request:
+        return CASE_2D
+    data = dict(request["problem"])
+    data["shape"] = tuple(data["shape"])
+    return planar_problem(type(CASE_3D)(**data))
+
+
+def load_pool(root, *, problem=CASE_3D):
+    planar = planar_problem(problem)
     root = Path(root)
     manifest = json.loads((root / "manifest.json").read_text())
     p = manifest["provenance"]
@@ -134,8 +154,10 @@ def load_pool(root):
         raise ValueError("incomplete or incompatible pretrained pool")
     if manifest["generator_sha256"] != sha256_file(PACKAGE / "pretrained_oat.py"):
         raise ValueError("pool generator changed; regenerate at this revision")
-    if manifest["problem"] != json.loads(json.dumps(asdict(CASE_3D))):
+    if manifest["problem"] != json.loads(json.dumps(asdict(problem))):
         raise ValueError("pool physical problem changed")
+    if manifest["conditions"] != condition_spec(planar, manifest["scale"]):
+        raise ValueError("pool conditions do not match the physical problem")
     groups = {}
     count = manifest["count_per_source"]
     if not manifest["seeds"] or count < 1:
@@ -158,17 +180,17 @@ def load_pool(root):
                 raise ValueError("invalid candidate file manifest")
             if any(sha256_file(group / name) != checksum for name, checksum in e["files"].items()):
                 raise ValueError("candidate file checksum mismatch")
-            mask = validate(CASE_2D, np.load(group / e["mask_file"], allow_pickle=False))
+            mask = validate(planar, np.load(group / e["mask_file"], allow_pickle=False))
             if (mask_hash(mask) != e["mask_sha256"] or
-                    mask.sum() != int(CASE_2D.domain().sum() * CASE_2D.fraction)):
+                    mask.sum() != int(planar.domain().sum() * planar.fraction)):
                 raise ValueError("pool geometry integrity or volume violation")
             density = np.load(group / (stem + "_density.npy"), allow_pickle=False)
             if e["kind"] == "oat":
                 raw = np.load(group / (stem + "_raw.npy"), allow_pickle=False)
-                np.testing.assert_array_equal(density, align_density(raw, CASE_2D, manifest["scale"]))
+                np.testing.assert_array_equal(density, align_density(raw, planar, manifest["scale"]))
             else:
-                np.testing.assert_array_equal(density, np.random.default_rng(e["seed"]).random(CASE_2D.shape))
-            if not np.array_equal(mask, connected_projection(CASE_2D, density)):
+                np.testing.assert_array_equal(density, np.random.default_rng(e["seed"]).random(planar.shape))
+            if not np.array_equal(mask, connected_projection(planar, density)):
                 raise ValueError("pool projection does not reproduce")
             candidates.append(dict(index=i, kind=e["kind"], mask=mask.tolist(),
                                    proxy=stiffness_proxy(mask)))
@@ -176,23 +198,23 @@ def load_pool(root):
     return manifest, groups
 
 
-def material_swap(trial, remove, add):
+def material_swap(trial, remove, add, *, planar=CASE_2D):
     def index(value):
         if (not isinstance(value, list) or len(value) != 2 or
                 any(type(v) is not int for v in value) or
-                any(not 0 <= v < n for v, n in zip(value, CASE_2D.shape))):
+                any(not 0 <= v < n for v, n in zip(value, planar.shape))):
             raise ValueError("invalid swap cell")
         return tuple(value)
 
     mask = np.array(trial["mask"], dtype=bool)
     r, a = index(remove), index(add)
-    if not mask[r] or CASE_2D.pads()[r] or mask[a]:
+    if not mask[r] or planar.pads()[r] or mask[a]:
         raise ValueError("swap must remove occupied non-pad and add empty material")
     mask[r], mask[a] = False, True
-    return validate(CASE_2D, mask)
+    return validate(planar, mask)
 
 
-def decode(proposal, candidates, trials):
+def decode(proposal, candidates, trials, *, planar=CASE_2D):
     if not isinstance(proposal, dict):
         raise ValueError("proposal must be an object")
     if set(proposal) == {"candidate"}:
@@ -200,17 +222,18 @@ def decode(proposal, candidates, trials):
         if type(i) is not int or not 0 <= i < len(candidates):
             raise ValueError("invalid candidate index")
         c = candidates[i]
-        return validate(CASE_2D, c["mask"]), c["kind"], i, None
+        return validate(planar, c["mask"]), c["kind"], i, None
     if set(proposal) == {"parent", "remove", "add"}:
         p = proposal["parent"]
         if type(p) is not int or not 0 <= p < len(trials) or not trials[p]["feasible"]:
             raise ValueError("invalid or infeasible parent")
         row = trials[p]
-        return material_swap(row, proposal["remove"], proposal["add"]), row["origin"], row["candidate"], p
+        return material_swap(row, proposal["remove"], proposal["add"], planar=planar), row["origin"], row["candidate"], p
     raise ValueError("unknown proposal schema")
 
 
 def propose(request, method):
+    planar = request_planar(request)
     candidates = request["candidates"]
     trials = request["trials"]
     used = {r["candidate"] for r in trials if "candidate" in r}
@@ -227,7 +250,7 @@ def propose(request, method):
             best = min(feasible, key=lambda r: r["compliance"])
             mask = np.asarray(best["mask"], dtype=bool)
             energy = np.asarray(best["energy"])
-            removed = sorted(zip(*np.where(mask & ~CASE_2D.pads())),
+            removed = sorted(zip(*np.where(mask & ~planar.pads())),
                              key=lambda p: (energy[p], p))
             def nearby_energy(p):
                 x, y = p
@@ -239,7 +262,7 @@ def propose(request, method):
                 for a in added:
                     proposal = dict(parent=best["step"], remove=list(map(int,r)), add=list(map(int,a)))
                     try:
-                        new = material_swap(best, proposal["remove"], proposal["add"])
+                        new = material_swap(best, proposal["remove"], proposal["add"], planar=planar)
                     except ValueError:
                         continue
                     if mask_hash(new) not in seen:
@@ -258,11 +281,12 @@ def strategy_source(method):
 def fingerprints():
     return {name: sha256_file(PACKAGE / name) for name in (
         "neural_research.py", "pretrained_oat.py", "fem.py", "problems.py",
-        "engine.py", "worker.py", "codex_editor.py", "local_editor.py",
+        "engine.py", "worker.py", "codex_editor.py", "local_editor.py", "neural_heldout.py",
     )}
 
 
-def episode(seed, candidates, source, out, budget, deadline):
+def episode(seed, candidates, source, out, budget, deadline, *, problem=CASE_3D):
+    planar = planar_problem(problem)
     out.mkdir()
     trace, best = [], None
     with tempfile.TemporaryDirectory() as tmp:
@@ -271,12 +295,15 @@ def episode(seed, candidates, source, out, budget, deadline):
         for step in range(budget):
             row = dict(step=step, fem_calls=0, feasible=False)
             try:
-                request = dict(step=step, seed=seed, candidates=candidates, trials=trace)
+                request = dict(step=step, seed=seed, candidates=candidates, trials=trace,
+                               problem=asdict(problem))
                 raw = invoke([sys.executable, "-I", str(PACKAGE / "worker.py")],
                              work, deadline, json.dumps(request).encode())
                 proposal = json.loads(raw)
                 row["proposal"] = proposal
-                mask, origin, idx, parent = decode(proposal, candidates, trace)
+                mask, origin, idx, parent = decode(proposal, candidates, trace, planar=planar)
+                if mask.sum() != int(planar.domain().sum() * planar.fraction):
+                    raise ValueError("candidate must preserve exact discrete volume")
                 digest = mask_hash(mask)
                 if digest in {r.get("mask_sha256") for r in trace}:
                     raise ValueError("duplicate candidate geometry")
@@ -284,7 +311,7 @@ def episode(seed, candidates, source, out, budget, deadline):
                            candidate=idx, parent=parent)
                 with time_limit(deadline):
                     row["fem_calls"] = 1
-                    m, f = evaluate(CASE_3D, np.repeat(mask[...,None], CASE_3D.shape[2], axis=2))
+                    m, f = evaluate(problem, np.repeat(mask[...,None], problem.shape[2], axis=2))
                 row.update(m)
                 row["energy"] = f["cell_energy"].sum(axis=2).tolist()
                 if row["feasible"] and (best is None or row["compliance"] < best["compliance"]):

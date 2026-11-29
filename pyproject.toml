@@ -27,6 +27,7 @@ automodsim-implicit-research = "automodsim.implicit_research:main"
 automodsim-oat = "automodsim.pretrained_oat:main"
 automodsim-neural-research = "automodsim.neural_research:main"
 automodsim-local-editor = "automodsim.local_editor:main"
+automodsim-neural-heldout = "automodsim.neural_heldout:main"
 [tool.setuptools.packages.find]
 include = ["automodsim*"]
 [tool.setuptools.package-data]

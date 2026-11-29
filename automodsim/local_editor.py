@@ -90,8 +90,9 @@ def generated_policy(request, rank, swap):
     The first trial ranks the shared pool; subsequent trials rank connected
     one-cell swaps of the best feasible geometry. No FEM is called here.
     """
-    from .neural_research import CASE_2D, mask_hash, material_swap
+    from .neural_research import request_planar, mask_hash, material_swap
 
+    planar = request_planar(request)
     trials = request["trials"]
     step = request["step"]
     seen = {r.get("mask_sha256") for r in trials}
@@ -101,7 +102,7 @@ def generated_policy(request, rank, swap):
         mask = np.asarray(best["mask"], dtype=bool)
         energy = np.asarray(best["energy"], dtype=float)
         energy = energy / max(float(energy.max()), 1e-12)
-        removed = list(zip(*np.where(mask & ~CASE_2D.pads())))
+        removed = list(zip(*np.where(mask & ~planar.pads())))
         added = list(zip(*np.where(~mask)))
         nx, ny = mask.shape
 
@@ -121,7 +122,7 @@ def generated_policy(request, rank, swap):
         for _, r, a in sorted(ranked):
             proposal = dict(parent=best["step"], remove=list(map(int,r)), add=list(map(int,a)))
             try:
-                new = material_swap(best, proposal["remove"], proposal["add"])
+                new = material_swap(best, proposal["remove"], proposal["add"], planar=planar)
             except ValueError:
                 continue
             if mask_hash(new) not in seen:
