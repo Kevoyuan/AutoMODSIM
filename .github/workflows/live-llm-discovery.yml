@@ -1,0 +1,74 @@
+name: Live CPU LLM algorithm discovery
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - enhancement/live-llm-discovery
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ahnobari/OptimizeAnyTopology
+          ref: dc5e817497eb7d5517f93b7c79ea463ab2761082
+          path: upstream-oat
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configure model cache
+        run: echo "HF_HOME=$RUNNER_TEMP/hf" >> "$GITHUB_ENV"
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e '.[generative,llm]'
+      - run: python -m unittest discover -s tests -p test_local_editor.py -v
+      - run: automodsim-neural-research pool --upstream upstream-oat --out runs/live-pool --count 3 --steps 5 --seeds 11 29
+      - run: >
+          automodsim-neural-research research --pool runs/live-pool --out runs/live-research
+          --reference-suite --iterations 6 --budget 2 --total-fem 24 --seconds 1500
+          --agent-env HOME --agent-env HF_HOME --agent-command automodsim-local-editor --threads 2 --max-tokens 180
+      - run: cat runs/live-research/results.tsv
+      - name: Require actual model-generated algorithm and FEM
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("runs/live-research")
+          history = json.loads((root / "history.json").read_text())
+          valid = []
+          for row in history:
+              if row["strategy"] != "external":
+                  continue
+              folder = root / row["id"]
+              meta = row["editor_evidence"]
+              if meta:
+                  raw = (folder / "response.txt").read_text()
+                  assert hashlib.sha256(raw.encode()).hexdigest() == meta["response_sha256"]
+                  assert meta["provider"] == "local_transformers" and meta["output_tokens"] > 0
+                  print(row["id"], meta["model_id"], meta["output_tokens"],
+                        "validation:", meta.get("validation"), meta.get("validation_error"), raw)
+              if meta and meta.get("validation") == "passed" and row["complete"] and row["fem_calls"] == 4:
+                  assert (folder / "algorithm.diff").read_text().strip()
+                  assert "def rank(" in (folder / "design.py").read_text()
+                  valid.append(row)
+          assert valid, "No actual model-generated revision completed the full fixed FEM budget"
+          print("LIVE_LLM_COMPLETE", [(r["id"],r["score"],r["decision"]) for r in valid])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-llm-research-evidence
+          path: |
+            runs/live-pool/
+            runs/live-research/
+          if-no-files-found: warn

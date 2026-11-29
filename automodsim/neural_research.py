@@ -1,6 +1,7 @@
 """Frozen pretrained candidate pools and fixed-FEM-budget algorithm research."""
 import argparse
 import csv
+import difflib
 from dataclasses import asdict
 import hashlib
 import json
@@ -257,7 +258,7 @@ def strategy_source(method):
 def fingerprints():
     return {name: sha256_file(PACKAGE / name) for name in (
         "neural_research.py", "pretrained_oat.py", "fem.py", "problems.py",
-        "engine.py", "worker.py", "codex_editor.py",
+        "engine.py", "worker.py", "codex_editor.py", "local_editor.py",
     )}
 
 
@@ -302,7 +303,9 @@ def episode(seed, candidates, source, out, budget, deadline):
 
 
 def run_research(pool, out, *, budget=2, iterations=4, total_fem=16,
-                 seconds=300, agent=None, agent_env=()):
+                 seconds=300, agent=None, agent_env=(), reference_suite=False):
+    if reference_suite and (not agent or iterations <= len(POLICIES)):
+        raise ValueError("reference suite requires an editor and at least five iterations")
     manifest, groups = load_pool(pool)
     if (min(budget, iterations, total_fem, seconds) < 1 or
             budget > manifest["count_per_source"] or total_fem < budget * len(groups)):
@@ -313,6 +316,7 @@ def run_research(pool, out, *, budget=2, iterations=4, total_fem=16,
     save(out / "config.json", dict(pool_manifest_sha256=sha256_file(Path(pool) / "manifest.json"),
         pool_provenance=manifest["provenance"], seeds=list(groups), budget=budget,
         total_fem=total_fem, iterations=iterations, protected_sha256=hashes,
+        reference_suite=reference_suite, editor_enabled=bool(agent),
         shared_oat_samples=sum(c["kind"] == "oat" for g in groups.values() for c in g),
         shared_pool_generation_seconds=sum(e["generation_seconds"] for es in manifest["groups"].values() for e in es),
         model_load_seconds=manifest["model_load_seconds"]))
@@ -321,7 +325,9 @@ def run_research(pool, out, *, budget=2, iterations=4, total_fem=16,
     charged = 0
     deadline = time.monotonic() + seconds
     stop = "experiment limit"
-    for i, method in enumerate(POLICIES if not agent else ["random_pool"] + ["external"] * (iterations - 1)):
+    baseline = list(POLICIES) if (not agent or reference_suite) else ["random_pool"]
+    methods = baseline + (["external"] * max(0, iterations - len(baseline)) if agent else [])
+    for i, method in enumerate(methods):
         if i >= iterations:
             break
         if charged + budget * len(groups) > total_fem:
@@ -335,6 +341,8 @@ def run_research(pool, out, *, budget=2, iterations=4, total_fem=16,
         source = strategy_source(method if method in POLICIES else "random_pool")
         hypothesis = POLICIES.get(method, "External editor did not declare a hypothesis.")
         cases, error = [], None
+        editor_evidence = None
+        previous_source = (out / "accepted.py").read_text() if accepted else ""
         try:
             if method == "external":
                 if accepted is None:
@@ -357,8 +365,16 @@ def run_research(pool, out, *, budget=2, iterations=4, total_fem=16,
                             source = (work / "design.py").read_text()
                         if (work / "hypothesis.md").is_file():
                             hypothesis = (work / "hypothesis.md").read_text().strip() or hypothesis
+                        for name in ("model.json", "response.txt", "prompt.txt"):
+                            path = work / name
+                            if path.is_file() and path.stat().st_size <= 256000:
+                                (exp / name).write_bytes(path.read_bytes())
+                        if (exp / "model.json").is_file():
+                            editor_evidence = json.loads((exp / "model.json").read_text())
                     if not (work / "design.py").is_file() or not (work / "hypothesis.md").is_file() or not (work / "hypothesis.md").read_text().strip():
                         raise ValueError("editor must supply source and hypothesis")
+                    if source == previous_source:
+                        raise ValueError("editor did not change accepted algorithm")
             for seed, candidates in groups.items():
                 best, trace = episode(seed, candidates, source, exp / str(seed), budget, deadline)
                 calls = sum(r["fem_calls"] for r in trace)
@@ -381,8 +397,12 @@ def run_research(pool, out, *, budget=2, iterations=4, total_fem=16,
                       strategy=method, score=score, decision="keep" if keep else "discard",
                       hypothesis=hypothesis, fem_calls=calls, proposals=len(traces),
                       cumulative_fem=charged, complete=complete, error=error,
-                      cases=cases, source_sha256=hashlib.sha256(source.encode()).hexdigest())
+                      cases=cases, source_sha256=hashlib.sha256(source.encode()).hexdigest(),
+                      editor_evidence=editor_evidence)
         (exp / "design.py").write_text(source)
+        (exp / "algorithm.diff").write_text("".join(difflib.unified_diff(
+            previous_source.splitlines(keepends=True), source.splitlines(keepends=True),
+            fromfile="accepted.py", tofile="proposal.py")))
         (exp / "hypothesis.md").write_text(hypothesis + "\n")
         save(exp / "metrics.json", record)
         history.append(record)
@@ -423,6 +443,8 @@ def main():
     research.add_argument("--iterations", type=int, default=4)
     research.add_argument("--total-fem", type=int, default=16)
     research.add_argument("--seconds", type=int, default=300)
+    research.add_argument("--reference-suite", action="store_true",
+                          help="Evaluate all four fixed baselines before external research.")
     research.add_argument("--agent-env", action="append", default=[])
     research.add_argument("--agent-command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -435,7 +457,8 @@ def main():
         parser.error("--agent-env requires an editor and variable names")
     result = run_research(args.pool, args.out, budget=args.budget, iterations=args.iterations,
                           total_fem=args.total_fem, seconds=args.seconds,
-                          agent=args.agent_command, agent_env=args.agent_env)
+                          agent=args.agent_command, agent_env=args.agent_env,
+                          reference_suite=args.reference_suite)
     print(json.dumps(result, indent=2))
     return 0 if result["winner"] is not None else 1
 
