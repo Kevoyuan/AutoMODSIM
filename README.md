@@ -49,7 +49,7 @@ The inner search can sample random candidates, use a fixed procedural geometry, 
 
 ## Optional pretrained neural generation
 
-The inference-only OAT adapter uses official pretrained diffusion/autoencoder checkpoints, archives raw topology fields, and evaluates projected 2D and extruded 3D geometries with the existing FEM solver. It can independently cross-check the 3D mesh volume using PhysicsNeMo. This is a separate neural backend; no weights or training data are bundled. Actual CPU inference is subject to the dedicated integration workflow. [Installation, provenance and limits](docs/pretrained_generation.md).
+The inference-only OAT adapter uses official pretrained diffusion/autoencoder checkpoints, archives raw topology fields, and evaluates projected 2D and extruded 3D geometries with the existing FEM solver. It can independently cross-check the 3D mesh volume using PhysicsNeMo. This is a separate neural backend; no weights or training data are bundled. Actual CPU inference was verified on Linux ([run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46313501640)). The first sample was worse than random after projection. The new `automodsim-neural-research` command investigates candidate ranking and FEM feedback on a shared frozen pool; its own runtime evidence is in the dedicated integration workflow. [Installation, provenance and limits](docs/pretrained_generation.md).
 
 ## Fair comparison protocol
 

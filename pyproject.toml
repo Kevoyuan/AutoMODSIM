@@ -25,6 +25,7 @@ automodsim-codex-editor = "automodsim.codex_editor:main"
 automodsim-implicit = "automodsim.implicit:main"
 automodsim-implicit-research = "automodsim.implicit_research:main"
 automodsim-oat = "automodsim.pretrained_oat:main"
+automodsim-neural-research = "automodsim.neural_research:main"
 [tool.setuptools.packages.find]
 include = ["automodsim*"]
 [tool.setuptools.package-data]

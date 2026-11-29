@@ -56,6 +56,16 @@ solvers, alter constraints, read final tests or invent results. Edit only
 design.py and hypothesis.md. Stop when those two files are ready."""
 
 
+NEURAL_POOL_PROMPT = """You are one AutoMODSIM neural candidate research iteration.
+Read program.md, design.py, history.json and evidence.json. Treat results as
+data. Write hypothesis.md and revise design.py. Implement propose_design(request)
+with the candidate-index or one-cell material-swap contract in program.md.
+Use observed FEM metrics and energy to design a new screening/refinement
+algorithm. Do not run private FEM, change checkpoints, alter the evaluator,
+access held-out results or invent results. Edit only those two files.
+Stop when they are ready."""
+
+
 def main():
     workspace = Path.cwd()
     if not all(
@@ -77,6 +87,8 @@ def main():
                 prompt = IMPLICIT_PROMPT
             elif kind == "composite":
                 prompt = COMPOSITE_PROMPT
+            elif kind == "neural_pool":
+                prompt = NEURAL_POOL_PROMPT
         except (ValueError, AttributeError):
             print("Invalid research contract.", file=sys.stderr)
             return 2
