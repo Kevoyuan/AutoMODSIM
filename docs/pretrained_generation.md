@@ -57,3 +57,5 @@ The shared pool uses a single engineering problem with multiple development seed
 ## Live algorithm research
 
 PR #7 successfully completed the four fixed-pool policies at equal FEM counts. The optional [local coding-model workflow](live_llm_discovery.md) now attempts genuine evidence-conditioned algorithm synthesis; consult its actual CI result before claiming a live model completed the physical evaluation.
+
+The optional [physics-guided sampling experiment](physics_guided_sampling.md) now attempts latent corrections during DDIM denoising with a differentiable FE loss. It is distinct from the fixed-pool autoresearch and requires its own live verification.
