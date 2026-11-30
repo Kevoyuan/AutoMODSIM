@@ -32,7 +32,22 @@ HYPOTHESES = {
 
 
 def save(path: Path, obj) -> None:
-    path.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n")
+    # Serialize first so invalid evidence cannot replace the last valid record.
+    data = json.dumps(obj, indent=2, allow_nan=False) + "\n"
+    path = Path(path)
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8",
+                                         dir=path.parent, prefix="." + path.name + ".",
+                                         suffix=".tmp", delete=False) as handle:
+            temp = Path(handle.name)
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp, path)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
 
 
 def strategy_source(method: str) -> str:
