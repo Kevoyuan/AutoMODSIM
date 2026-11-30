@@ -1,0 +1,21 @@
+# Key Linux/Python 3.12 CPU dependencies recorded in successful flagship CI
+# run 46403819521, job 141796837982. Reference constraints, not a fully locked
+# transitive environment. Install torch/torchvision from the official CPU index.
+numpy==2.5.4
+scipy==1.18.1
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+safetensors==0.8.0
+hf-xet==1.8.0
+nvidia-physicsnemo==2.3.0
+plotly==6.9.0
+matplotlib==3.11.2
+ftfy==6.3.1
+regex==2026.11.25
+packaging==26.4
+pillow==13.0.0
+tqdm==4.70.1
+einops==0.8.2
