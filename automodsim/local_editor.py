@@ -184,7 +184,8 @@ def prompt_for(work):
     )
 
 
-def infer(prompt, threads, max_tokens, *, sampling_seed=None):
+def infer(prompt, threads, max_tokens, *, sampling_seed=None,
+          system_prompt="Follow the three-line output format exactly."):
     import torch
     from huggingface_hub import snapshot_download
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -205,7 +206,7 @@ def infer(prompt, threads, max_tokens, *, sampling_seed=None):
         if loading.get(k):
             raise RuntimeError("coding checkpoint mismatch: " + k)
     model.eval().requires_grad_(False)
-    messages = [{"role":"system","content":"Follow the three-line output format exactly."},
+    messages = [{"role":"system","content":system_prompt},
                 {"role":"user","content":prompt}]
     text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False)

@@ -7,7 +7,8 @@ import numpy as np
 
 from automodsim.native_3d import PROBLEM
 from automodsim.native_research import (BASELINES, make_candidate, policy,
-    callable_formula, select, episode, parse_response, RANK_NAMES, behavior_signature, prompt_for)
+    callable_formula, select, episode, parse_response, parse_swap_response,
+    RANK_NAMES, behavior_signature, prompt_for, swap_material)
 
 
 def candidates():
@@ -50,6 +51,34 @@ class NativeResearchTests(unittest.TestCase):
                            error="duplicate policy",cases=[])],policy(BASELINES["guided"]))
         self.assertIn("duplicate policy",p)
         self.assertIn("distance",p)
+
+    def test_focused_live_swap_contract(self):
+        fixed=policy(BASELINES["guided"])["rank"]
+        _,spec=parse_swap_response("HYPOTHESIS: Penalize crowded sections; SWAP: remove_energy * min_width - add_energy * roughness",fixed)
+        self.assertEqual(spec["rank"],fixed)
+        with self.assertRaisesRegex(ValueError,"geometry feature"):
+            parse_swap_response("HYPOTHESIS: copied\nSWAP: remove_energy - add_energy",fixed)
+        with self.assertRaises(ValueError):
+            parse_swap_response("HYPOTHESIS: invalid\nSWAP: add_energy * unknown",fixed)
+        with tempfile.TemporaryDirectory() as tmp:
+            result=episode(candidates(),spec,Path(tmp)/"focused",time.monotonic()+30)
+            self.assertTrue(result["complete"])
+            self.assertEqual(result["fem_calls"],2)
+
+    def test_width_features_are_measured_before_swap(self):
+        mask=candidates()[1]["mask"]
+        widths=mask.mean(axis=(1,2))
+        calls=[]
+        def formula(re,ae,rx,ax,d,mw,rough,rw,aw):
+            calls.append((rx,ax,mw,rough,rw,aw))
+            return re-ae+d
+        changed,_=swap_material(mask,np.ones(mask.shape),formula)
+        self.assertEqual(changed.sum(),mask.sum())
+        for rx,ax,mw,rough,rw,aw in calls:
+            self.assertAlmostEqual(mw,widths[1:-1].min())
+            self.assertAlmostEqual(rough,np.abs(np.diff(widths)).mean())
+            self.assertAlmostEqual(rw,widths[round(rx*len(widths))])
+            self.assertAlmostEqual(aw,widths[round(ax*len(widths))])
 
     def test_actual_equal_budget_three_dimensional_refinement(self):
         with tempfile.TemporaryDirectory() as tmp:

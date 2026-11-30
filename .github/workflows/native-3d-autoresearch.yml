@@ -39,7 +39,7 @@ jobs:
           python - <<'PY'
           import hashlib,json
           from pathlib import Path
-          from automodsim.native_research import parse_response
+          from automodsim.native_research import parse_swap_response
           root=Path("runs/native-research")
           history=json.loads((root/"history.json").read_text())
           valid=[]
@@ -56,7 +56,7 @@ jobs:
                   assert hashlib.sha256(raw.encode()).hexdigest()==meta["response_sha256"]
                   print(raw)
               if row["complete"] and row["model"] and row["model"]["validation"]=="passed":
-                  assert parse_response(raw)[1]==row["policy"] and row["fem_calls"]==2
+                  assert parse_swap_response(raw,row["frozen_rank"])[1]==row["policy"] and row["fem_calls"]==2
                   valid.append(row)
           assert valid,"No real LLM revision completed the full fixed 3D FEM budget"
           print("NATIVE_AUTORESEARCH_COMPLETE",[(r["id"],r["score"],r["decision"],r.get("behavior_matches")) for r in valid])

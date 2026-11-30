@@ -5,6 +5,7 @@ real generated fields, owns the connected projection and exact 3D FEM budget,
 and records all evidence. No 2D slices, fake inference, or training.
 """
 import argparse
+import ast
 from dataclasses import asdict
 import hashlib
 import json
@@ -24,7 +25,9 @@ from .pretrained_oat import sha256_file
 from .problems import validate
 
 RANK_NAMES=("proxy","neural","guided","min_width","roughness")
-SWAP_NAMES=("remove_energy","add_energy","remove_x","add_x","distance")
+SWAP_NAMES=("remove_energy","add_energy","remove_x","add_x","distance",
+            "min_width","roughness","remove_width","add_width")
+GEOMETRY_NAMES={"remove_x","add_x","distance","min_width","roughness","remove_width","add_width"}
 BASELINES={
     "random":dict(rank="1 - (1 - neural)",swap="remove_energy - add_energy"),
     "unguided":dict(rank="1 - neural + 2 * guided",swap="remove_energy - add_energy"),
@@ -171,6 +174,31 @@ def parse_response(raw):
     return fields["HYPOTHESIS"][:1000],policy(dict(rank=fields["RANK"],swap=fields["SWAP"]))
 
 
+def parse_swap_response(raw, frozen_rank):
+    """Only the live swap expression is mutable; the selector is controller-owned."""
+    raw=re.sub(r";\s*(?=(?:\*\*)?(?:HYPOTHESIS|SWAP)(?:\*\*)?\s*:)", "\n",raw,flags=re.I)
+    fields={}
+    for line in raw.splitlines():
+        match=re.match(r"^\s*(?:\*\*)?(HYPOTHESIS|SWAP)(?:\*\*)?\s*:\s*(.*)$",line,re.I)
+        if match:
+            name,value=match.groups()
+            name=name.upper()
+            if name in fields:
+                raise ValueError("duplicate response field")
+            fields[name]=value.strip().strip("*"+chr(96)+" ")
+    if set(fields)!={"HYPOTHESIS","SWAP"} or not fields["HYPOTHESIS"]:
+        raise ValueError("expected HYPOTHESIS and SWAP")
+    swap=re.sub(r"^swap\s*=\s*(?!=)", "",fields["SWAP"],count=1,flags=re.I)
+    spec=policy(dict(rank=frozen_rank,swap=swap))
+    names={node.id for node in ast.walk(ast.parse(spec["swap"],mode="eval"))
+           if isinstance(node,ast.Name)}
+    if not names & {"remove_energy","add_energy"}:
+        raise ValueError("live swap must use an energy feature")
+    if not names & GEOMETRY_NAMES:
+        raise ValueError("live swap must use at least one geometry feature")
+    return fields["HYPOTHESIS"][:1000],spec
+
+
 def callable_formula(value,names):
     code=compile(expression(value,names),"<research_formula>","eval")
     return lambda *args: eval(code,{"__builtins__":{},"abs":abs,"min":min,"max":max},dict(zip(names,args)))
@@ -194,6 +222,9 @@ def swap_material(mask,energy,swap):
         raise ValueError("invalid energy field")
     energy=energy/max(float(energy.max()),1e-12)
     nx,ny,nz=mask.shape
+    widths=mask.mean(axis=(1,2))
+    min_width=float(widths[1:-1].min())
+    roughness=float(np.abs(np.diff(widths)).mean())
     removed=list(map(tuple,np.argwhere(mask&~PROBLEM.pads())))
     added=list(map(tuple,np.argwhere(~mask)))
     def nearby(p):
@@ -209,7 +240,8 @@ def swap_material(mask,energy,swap):
         for a in added:
             distance=sum(abs(int(x)-int(y)) for x,y in zip(r,a))/(nx+ny+nz)
             value=finite_score(swap,(float(energy[r]),nearby(a),float(r[0]/nx),
-                                     float(a[0]/nx),distance))
+                                     float(a[0]/nx),distance,min_width,roughness,
+                                     float(widths[r[0]]),float(widths[a[0]])))
             if math.isfinite(value):
                 ranked.append((value,r,a))
     for _,r,a in sorted(ranked):
@@ -268,30 +300,29 @@ def episode(candidates,spec,folder,deadline):
 
 
 def prompt_for(history,accepted):
-    """Retain measured evidence and explicit rejection feedback, not full traces."""
+    """Show measured outcomes, but do not prime the model with baseline formulas."""
     compact=[]
     for r in history:
-        item={k:r.get(k) for k in ("method","score","decision","policy","error","behavior_matches")}
+        item={k:r.get(k) for k in ("method","score","decision","error","behavior_matches")}
         item["trials"]=[dict(seed=c["seed"],proposals=[dict(
             move=o.get("proposal"),compliance=o.get("compliance"),by_load=o.get("by_load"))
             for o in c["observations"]]) for c in r["cases"]]
         compact.append(item)
-    return ("Research task: minimize measured mean Y/Z 3D FEM compliance with two FEM calls. "
-            "Choose one 3D density candidate and then one volume-preserving cell swap. "
-            "Invent a new numerical ranking rule and swap rule. Both scores are minimized. "
-            "All existing references use remove_energy - add_energy; explore a different tradeoff "
-            "involving position or distance, not just the original energy difference. "
-            "RANK variables: proxy (bending flexibility), neural (0/1), guided (0/1), "
-            "min_width (minimum occupied interior area fraction), roughness (area variation). "
-            "SWAP variables: remove_energy, add_energy (normalized two-load energy), "
-            "remove_x, add_x (relative axial location, 0 at clamp), distance (normalized Manhattan). "
-            "Use only these exact names and arithmetic + - * / abs min max. "
-            "Use safe denominators. A rank or swap formula already evaluated is not by itself a new policy. "
-            "No Python statements, no assignment, no Markdown. Give an evidence-based reason in one sentence.\n"
-            "Accepted policy: "+json.dumps(accepted,separators=(",",":"))+
-            "\nMeasured results and previous rejections: "+json.dumps(compact,separators=(",",":"))+
-            "\nOutput exactly three lines. After RANK: and SWAP: give only expressions, not assignments.\n"
-            "HYPOTHESIS: short reason\nRANK: expression\nSWAP: expression")
+    return ("Design a NEW 3D topology material-swap heuristic. The initial candidate selector "
+            "is frozen by the controller, and the final FEM budget is two solves. Lower is better. "
+            "The old swap only subtracts the neighboring energy from the removed-cell energy. "
+            "Your expression MUST combine at least one energy feature with at least one geometry "
+            "feature, e.g. distance, axial position or occupied section width. Do not copy the old rule. "
+            "Energy variables: remove_energy, add_energy (both normalized to 0..1). "
+            "Geometry variables: remove_x, add_x (relative axial location, 0 at clamp), distance "
+            "(normalized Manhattan), remove_width, add_width (occupied area fraction at each cell's "
+            "axial section), min_width (minimum interior occupied area fraction), roughness "
+            "(mean absolute change of section fractions). All geometry features refer to the current "
+            "mask before exchange. Use only these exact names and arithmetic + - * / abs min max. "
+            "Use safe denominators. No assignments, code blocks or rank formula.\n"
+            "Measured results and previous rejections: "+json.dumps(compact,separators=(",",":"))+
+            "\nReply with TWO lines, starting with exactly these labels:\n"
+            "HYPOTHESIS: one evidence-based sentence\nSWAP: your new arithmetic expression")
 
 
 def behavior_signature(row):
@@ -334,11 +365,13 @@ def run(studies,out,*,revisions=2,threads=2,seconds=600):
                 (folder/"prompt.txt").write_text(prompt)
                 # Independent seeded decoding prevents identical greedy retries.
                 with time_limit(deadline):
-                    raw,meta=infer(prompt,threads,128,sampling_seed=20261130+i)
+                    raw,meta=infer(prompt,threads,128,sampling_seed=20261130+i,
+                                   system_prompt="Follow the user's two-line labeled format exactly.")
                 (folder/"response.txt").write_text(raw)
                 row["model"]=meta
                 save(folder/"model.json",meta)
-                hypothesis,spec=parse_response(raw)
+                row["frozen_rank"]=accepted["policy"]["rank"]
+                hypothesis,spec=parse_swap_response(raw,row["frozen_rank"])
                 row["hypothesis"]=hypothesis
                 meta["validation"]="passed"
                 save(folder/"model.json",meta)
