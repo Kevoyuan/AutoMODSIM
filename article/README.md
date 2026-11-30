@@ -144,6 +144,23 @@ Two new rectangular problems change physical dimensions, material fraction, appl
 
 The normalization is compliance divided by the same-case full-solid compliance. SIMP has only two updates and is not converged. The Qwen source matches the human reference on every observed test episode, so no additional generalization advantage is established. This is numerical source-policy transfer, not transfer of neural generator-specific formulas or arbitrary boundary-condition generalization. [Experiment](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46403395150).
 
+### 5.9 Frozen connectivity-preserving numerical algorithm research
+
+A separate ten-revision study used interactive/scheduled AI source edits,
+a fixed protected numerical evaluator, and strict keep/discard decisions.
+Four revisions were accepted and six rejected (200 candidate development
+FEM calls). The frozen policy reduced development mean normalized compliance
+from 1.299977 to 1.258392 (3.20% versus hybrid at equal proposals). On the
+public four-domain held-out suite it achieved 2.257826 versus the strongest
+complete baseline numerical at 2.343732 (3.67%) in both equal-proposal and
+equal-FEM comparisons; all 80 episodes completed. At ten total FEM calls
+on three rectangular held-out domains, its mean was 1.307219 versus
+short-budget SIMP 1.415636 (7.66% reduction), winning two cases and losing
+the wide multi-load case. SIMP was faster in the observed episodes.
+These results do not prove mesh convergence, general SIMP superiority, or
+an authenticated autonomous Codex CLI run. See the [complete frozen study](../docs/connectivity_research.md)
+for provenance, negative experiments, per-case results and precise limits.
+
 ## 6. Reproducibility and scientific visualization
 
 The lightweight CPU path runs without model weights; optional integrations require the pinned upstream repositories and checkpoint downloads described in their protocols. Use the same seed, model revision, volume cap, projection and evaluator for a paired study; report actual denoiser, soft FEM and final FEM counts separately. A multi-load solve is one assembly with multiple right-hand sides under the documented counting convention. No model is retrained. The viewer exports actual NPZ/JSON data into a local interactive HTML document; see [research dashboard](../docs/research_dashboard.md). It distinguishes final stress/displacement from raw SDF and retains discarded and invalid revisions.

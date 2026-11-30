@@ -6,6 +6,24 @@ AutoMODSIM researches better *methods for generating designs*, rather than merel
 
 [Research article](article/README.md) · [Flagship protocol](docs/flagship_demo.md) · [Architecture](docs/architecture_consolidation.md) · [Scientific limits](docs/limitations.md) · [Release readiness](docs/release_readiness.md)
 
+## Frozen numerical algorithm research (2026-11-30)
+
+Ten AI-authored numerical algorithm revisions (4 kept, 6 discarded) yielded
+a connected material-exchange policy without adding core framework modules.
+The frozen winner reduced development normalized compliance by **3.20%**
+versus the strongest equal-proposal baseline. On four public held-out 3D
+domains it reduced the mean by **3.67%** versus the strongest complete
+baseline, with 40/40 valid proposals per protocol. At ten total FEM calls
+on three supported rectangular domains, its mean was **7.66% lower than
+the existing short-budget SIMP**, winning two cases and losing one.
+These are small, scoped experiments, not proof of general superiority or
+an authenticated autonomous Codex CLI run.
+
+[Study report and reproduction commands](docs/connectivity_research.md) ·
+[All ten revisions](research_log.md) · [Frozen source and protocol](research_freeze.json) ·
+[Verified run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46519560176) ·
+[Raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46519560176/artifacts/15427310962)
+
 ## Double loop
 
 ~~~mermaid
