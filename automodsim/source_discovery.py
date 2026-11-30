@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import re
+import subprocess
 import time
 import numpy as np
 from scipy.ndimage import convolve
@@ -146,10 +147,12 @@ def run(out,*,revisions=3,threads=2,seconds=1200):
     save(out/"config.json",dict(protected_sha256=hashes,seeds=SEEDS,budget=BUDGET,
                               problem=PROBLEM.__dict__,revisions=revisions))
     history=[];accepted=None;seen=set()
+    stop="revision_limit"
     for i in range(revisions+1):
         folder=out/f"exp_{i:03d}";folder.mkdir()
         row=dict(id=folder.name,method="reference" if i==0 else "live_source",
                  decision="discard",score=None,fem_calls=0,cases=[],error=None,model=None)
+        timed_out=False
         try:
             if i==0:
                 source=validate_source(BASELINE)
@@ -174,8 +177,22 @@ def run(out,*,revisions=3,threads=2,seconds=1200):
                 raise ValueError("duplicate normalized Python source")
             seen.add(code_hash)
             for seed in SEEDS:
-                best,trace=episode(PROBLEM,seed,BUDGET,executable(source),folder/str(seed),deadline,
-                                    fem_limit=BUDGET)
+                case_folder=folder/str(seed)
+                try:
+                    best,trace=episode(PROBLEM,seed,BUDGET,executable(source),case_folder,deadline,
+                                        fem_limit=BUDGET)
+                except (TimeoutError,subprocess.TimeoutExpired):
+                    # The engine writes its trace in finally, including charged
+                    # solver attempts. Preserve partial observations but never
+                    # promote a timed-out revision to an accepted score.
+                    trace_path=case_folder/"trace.json"
+                    trace=json.loads(trace_path.read_text()) if trace_path.is_file() else []
+                    best_path=case_folder/"best.json"
+                    best={"score":json.loads(best_path.read_text())["compliance"]} if best_path.is_file() else None
+                    row["cases"].append(dict(seed=seed,calls=sum(t["fem_calls"] for t in trace),
+                        score=best["score"] if best else None,complete=False,
+                        compliance_trace=[r.get("compliance") if r["feasible"] else None for r in trace]))
+                    raise
                 calls=sum(t["fem_calls"] for t in trace)
                 row["cases"].append(dict(seed=seed,calls=calls,score=best["score"] if best else None,
                     compliance_trace=[r.get("compliance") if r["feasible"] else None for r in trace]))
@@ -185,16 +202,24 @@ def run(out,*,revisions=3,threads=2,seconds=1200):
             if accepted is None or row["score"]<accepted["score"]-1e-12:
                 row["decision"]="keep";accepted=row
                 (out/"accepted.py").write_text(executable(source))
+        except (TimeoutError,subprocess.TimeoutExpired) as exc:
+            timed_out=True
+            row["error"]=f"{type(exc).__name__}: {exc}"
         except (ValueError,SyntaxError,ArithmeticError,RuntimeError,OSError) as exc:
             row["error"]=f"{type(exc).__name__}: {exc}"
+        finally:
+            row["fem_calls"]=sum(r["fem_calls"] for f in folder.glob("*/trace.json") for r in json.loads(f.read_text()))
+            history.append(row)
+            save(folder/"metrics.json",row);save(out/"history.json",history)
         if protected()!=hashes:
             raise ValueError("protected code changed")
-        row["fem_calls"]=sum(r["fem_calls"] for f in folder.glob("*/trace.json") for r in json.loads(f.read_text()))
-        history.append(row)
-        save(folder/"metrics.json",row);save(out/"history.json",history)
-        if i==0 and accepted is None:
+        if timed_out:
+            stop="deadline"
             break
-    result=dict(winner=accepted["id"] if accepted else None,
+        if i==0 and accepted is None:
+            stop="no_feasible_reference"
+            break
+    result=dict(winner=accepted["id"] if accepted else None,stop=stop,
         score=accepted["score"] if accepted else None,
         fem_calls=sum(r["fem_calls"] for r in history),
         completed_live=sum(r["method"]=="live_source" and r["score"] is not None for r in history))
@@ -210,7 +235,7 @@ def main():
     args=p.parse_args()
     result=run(args.out,revisions=args.revisions,threads=args.threads,seconds=args.seconds)
     print(json.dumps(result,indent=2))
-    return 0 if result["completed_live"]>0 else 1
+    return 0 if result["completed_live"]>0 and result["stop"]=="revision_limit" else 1
 
 if __name__=="__main__":
     raise SystemExit(main())
