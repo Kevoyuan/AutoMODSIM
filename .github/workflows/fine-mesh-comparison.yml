@@ -1,0 +1,61 @@
+name: Archived geometry fine-mesh comparison
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - enhancement/fine-mesh-comparison
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - run: python -m unittest discover -s tests -p test_fine_mesh.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-autoresearch-evidence
+          run-id: 46388201280
+          github-token: ${{ github.token }}
+          path: evidence/development
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-heldout-evidence
+          run-id: 46389366669
+          github-token: ${{ github.token }}
+          path: evidence/heldout
+      - uses: actions/download-artifact@v4
+        with:
+          name: simp-baseline-evidence
+          run-id: 46398799944
+          github-token: ${{ github.token }}
+          path: evidence/simp
+      - run: python -m automodsim.fine_mesh --development evidence/development --heldout evidence/heldout --simp evidence/simp --out runs/fine-mesh
+      - name: Require every archived candidate and three actual mesh levels
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          s=json.loads(pathlib.Path("runs/fine-mesh/summary.json").read_text())
+          assert len(s["rows"])==23 and s["refinement_fem_calls"]==3*s["unique_geometries"]
+          for r in s["rows"]:
+              assert [l["tetrahedra"] for l in r["levels"]]==[780,6240,21060]
+              print("FINE_MESH_ROW",r["group"],r["name"],[l["compliance"] for l in r["levels"]])
+          print("FINE_MESH_COMPLETE",s["unique_geometries"],s["refinement_fem_calls"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fine-mesh-evidence
+          path: runs/fine-mesh/
+          if-no-files-found: warn
