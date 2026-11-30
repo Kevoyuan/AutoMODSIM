@@ -106,6 +106,10 @@ The optional live CPU workflow completed two real LLM-generated algorithm evalua
 
 The new `automodsim-guided-oat` experiment introduces differentiable soft-density 2D elasticity into frozen OAT DDIM sampling and independently evaluates the final projected 3D designs. See [protocol and runtime limits](docs/physics_guided_sampling.md).
 
+## Autonomous sampler discovery (optional)
+
+The verified physics-guided OAT experiment improved mean projected 3D compliance by 11.38% over unguided OAT in a two-seed study, at higher sampling cost ([run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46326331786)). The next `automodsim-sampler-research` experiment uses a local coding LLM to invent state-dependent guidance and volume-penalty formulas under matched physical-call budgets. [Protocol](docs/autonomous_sampler.md).
+
 ## Native 3D neural generation (experimental)
 
-The optional `automodsim-native-3d` bridge connects official Point-E 3D point diffusion and neural SDF prediction to full three-axis voxel projection, two-load volumetric FEM and optional PhysicsNeMo volume measurement. This is a generic shape prior rather than an engineering-conditioned generator; actual runtime evidence is pending dedicated CI. [Model selection and protocol](docs/native_3d_generation.md).
+The optional `automodsim-native-3d` bridge connects official Point-E 3D point diffusion and neural SDF prediction to full three-axis voxel projection, two-load volumetric FEM and optional PhysicsNeMo volume measurement. This is a generic shape prior rather than an engineering-conditioned generator. [Verified original CPU workflow](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46381056598) and [protocol](docs/native_3d_generation.md).
