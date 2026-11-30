@@ -1,4 +1,6 @@
-# Local implementation report
+# Local implementation report (historical 0.2.0 prototype)
+
+This report preserves the original local prototype evidence, including then-unavailable integrations. For subsequent verified GitHub workflows and current limitations, see the [research article](../article/README.md) and [release readiness](release_readiness.md).
 
 ## Delivery and verification order
 

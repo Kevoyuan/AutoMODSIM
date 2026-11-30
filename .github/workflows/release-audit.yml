@@ -1,0 +1,63 @@
+name: Research preview release audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - enhancement/research-preview-release-audit
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9','3.12']
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install build ruff
+      - run: python -m compileall -q automodsim
+      - run: ruff check --select E9,F63,F7,F82 automodsim
+      - run: python -m build --wheel --sdist
+      - run: python scripts/release_check.py --wheel "$(find dist -name '*.whl' -print -quit)"
+      - name: Install only the wheel in a fresh environment outside the checkout
+        run: |
+          python -m venv /tmp/automodsim-release
+          /tmp/automodsim-release/bin/python -m pip install -c requirements.txt 'numpy' 'scipy'
+          /tmp/automodsim-release/bin/python -m pip install --no-deps dist/*.whl
+          /tmp/automodsim-release/bin/python -m pip check
+          mkdir /tmp/automodsim-release-work
+          cd /tmp/automodsim-release-work
+          /tmp/automodsim-release/bin/python - <<'PY'
+          import importlib.metadata,pathlib,automodsim
+          assert importlib.metadata.version("automodsim")=="1.0.0rc1"
+          assert "site-packages" in str(pathlib.Path(automodsim.__file__))
+          print("INSTALLED_PACKAGE",automodsim.__file__)
+          PY
+          /tmp/automodsim-release/bin/automodsim generate --case cantilever_3d --strategy hybrid --budget 5 --out generated
+          /tmp/automodsim-release/bin/automodsim research --iterations 2 --budget 5 --fem-budget 40 --out research
+          /tmp/automodsim-release/bin/python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("research")
+          s=json.loads((p/"summary.json").read_text())
+          assert s["winner"] and s["fem_calls"]>0
+          assert (p/"accepted.py").is_file() and (p/"program.md").is_file()
+          print("WHEEL_FEM_SMOKE_OK",s)
+          PY
+      - name: Run existing tests on declared supported CPU Python versions
+        run: |
+          python -m pip install -r requirements.txt -e '.[visualization,dashboard]'
+          python -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: research-preview-build-${{ matrix.python }}
+          path: dist/
