@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0rc2 — Research Preview candidate (not yet released)
+
+- Harden volume projection, numerical research outcomes, timeout evidence and held-out seed independence.
+- Verify current Point-E and CLIP checkpoint metadata, and protect individual JSON ledger records against failed writes.
+- Generalize the release audit and require exact-commit fresh flagship evidence plus explicit publication authorization.
+- Historical release evidence remains tied to its original revision. The candidate is not a verified release until the final gates pass.
+
 ## 1.0.0rc1 — Research Preview candidate
 
 - Unified versioned numerical and native 3D research workflows, stage manifests, offline evidence viewer and independent frozen evaluation.

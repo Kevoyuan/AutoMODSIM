@@ -1,13 +1,25 @@
 name: Research preview release audit
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a verified research preview (explicit authorization)
+        type: boolean
+        default: false
+      flagship_run_id:
+        description: Successful flagship run ID on the exact main commit
+        type: string
+        required: false
   push:
     branches:
       - enhancement/research-preview-release-audit
+      - fix/cr-005-release-gates
       - main
     paths:
       - pyproject.toml
       - .github/workflows/release-audit.yml
+      - scripts/release_gate.py
+      - tests/test_release_gate.py
 permissions:
   contents: read
 jobs:
@@ -38,6 +50,7 @@ jobs:
       - run: python scripts/release_check.py --wheel "$(find dist -name '*.whl' -print -quit)"
       - name: Install only the wheel in a fresh environment outside the checkout
         run: |
+          export EXPECTED_VERSION="$(python scripts/release_gate.py version)"
           python -m venv /tmp/automodsim-release
           /tmp/automodsim-release/bin/python -m pip install -c requirements.txt 'numpy' 'scipy'
           /tmp/automodsim-release/bin/python -m pip install --no-deps dist/*.whl
@@ -45,8 +58,8 @@ jobs:
           mkdir /tmp/automodsim-release-work
           cd /tmp/automodsim-release-work
           /tmp/automodsim-release/bin/python - <<'PY'
-          import importlib.metadata,pathlib,automodsim
-          assert importlib.metadata.version("automodsim")=="1.0.0rc1"
+          import importlib.metadata,os,pathlib,automodsim
+          assert importlib.metadata.version("automodsim")==os.environ["EXPECTED_VERSION"]
           assert "site-packages" in str(pathlib.Path(automodsim.__file__))
           print("INSTALLED_PACKAGE",automodsim.__file__)
           PY
@@ -56,7 +69,7 @@ jobs:
           import json,pathlib
           p=pathlib.Path("research")
           s=json.loads((p/"summary.json").read_text())
-          assert s["winner"] and s["fem_calls"]>0
+          assert s["status"]=="complete" and s["winner"] and s["fem_calls"]>0
           assert (p/"accepted.py").is_file() and (p/"program.md").is_file()
           print("WHEEL_FEM_SMOKE_OK",s)
           PY
@@ -70,32 +83,35 @@ jobs:
           name: research-preview-build-${{ matrix.python }}
           path: dist/
 
-  publish-rc1:
-    if: github.ref == 'refs/heads/main'
+  publish-preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
     needs: audit
     runs-on: ubuntu-latest
     permissions:
       contents: write
       actions: read
     concurrency:
-      group: automodsim-release-v1-rc1
+      group: automodsim-research-preview-publication
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v1.0.0-rc.1
+      FLAGSHIP_RUN_ID: ${{ inputs.flagship_run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Confirm verified flagship code and candidate version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require successful fresh flagship on exact candidate commit
         run: |
           set -eu
-          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46403819521 --jq .conclusion)" = success
-          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46403819521 --jq .head_sha)" = 8109a6b5f62ec2cae6bfb3a8928d9861df42f386
-          git merge-base --is-ancestor 8109a6b5f62ec2cae6bfb3a8928d9861df42f386 HEAD
-          git diff --exit-code 8109a6b5f62ec2cae6bfb3a8928d9861df42f386 HEAD -- automodsim configs/flagship-demo.json
-          grep -Fx 'version = "1.0.0rc1"' pyproject.toml
+          case "$FLAGSHIP_RUN_ID" in
+            ""|*[!0-9]*) echo "A numeric flagship_run_id is required"; exit 1;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$FLAGSHIP_RUN_ID" > flagship-run.json
+          python scripts/release_gate.py check-run --run-json flagship-run.json --sha "$GITHUB_SHA" --repository "$GITHUB_REPOSITORY"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
       - uses: actions/download-artifact@v4
         with:
           name: research-preview-build-3.12
@@ -103,33 +119,26 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: flagship-live-evidence
-          run-id: 46403819521
+          run-id: ${{ inputs.flagship_run_id }}
           github-token: ${{ github.token }}
           path: verified-flagship
-      - name: Preserve the verified offline research report and checksums
+      - name: Preserve original flagship evidence and checksums
         run: |
-          python - <<'PY'
-          import json,pathlib,shutil
-          p=pathlib.Path("verified-flagship")
-          manifests=list(p.rglob("pipeline.json"))
-          assert len(manifests)==1
-          manifest=json.loads(manifests[0].read_text())
-          assert manifest["status"]=="complete" and manifest["editor_invoked"] is True
-          report=manifests[0].with_name("report.html")
-          assert report.stat().st_size>10000
-          dest=pathlib.Path("release-assets")
-          shutil.copyfile(report,dest/"flagship-report.html")
-          assert len(list(dest.glob("*.whl")))==1 and len(list(dest.glob("*.tar.gz")))==1
-          PY
-          (cd release-assets && sha256sum *.whl *.tar.gz flagship-report.html > SHA256SUMS)
-      - name: Publish this one research preview, without replacing an existing release
+          python scripts/release_gate.py prepare --evidence verified-flagship --assets release-assets --sha "$GITHUB_SHA" --run-id "$FLAGSHIP_RUN_ID"
+          (cd release-assets && sha256sum *.whl *.tar.gz flagship-report.html evidence-manifest.json > SHA256SUMS)
+      - name: Publish only this explicitly authorized research preview
         run: |
           set -eu
+          TAG="$(python scripts/release_gate.py tag)"
+          NOTES="docs/release_notes_rc${TAG##*.}.md"
+          test -f "$NOTES"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; no overwrite"
-            exit 0
+            exit 1
           fi
+          test -z "$(git ls-remote origin "refs/tags/$TAG")"
           gh release create "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --prerelease --title "AutoMODSIM v1.0.0-rc.1 — Research Preview" \
-            --notes-file docs/release_notes_rc1.md
+            --target "$GITHUB_SHA" --prerelease --title "AutoMODSIM $TAG — Research Preview" \
+            --notes-file "$NOTES"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,tagName,assets

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "automodsim"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "CPU experiments for physics-guided engineering algorithm research"
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.26,<3", "scipy>=1.12,<2"]
