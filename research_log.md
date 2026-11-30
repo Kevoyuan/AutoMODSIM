@@ -12,6 +12,7 @@ Do not feed held-out evidence back into development.
 | 03 | f311bbdc29986d889c3db940353f312d9c509b0d | 1.2613779138365355 | 20/20 | KEEP |
 | 04 | d6d68cb74a2794cd8324d6a434ba7e3eb65ea05c | 1.2656492486910365 | 20/20 | DISCARD |
 | 05 | edb5a5691713e5fe493a5cbf07face9237303edc | 1.2583924017909056 | 20/20 | KEEP |
+| 06 | 7c6639e7b351b454253fee00072993729ee5d297 | 1.2620469268141206 | 20/20 | DISCARD |
 
 Experiment 01: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829),
 [raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829/artifacts/15410043884).
@@ -66,3 +67,14 @@ Both modes: 20/20 candidate FEM calls, score 1.2583924017909056.
 The dimension-conditioned combination improves the development mean.
 Hybrid remains incomplete at equal-FEM cap (18/20); no score imputed.
 No held-out evidence used. CPU verification and experiment workflow passed.
+
+Experiment 06: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46512059245),
+[raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46512059245/artifacts/15421943639).
+Source SHA256: ce90d67cbe9aff87643175611494ac17a594aa494f2ffd4b44438d6c180eef77.
+Both modes: 20/20 candidate FEM calls, score 1.2620469268141206.
+2D traces identical to Exp 05; both 3D seeds: 0.0142794577,
+0.0142476404, 0.0142292532, 0.0142568108, 0.0142655064.
+All four episodes complete in each mode, five proposals and solves each.
+Hybrid equal-FEM incomplete (18/20); no score imputed.
+Spatial penalty worsened 3D; discard and restore Exp 05. Both CI gates passed.
+No held-out evidence used.
