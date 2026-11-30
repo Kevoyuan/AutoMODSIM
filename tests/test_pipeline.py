@@ -50,7 +50,7 @@ class PipelineTests(unittest.TestCase):
     def test_real_numerical_research_and_heldout(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t)
-            cfg=self.config(root,iterations=1,budget=2,fem_budget=8,
+            cfg=self.config(root,iterations=1,budget=5,fem_budget=20,
                             heldout_budget=1,heldout_proposal_cap=8,heldout_seeds=[47])
             out=root/"run"
             result=run_config(cfg,out)

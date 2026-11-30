@@ -28,3 +28,5 @@ The optional mode replay uses development_run pointing to a completed audited na
 ## Next stages
 
 Keep the OAT3D optional GPU adapter; do not attempt CPU sparse-kernel porting or introduce new models. Consolidate only behavior that has a tested shared contract; avoid moving protected solver and research files in bulk. Next: verify a live source-editing agent on an immutable evaluator, introduce strong conventional numerical baselines and optimized-mesh convergence, extend the native fixed-problem test across geometry/load families, then release a single reproducible research preview. No industrial safety/production claim.
+
+The first orchestration smoke exposed a feasible-baseline failure with only two candidate proposals per development episode. The example uses five proposals and rejects any missing development winner before freezing. This changes neither evaluator nor acceptance criteria.

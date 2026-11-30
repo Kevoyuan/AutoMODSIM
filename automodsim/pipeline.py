@@ -173,14 +173,17 @@ def numerical(cfg,s):
     from .engine import run
     from .comparison import compare
     development=s.out/"development"
-    result=s.stage("development",lambda:run(development,cfg["iterations"],cfg["budget"],
-        cfg["fem_budget"],cfg["seconds"],cfg["patience"],cfg["agent_command"],
-        Path(cfg["initial_design"]) if cfg["initial_design"] else None,
-        cfg["experiment_seconds"],agent_env=cfg["agent_env"]))
-    s.record["development"]=result
-    s.write()
-    if not result["winner"]:
-        raise ValueError("no feasible development winner")
+    def develop():
+        result=run(development,cfg["iterations"],cfg["budget"],cfg["fem_budget"],
+            cfg["seconds"],cfg["patience"],cfg["agent_command"],
+            Path(cfg["initial_design"]) if cfg["initial_design"] else None,
+            cfg["experiment_seconds"],agent_env=cfg["agent_env"])
+        s.record["development"]=result
+        s.write()
+        if not result["winner"]:
+            raise ValueError("no feasible development winner")
+        return result
+    s.stage("development",develop)
     def heldout():
         rows=compare(s.out/"heldout",suite="heldout",mode="fem",budget=cfg["heldout_budget"],
             proposal_cap=cfg["heldout_proposal_cap"],seeds=cfg["heldout_seeds"],

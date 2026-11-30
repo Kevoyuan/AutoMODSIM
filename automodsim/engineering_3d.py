@@ -1,8 +1,8 @@
 """Explicit engineering condition packet and native 3D generator contract.
 
 This is an AutoMODSIM interchange format, NOT the OAT3D authors' model format.
-The current Point-E backend is a generic text-conditioned prior. No OAT3D
-checkpoint or inference implementation is implied by the interface.
+The current Point-E backend is a generic text-conditioned prior. The optional
+OAT3D adapter uses the pinned official GPU implementation; CPU preflight is separate.
 """
 import argparse
 from dataclasses import asdict, dataclass, replace
@@ -145,9 +145,14 @@ class PointEBackend:
         return GeneratedField(density,provenance,request.fingerprint())
 
 
-def make_backend(name,*,upstream=None,**kwargs):
+def make_backend(name,*,upstream=None,weights=None,weight_manifest=None,
+                 gpu_python=None,device="cuda:0",timeout=1800,**kwargs):
     if name=="oat3d":
-        raise RuntimeError("OAT3D unavailable: no verified official checkpoint and compatible inference API; no fallback")
+        from .oat3d_backend import OAT3DBackend
+        if any(x is None for x in (upstream,weights,weight_manifest,gpu_python)):
+            raise RuntimeError("OAT3D requires pinned upstream, weights, weight manifest and GPU Python; no fallback")
+        return OAT3DBackend(upstream,weights,weight_manifest,gpu_python,
+                            device=device,timeout=timeout)
     if name!="point-e":
         raise ValueError(f"unknown generator: {name}")
     if upstream is None:
@@ -195,6 +200,11 @@ def main():
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--backend",choices=("export","point-e","oat3d"),default="export")
     parser.add_argument("--upstream",type=Path)
+    parser.add_argument("--weights",type=Path)
+    parser.add_argument("--weight-manifest",type=Path)
+    parser.add_argument("--gpu-python",type=Path)
+    parser.add_argument("--device",default="cuda:0")
+    parser.add_argument("--timeout",type=int,default=1800)
     parser.add_argument("--case",choices=("cantilever_3d","multi_load"),default="multi_load")
     parser.add_argument("--shape",type=int,nargs=3,default=[10,5,4])
     parser.add_argument("--fraction",type=float,default=.65)
@@ -214,7 +224,9 @@ def main():
         result=export_request(request,args.out)
     else:
         backend=make_backend(args.backend,upstream=args.upstream,prompt=args.prompt,
-            steps=args.steps,scale=args.scale,threads=args.threads)
+            steps=args.steps,scale=args.scale,threads=args.threads,weights=args.weights,
+            weight_manifest=args.weight_manifest,gpu_python=args.gpu_python,device=args.device,
+            timeout=args.timeout)
         result=run(request,backend,args.out,allow_generic=args.allow_generic,
                    physicsnemo_check=args.physicsnemo_check)
     print(json.dumps(result,indent=2))
