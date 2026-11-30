@@ -1,4 +1,5 @@
 """Model-free numerical fixtures; no fake neural inference."""
+from dataclasses import replace
 import tempfile
 from pathlib import Path
 import unittest
@@ -29,6 +30,20 @@ class Native3DTests(unittest.TestCase):
         self.assertGreater(axial_variation(a)[2],0)
         with self.assertRaises(ValueError):
             connected_projection_3d(PROBLEM,rho*float("nan"))
+
+    def test_tight_volume_detour_falls_back_to_feasible_column(self):
+        p=replace(PROBLEM,shape=(5,3,2),fraction=.5)
+        rho=np.zeros(p.shape)
+        rho[p.pads()]=1
+        for xyz in ((1,0,0),(2,0,0),(2,1,0),(3,1,0)):
+            rho[xyz]=1
+        mask=connected_projection_3d(p,rho)
+        self.assertEqual(int(mask.sum()),15)
+        self.assertTrue(mask[p.pads()].all())
+        np.testing.assert_array_equal(mask,connected_projection_3d(p,rho))
+        self.assertTrue(mask[1:-1,0,0].all())
+        with self.assertRaises(ValueError):
+            connected_projection_3d(replace(p,fraction=14/30),rho)
 
     def test_actual_multiload_fem_on_non_neural_fixture(self):
         with tempfile.TemporaryDirectory() as tmp:
