@@ -1,0 +1,67 @@
+name: Unified research pipeline CPU
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - enhancement/unified-research-pipeline
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unified:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dashboard]'
+      - run: python -m unittest discover -s tests -p test_pipeline.py -v
+      - run: automodsim generate --case cantilever_3d --strategy hybrid --budget 3 --out runs/generated
+      - run: automodsim research --config configs/numerical-demo.json --out runs/numerical
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-autoresearch-evidence
+          run-id: 46388201280
+          github-token: ${{ github.token }}
+          path: evidence/development
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-heldout-evidence
+          run-id: 46389366669
+          github-token: ${{ github.token }}
+          path: evidence/heldout
+      - name: Replay real archived model policies on archived new-seed candidates
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("evidence/replay.json")
+          p.write_text(json.dumps(dict(schema="automodsim.research.v1",profile="native-3d",
+              mode="replay",development_run="development/native-research",
+              development_seeds=[11],heldout_seeds=[47],heldout_studies=["heldout/heldout-guidance"],
+              report_html=True)))
+          PY
+          automodsim research --config evidence/replay.json --out runs/native-replay
+      - name: Check actual orchestrated numerical and archived neural evidence
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("runs")
+          a=json.loads((root/"numerical"/"pipeline.json").read_text())
+          b=json.loads((root/"native-replay"/"pipeline.json").read_text())
+          assert a["status"]==b["status"]=="complete"
+          assert b["editor_invoked"] is False
+          assert b["frozen_policy_count"]==7 and len(b["heldout"])==7
+          assert all(r["complete"] and r["fem_calls"]==2 for r in b["heldout"])
+          assert all((root/k/"report.html").stat().st_size>10000 for k in ("numerical","native-replay"))
+          print("UNIFIED_PIPELINE_COMPLETE",{"numerical":a["development"],"native_replay":b["heldout"]})
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unified-research-evidence
+          path: |
+            runs/
+          if-no-files-found: warn
