@@ -1,17 +1,19 @@
-# Experiment 05: dimension-dependent energy normalization
+# Experiment 06: spatially coupled material exchange
 
-Retained incumbent: f311bbdc29986d889c3db940353f312d9c509b0d (Experiment 03),
-score 1.2613779138365355. Experiment 04 was discarded: 1.2656492486910365.
-Its weaker normalization improved 3D best compliance from 0.0142139615
-to 0.0141457212, but worsened 2D from 0.1385958751 to 0.1401685758.
+Incumbent: edb5a5691713e5fe493a5cbf07face9237303edc (Experiment 05),
+score 1.2583924017909056, 20/20 feasible proposals. Existing removal
+ranking considers normalized strain energy and the geometric prior but
+is independent of the selected addition location. Experiment 03 showed
+smaller exchange batches outperform large ones on the development mean.
+Hypothesis: modestly favor spatially nearby removals to reduce disruptive
+long-distance material transfers and preserve local load paths. Add
+0.10 times normalized Manhattan distance to the existing removal cost.
+This is a fixed exploratory heuristic, not a physical sensitivity; it may
+also discourage beneficial global material redistribution.
 
-Hypothesis: because a 3D voxel has more face-contact directions than a 2D
-cell, use the mean-neighbor energy rule in 2D and the partially normalized
-rule in 3D. Restore the accepted Exp 03 source first, then make this single
-change. This is a post-hoc dimension-conditioned combination of observed
-development outcomes, not an independent discovery or proof of transfer.
-No case-name or seed-specific branches. Evaluate the unchanged development
-suite, 20 proposals, same evaluator and 75% cap. Keep only if the complete
-equal-proposal normalized mean improves over Exp 03 by >1e-9. Preserve
-failures. No held-out evaluation or private physics. Interactive AI source
-revision, not an unattended authenticated external coding-agent run.
+Change only removal ranking; preserve accepted dimension-dependent
+addition ranking, seed construction, exchange sizes, feasibility checks,
+evaluator and fixed development protocol. Keep iff complete equal-proposal
+development score improves over incumbent by >1e-9; otherwise discard.
+No held-out evidence or private FEM. Interactive AI source revision,
+not an unattended authenticated external coding-agent run.

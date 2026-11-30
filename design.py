@@ -85,7 +85,12 @@ def propose_design(request):
             add = int(np.argmax(np.where(available, add_score, -np.inf)))
             mask.flat[add] = True
             added.flat[add] = True
-            remove_score = energy + 0.08 * prior + tie
+            # Couple removal to the added cell through a weak spatial cost.
+            # Energy remains the primary ranking, not a hard local radius.
+            add_coord = np.asarray(np.unravel_index(add, domain.shape))
+            distance = np.sum(np.abs(axes - add_coord.reshape((-1,) + (1,) * domain.ndim)), axis=0)
+            distance /= max(1, sum(size - 1 for size in domain.shape))
+            remove_score = energy + 0.08 * prior + 0.10 * distance + tie
             removed = False
             for idx in np.argsort(remove_score.ravel()):
                 if not mask.flat[idx] or pads.flat[idx] or added.flat[idx]:
