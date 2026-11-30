@@ -8,6 +8,7 @@ Do not feed held-out evidence back into development.
 | Experiment | Source commit | Development score | Feasible / proposals | Decision |
 | --- | --- | ---: | ---: | --- |
 | 01 | a0b68f5f6b1cabbfb5d250292236eb3b618b9e10 | 1.2950116082434548 | 20/20 | KEEP |
+| 02 | de24b3ec90c631baee5c038fcfa29c06cfb7d63c | 1.2680810654644596 | 20/20 | KEEP |
 
 Experiment 01: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829),
 [raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829/artifacts/15410043884).
@@ -19,3 +20,14 @@ procedural 1.3248473017496205. Hybrid completed only 3/4 episodes
 (18/20 FEM calls); its aggregate is null. The comparison CLI correctly
 returned nonzero for partial suite completion. Candidate complete in both modes.
 No held-out evaluation has been used.
+
+Experiment 02: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46490247765),
+[raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46490247765/artifacts/15411546986).
+Source SHA256: 1dd87e2bee4f6844d06d31703e6aa92931d8509453c9acfc96a3427e9d62191b.
+Both modes: 20/20 candidate FEM calls, score 1.2680810654644596.
+Hybrid remains incomplete at equal-FEM cap (18/20); no score imputed.
+Both 2D seeds: proposal compliance 0.1517299330, 0.1475827947,
+0.1403078019, 0.1921137920, 0.1631513810.
+Both 3D seeds: 0.0142794577, 0.0142226362, 0.0142168955,
+0.0141866216, 0.0143615654.
+Late large exchanges hurt 2D and the final 3D proposal. No held-out evidence used.

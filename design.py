@@ -68,9 +68,9 @@ def propose_design(request):
         energy = energy / max(float(energy.max()), 1e-30)
         neighbors = convolve(mask.astype(float), kernel, mode="constant")
         adjacent = convolve(energy, kernel, mode="constant") / np.maximum(neighbors, 1)
-        # Later proposals alternate local and larger exchanges, preserving
-        # connectivity at each removal rather than repairing after the fact.
-        batch = min(2 ** ((step - 1) % 4), max(1, target // 12))
+        # Exp 02's larger late exchanges degraded compliance in 2D and
+        # the final 3D proposal. Test a bounded local exchange schedule.
+        batch = min(1 + (step - 1) % 2, max(1, target // 12))
         added = np.zeros_like(mask)
         for _ in range(batch):
             available = domain & ~mask & ~original & (
