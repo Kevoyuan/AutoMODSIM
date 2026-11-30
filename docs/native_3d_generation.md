@@ -23,3 +23,7 @@ automodsim-native-3d --upstream /tmp/point-e --out runs/native-3d --steps 8 --ph
 ```
 
 Unit tests use non-neural numerical fixtures only. The dedicated workflow requires actual checkpoint inference, 4,096 generated points, nonconstant three-axis SDF, real two-load FEM and PhysicsNeMo volume validation. Actual download, CPU runtime and neural geometry quality are unverified until the workflow completes. The one-seed random comparison is not statistical or industrial validation. The next step is to substitute an engineering-conditioned 3D generator when its source, weights and runtime can be verified.
+
+## Verified native Point-E run
+
+The repaired clean-checkout workflow completed the actual pretrained inference and independent volume validation. It generated 4,096 points in 178.72 seconds (excluding checkpoint loading), and queried the native 20×10×8 SDF in 2.84 seconds. The generated field and projected mask both varied along all three axes. At the same 130 mm³ material volume, projected neural mean compliance was 0.0372884613 N mm and random was 0.0434277351 N mm, a 14.14% reduction in this single exploratory sample. The Y and Z loads were solved independently; the neural Y-load result was slightly worse and Z-load result better. This is not a statistical, engineering-conditioning or industrial-quality claim. [Original successful workflow](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46381056598).
