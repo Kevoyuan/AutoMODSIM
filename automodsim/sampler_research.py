@@ -49,6 +49,10 @@ def formula(value, names):
 
 def parse_response(raw):
     fields = {}
+    # Accept labeled records separated by line breaks or semicolons.
+    # Split only at a known next label; never rewrite a formula.
+    raw = re.sub(r";\\s*(?=(?:\\*\\*)?(?:HYPOTHESIS|STRENGTH|PENALTY)(?:\\*\\*)?\\s*:)", "\
+", raw, flags=re.I)
     for line in raw.splitlines():
         match = re.match(r"^\s*(?:\*\*)?(HYPOTHESIS|STRENGTH|PENALTY)(?:\*\*)?\s*:\s*(.*)$", line, re.I)
         if match:

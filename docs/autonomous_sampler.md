@@ -12,3 +12,7 @@ automodsim-sampler-research research --upstream /tmp/oat --out runs/sampler \
 ```
 
 The acceptance criterion is mean final projected 3D compliance, lower is better. The two formulas, raw model output, prompt, model hashes, actual applied controls, per-step gradients, final physical fields and decisions are retained. The workflow requires at least one actual model-generated control policy to complete the full budget. This is bounded algorithm discovery on development seeds, not held-out validation, native 3D diffusion, arbitrary loss-code synthesis, training, or evidence of improved performance before the run succeeds. The existing unguided and guided CLI remains compatible.
+
+## First real attempt
+
+Both fixed references completed (linear 0.890297, constant 0.828621 N mm). Qwen returned a semicolon-separated single line twice; both responses were rejected before FEM. The parser now accepts a known label after a semicolon without modifying formula text. Duplicate, unsafe and incomplete policies remain rejected; the CI requires fresh live output. [Original run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46368993882).

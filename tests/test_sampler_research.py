@@ -30,6 +30,12 @@ class SamplerPolicyTests(unittest.TestCase):
         with self.assertRaises(ZeroDivisionError):
             Policy(dict(strength="1/(fraction-target)",penalty="30")).strength(1,.65,.65,1,.1)
 
+    def test_actual_previous_single_line_response(self):
+        # Recorded rejected live response; regression only, not a fallback.
+        h,spec=parse_response("HYPOTHESIS: Soft FEM per step; STRENGTH: 0.03 * progress; PENALTY: 30.0")
+        self.assertEqual(h,"Soft FEM per step")
+        self.assertAlmostEqual(Policy(spec).strength(1,.65,.65,2,.1)[0],.03)
+
     def test_missing_or_duplicate_fields(self):
         for raw in ("HYPOTHESIS: x\nSTRENGTH: progress",
                     "HYPOTHESIS: x\nSTRENGTH: progress\nSTRENGTH: 0.05\nPENALTY: 30"):
