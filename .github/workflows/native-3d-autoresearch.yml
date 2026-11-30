@@ -1,0 +1,71 @@
+name: Native 3D autoresearch CPU
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - enhancement/native-3d-autoresearch
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/point-e
+          ref: fc8a607c08a3ea804cc82bf1ef8628f88a3a5d2f
+          path: upstream-point-e
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e '.[physicsnemo,llm]' -e ./upstream-point-e
+      - run: git -C upstream-point-e clean -fd
+      - run: python -m unittest discover -s tests -p test_native_research.py -v
+      - run: automodsim-native-guidance --upstream upstream-point-e --out runs/native-guidance --seed 11 --steps 8 --guide-calls 2 --physicsnemo-check
+      - run: automodsim-native-research --study runs/native-guidance --out runs/native-research --revisions 2 --seconds 1200
+      - name: Require actual native generation and LLM algorithm evaluation
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          from automodsim.native_research import parse_response
+          root=Path("runs/native-research")
+          history=json.loads((root/"history.json").read_text())
+          valid=[]
+          assert len(history)==6
+          for row in history:
+              print(row["id"],row["method"],row["score"],row["decision"],row["fem_calls"],row["policy"],row["error"])
+              if row["method"]!="external":
+                  assert row["complete"] and row["fem_calls"]==2
+                  continue
+              if row["model"] is not None:
+                  raw=(root/row["id"]/"response.txt").read_text()
+                  meta=row["model"]
+                  assert meta["provider"]=="local_transformers" and meta["output_tokens"]>0
+                  assert hashlib.sha256(raw.encode()).hexdigest()==meta["response_sha256"]
+                  print(raw)
+              if row["complete"] and row["model"] and row["model"]["validation"]=="passed":
+                  assert parse_response(raw)[1]==row["policy"] and row["fem_calls"]==2
+                  valid.append(row)
+          assert valid,"No real LLM revision completed the full fixed 3D FEM budget"
+          print("NATIVE_AUTORESEARCH_COMPLETE",[(r["id"],r["score"],r["decision"]) for r in valid])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-autoresearch-evidence
+          path: |
+            runs/native-guidance/
+            !runs/native-guidance/checkpoint-cache/**
+            runs/native-research/
+          if-no-files-found: warn

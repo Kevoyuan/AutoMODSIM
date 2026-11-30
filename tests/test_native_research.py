@@ -1,0 +1,42 @@
+"""Numerical fixtures verify research contracts, not actual LLM inference."""
+import tempfile
+from pathlib import Path
+import time
+import unittest
+import numpy as np
+
+from automodsim.native_3d import PROBLEM
+from automodsim.native_research import (BASELINES, make_candidate, policy,
+    callable_formula, select, episode, parse_response, RANK_NAMES)
+
+
+def candidates():
+    return [make_candidate(k,np.random.default_rng(i).random(PROBLEM.shape))
+        for i,k in enumerate(("unguided","guided","random"))]
+
+
+class NativeResearchTests(unittest.TestCase):
+    def test_reference_selectors(self):
+        for kind in ("random","unguided","guided"):
+            rule=callable_formula(policy(BASELINES[kind])["rank"],RANK_NAMES)
+            self.assertEqual(select(candidates(),rule)["kind"],kind)
+
+    def test_semicolon_format_and_unsafe_formula(self):
+        h,p=parse_response("HYPOTHESIS: use both loads; RANK: proxy/(min_width+0.01); SWAP: remove_energy-add_energy+0.1*distance")
+        self.assertIn("loads",h)
+        self.assertIn("min_width",p["rank"])
+        with self.assertRaises((ValueError,SyntaxError)):
+            parse_response("HYPOTHESIS: unsafe; RANK: proxy.__class__; SWAP: remove_energy")
+
+    def test_actual_equal_budget_three_dimensional_refinement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)/"episode"
+            result=episode(candidates(),policy(BASELINES["guided"]),folder,time.monotonic()+30)
+            self.assertTrue(result["complete"])
+            self.assertEqual(result["fem_calls"],2)
+            self.assertEqual(len(result["best"]["by_load"]),2)
+            with np.load(folder/"step_0.npz",allow_pickle=False) as a, np.load(folder/"step_1.npz",allow_pickle=False) as b:
+                self.assertEqual(a["mask"].shape,PROBLEM.shape)
+                self.assertEqual(a["mask"].sum(),b["mask"].sum())
+                self.assertEqual(np.count_nonzero(a["mask"]!=b["mask"]),2)
+                self.assertTrue(b["mask"][PROBLEM.pads()].all())
