@@ -72,6 +72,8 @@ def connected_projection(problem, density):
         raise ValueError("expected finite rectangular 2D density")
     target = int(domain.sum() * problem.fraction)
     nx, ny = domain.shape
+    if target < int(pads.sum()) + max(0, nx - 2) or target > domain.sum():
+        raise ValueError("infeasible discrete volume budget")
     lo, hi = float(density.min()), float(density.max())
     priority = (density - lo) / max(hi - lo, 1e-12)
 
@@ -105,9 +107,16 @@ def connected_projection(problem, density):
     while end in parent:
         mask[end] = True
         end = parent[end]
-    if mask.sum() > target:
-        raise ValueError("volume cap cannot accommodate required connected pads")
     count = int(mask.sum())
+    if count > target:
+        # A density-preferred route can detour beyond the material budget.
+        # Every straight axial row is a minimum-cell connecting path.
+        y = min(range(ny), key=lambda j: (-float(priority[1:-1, j].sum()), j))
+        mask = pads.copy()
+        mask[:, y] = True
+        count = int(mask.sum())
+        if count > target:
+            raise ValueError("volume cap cannot accommodate required connected pads")
     while count < target:
         frontier = {q for p in zip(*np.where(mask)) for q in neighbors(p) if not mask[q]}
         if not frontier:
