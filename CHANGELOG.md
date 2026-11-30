@@ -3,7 +3,7 @@
 ## 1.0.0rc2 — Research Preview candidate (not yet released)
 
 - Harden volume projection, numerical research outcomes, timeout evidence and held-out seed independence.
-- Verify current Point-E and CLIP checkpoint metadata, and protect individual JSON ledger records against failed writes.
+- Verify current Point-E, CLIP and Qwen checkpoint integrity, record Qwen ancillary hashes and runtime versions, and protect individual JSON ledger records against failed writes.
 - Generalize the release audit and require exact-commit fresh flagship evidence plus explicit publication authorization.
 - Historical release evidence remains tied to its original revision. The candidate is not a verified release until the final gates pass.
 

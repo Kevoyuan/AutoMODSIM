@@ -50,7 +50,8 @@ jobs:
       - run: python scripts/release_check.py --wheel "$(find dist -name '*.whl' -print -quit)"
       - name: Install only the wheel in a fresh environment outside the checkout
         run: |
-          export EXPECTED_VERSION="$(python scripts/release_gate.py version)"
+          EXPECTED_VERSION="$(python scripts/release_gate.py version)"
+          export EXPECTED_VERSION
           python -m venv /tmp/automodsim-release
           /tmp/automodsim-release/bin/python -m pip install -c requirements.txt 'numpy' 'scipy'
           /tmp/automodsim-release/bin/python -m pip install --no-deps dist/*.whl
@@ -137,7 +138,8 @@ jobs:
             echo "Release already exists; no overwrite"
             exit 1
           fi
-          test -z "$(git ls-remote origin "refs/tags/$TAG")"
+          EXISTING_TAG="$(git ls-remote origin "refs/tags/$TAG")"
+          test -z "$EXISTING_TAG"
           gh release create "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --prerelease --title "AutoMODSIM $TAG — Research Preview" \
             --notes-file "$NOTES"

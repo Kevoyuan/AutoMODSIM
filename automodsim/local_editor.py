@@ -7,9 +7,11 @@ The normal external Codex editor is still available for full Python research.
 import argparse
 import ast
 import hashlib
+from importlib import metadata as package_metadata
 import json
 import math
 from pathlib import Path
+import platform
 import re
 import time
 
@@ -17,6 +19,13 @@ import numpy as np
 
 MODEL_ID = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 MODEL_REVISION = "2e1fd397ee46e1388853d2af2c993145b0f1098a"
+# Official Git LFS pointer at the exact pinned upstream revision.
+MODEL_WEIGHT_SOURCE = f"https://huggingface.co/{MODEL_ID}/raw/{MODEL_REVISION}/model.safetensors"
+MODEL_WEIGHT_MANIFEST = {
+    "model.safetensors": (3087467144, "c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8"),
+}
+MODEL_CONFIG_FILES = ("config.json", "generation_config.json", "merges.txt",
+                      "tokenizer.json", "tokenizer_config.json", "vocab.json")
 RANK_NAMES = ("proxy", "neural", "min_width", "mean_width", "max_width", "roughness", "step")
 SWAP_NAMES = ("remove_energy", "add_energy", "remove_x", "add_x", "distance", "step")
 OPS = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Add, ast.Sub, ast.Mult,
@@ -184,19 +193,42 @@ def prompt_for(work):
     )
 
 
+def verify_model_snapshot(path):
+    """Check official weight bytes before loading; record ancillary file digests."""
+    from .pretrained_oat import sha256_file
+
+    path = Path(path)
+    weights = sorted(str(p.relative_to(path)) for p in path.rglob("*.safetensors"))
+    if weights != sorted(MODEL_WEIGHT_MANIFEST):
+        raise ValueError("unexpected Qwen safetensors file set")
+    verified = {}
+    for name, (size, expected) in MODEL_WEIGHT_MANIFEST.items():
+        p = path / name
+        if not p.is_file() or p.stat().st_size != size:
+            raise ValueError("Qwen weight size mismatch: " + name)
+        actual = sha256_file(p)
+        if actual != expected:
+            raise ValueError("Qwen weight SHA256 mismatch: " + name)
+        verified[name] = actual
+    ancillary = {}
+    for name in MODEL_CONFIG_FILES:
+        p = path / name
+        if not p.is_file():
+            raise ValueError("missing Qwen configuration/tokenizer file: " + name)
+        ancillary[name] = sha256_file(p)
+    return dict(weight_sha256=verified, ancillary_sha256=ancillary,
+                weight_manifest_source=MODEL_WEIGHT_SOURCE, weights_verified=True)
+
+
 def infer(prompt, threads, max_tokens, *, sampling_seed=None,
           system_prompt="Follow the three-line output format exactly."):
     import torch
     from huggingface_hub import snapshot_download
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from .pretrained_oat import sha256_file
-
     torch.set_num_threads(threads)
     path = Path(snapshot_download(MODEL_ID, revision=MODEL_REVISION, token=False,
-        allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model", "*.jinja"]))
-    weights = sorted(path.glob("*.safetensors"))
-    if not weights:
-        raise RuntimeError("no official safetensors weights")
+        allow_patterns=[*MODEL_WEIGHT_MANIFEST, *MODEL_CONFIG_FILES]))
+    snapshot = verify_model_snapshot(path)
     tokenizer = AutoTokenizer.from_pretrained(path, local_files_only=True, trust_remote_code=False)
     model, loading = AutoModelForCausalLM.from_pretrained(
         path, local_files_only=True, use_safetensors=True, trust_remote_code=False,
@@ -223,7 +255,10 @@ def infer(prompt, threads, max_tokens, *, sampling_seed=None,
     n = inputs["input_ids"].shape[1]
     result = tokenizer.decode(output[0,n:], skip_special_tokens=True)
     metadata = dict(provider="local_transformers", model_id=MODEL_ID, revision=MODEL_REVISION,
-        weight_sha256={p.name: sha256_file(p) for p in weights}, device="cpu",
+        **snapshot, device="cpu",
+        runtime=dict(python=platform.python_version(),torch=str(torch.__version__),
+                     numpy=np.__version__,packages={name:package_metadata.version(name)
+                     for name in ("transformers","tokenizers","safetensors","huggingface_hub")}),
         parameters=sum(p.numel() for p in model.parameters()), input_tokens=int(n),
         output_tokens=int(output.shape[1]-n), generation_seconds=time.monotonic()-start,
         response_sha256=hashlib.sha256(result.encode()).hexdigest(),
