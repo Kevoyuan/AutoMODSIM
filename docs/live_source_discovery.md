@@ -1,0 +1,9 @@
+# Live source-level algorithm discovery
+
+A real pinned Qwen coding checkpoint writes the complete Python rank function, archived in the raw response and normalized into rank.py and design.py. The new function can implement multiple assignments, branches and different algorithms for initialization versus refinement. It cannot import libraries, access attributes, loop, execute other code, or call the solver. The trusted controller provides spatial features and actual previous-best strain energies and applies the same deterministic connected projection. AST validation reduces the execution surface but is not a security sandbox. This is intentionally more expressive than the previous two arithmetic formulas, but not unrestricted arbitrary Python source rewriting. The original external editor mode remains available for trusted environments.
+
+The reference and generated policies each receive three charged FEM evaluations per seed on the same dual-load rectangular domain, seeds 11 and 29. Invalid or duplicate source is rejected. Scores are mean best physical compliance; only complete improvements are kept. All results, source, raw responses and model hashes are retained. The test only checks new source and completion, not superiority or behavioral novelty. This experiment is distinct from pretrained neural generation: the source policy generates a geometry from explicit spatial and FEM features, not a neural shape prior. New-geometry hold-out and a fully unconstrained coding-agent test are future work.
+
+Run: python -m automodsim.source_discovery --out runs/source-discovery --revisions 3 (install the llm extra first).
+
+Unit tests use non-neural code fixtures and actual FEM; the separate workflow requires live model output and matched independent FEM. No inference result is claimed before CI.
