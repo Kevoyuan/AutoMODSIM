@@ -26,3 +26,7 @@ Run [46387366666](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/4638736666
 ## Verified native live result
 
 The focused repair passed actual CPU CI: three of four Qwen attempts completed two FEM evaluations each, for 14 total including references. The best score was 0.030128647386049125 N mm, approximately 0.61% below the best human reference. The winning expression was `(remove_energy + add_energy) * abs(distance - 1)`. This is a single development seed, not a generalization claim. [Original run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46388201280). See [frozen seed hold-out](native_3d_heldout.md).
+
+## Current provenance requirement
+
+Current native study ingestion requires CR-004-verified Point-E and CLIP metadata matching the trusted manifests (CR-009). Legacy studies and frozen runs remain historical evidence; replay them at their original source revision (for the release baseline, `v1.0.0-rc.1`). Do not fabricate missing verification fields or migrate hashes. Metadata checks are not signatures or a proof that a particular archive is authentic.

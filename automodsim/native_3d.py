@@ -11,6 +11,7 @@ import platform
 from dataclasses import asdict, replace
 import heapq
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -155,6 +156,51 @@ def verify_checkpoint(name,url,path):
         raise ValueError("Point-E checkpoint SHA256 mismatch: "+name)
     return dict(name=name,url=url,bytes=expected[1],sha256=digest,
                 expected_sha256=expected[2],verified=True)
+
+
+def validate_checkpoint_provenance(provenance):
+    """Check archived metadata against current trusted pins, not archive authenticity.
+
+    Historical pre-manifest studies are intentionally replayed at their own
+    revision; do not upgrade their recorded evidence retroactively.
+    """
+    if not isinstance(provenance, dict) or provenance.get("checkpoint_manifest_source") != CHECKPOINT_SOURCE:
+        raise ValueError("unverified legacy checkpoint provenance; replay at the original release revision")
+    if provenance.get("upstream") != UPSTREAM or provenance.get("upstream_sha") != UPSTREAM_SHA:
+        raise ValueError("unexpected archived Point-E source revision")
+    models = provenance.get("models")
+    if (not isinstance(models, list) or not all(isinstance(m, dict) for m in models)
+            or [m.get("name") for m in models] != list(MODEL_NAMES)):
+        raise ValueError("incomplete archived Point-E model manifest")
+    for model in models:
+        url, size, digest = CHECKPOINT_MANIFEST[model["name"]]
+        if (model.get("url") != url or type(model.get("bytes")) is not int
+                or model["bytes"] != size or model.get("sha256") != digest
+                or model.get("expected_sha256") != digest or model.get("verified") is not True):
+            raise ValueError("archived Point-E checkpoint mismatch: " + model["name"])
+    clip = provenance.get("clip")
+    if (not isinstance(clip, dict) or clip.get("upstream") != CLIP_SOURCE
+            or clip.get("revision") != CLIP_REVISION
+            or not isinstance(clip.get("tokenizer_sha256"), str)
+            or not re.fullmatch(r"[a-f0-9]{64}", clip["tokenizer_sha256"])):
+        raise ValueError("invalid archived CLIP provenance")
+    models = clip.get("models")
+    if not isinstance(models, list) or not models:
+        raise ValueError("missing archived CLIP weights")
+    seen = set()
+    for model in models:
+        if not isinstance(model, dict):
+            raise ValueError("invalid archived CLIP model")
+        name = model.get("name")
+        if not isinstance(name, str) or name in seen or name not in CLIP_MANIFEST:
+            raise ValueError("unexpected or repeated archived CLIP model")
+        url = CLIP_MANIFEST[name]
+        digest = url.split("/")[-2]
+        if (model.get("url") != url or model.get("sha256") != digest
+                or model.get("expected_sha256") != digest or model.get("verified") is not True
+                or type(model.get("bytes")) is not int or model["bytes"] <= 0):
+            raise ValueError("archived CLIP checkpoint mismatch: " + name)
+        seen.add(name)
 
 
 def verified_clip_distribution():

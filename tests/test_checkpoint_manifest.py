@@ -1,4 +1,5 @@
 """Synthetic integrity fixtures; actual model inference is tested separately."""
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -7,7 +8,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch,Mock
 from automodsim.native_3d import (verify_checkpoint,guard_clip_load,
-    verified_clip_distribution,CLIP_SOURCE,CLIP_REVISION)
+    verified_clip_distribution,CLIP_SOURCE,CLIP_REVISION,CLIP_MANIFEST,
+    CHECKPOINT_MANIFEST,CHECKPOINT_SOURCE,MODEL_NAMES,UPSTREAM,UPSTREAM_SHA,
+    validate_checkpoint_provenance)
 
 class CheckpointManifestTests(unittest.TestCase):
     def test_exact_bytes_and_url(self):
@@ -61,3 +64,32 @@ class CheckpointManifestTests(unittest.TestCase):
                 vcs_info=dict(vcs="git",commit_id=CLIP_REVISION)))
             with self.assertRaisesRegex(ValueError,"pinned revision"):
                 verified_clip_distribution()
+
+    def test_archived_provenance_requires_exact_trusted_pins(self):
+        def row(name,url,size,digest):
+            return dict(name=name,url=url,bytes=size,sha256=digest,expected_sha256=digest,verified=True)
+        clip_name=next(iter(CLIP_MANIFEST))
+        clip_url=CLIP_MANIFEST[clip_name]
+        valid=dict(upstream=UPSTREAM,upstream_sha=UPSTREAM_SHA,
+            checkpoint_manifest_source=CHECKPOINT_SOURCE,
+            models=[row(name,*CHECKPOINT_MANIFEST[name]) for name in MODEL_NAMES],
+            clip=dict(upstream=CLIP_SOURCE,revision=CLIP_REVISION,tokenizer_sha256="a"*64,
+                      models=[row(clip_name,clip_url,1,clip_url.split("/")[-2])]))
+        validate_checkpoint_provenance(valid)
+        for changes in ("point_hash","point_verified","clip_hash","clip_duplicate","clip_missing","legacy"):
+            with self.subTest(changes=changes):
+                bad=copy.deepcopy(valid)
+                if changes=="point_hash":
+                    bad["models"][0].update(sha256="0"*64,expected_sha256="0"*64)
+                elif changes=="point_verified":
+                    bad["models"][0]["verified"]=False
+                elif changes=="clip_hash":
+                    bad["clip"]["models"][0]["sha256"]="0"*64
+                elif changes=="clip_duplicate":
+                    bad["clip"]["models"]*=2
+                elif changes=="clip_missing":
+                    del bad["clip"]
+                else:
+                    del bad["checkpoint_manifest_source"]
+                with self.assertRaises(ValueError):
+                    validate_checkpoint_provenance(bad)

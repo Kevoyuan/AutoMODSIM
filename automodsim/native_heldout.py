@@ -10,6 +10,7 @@ import time
 import numpy as np
 
 from .engine import save
+from .native_3d import validate_checkpoint_provenance
 from .native_research import (BASELINES, BUDGET, MODEL_ID, MODEL_REVISION,
     fingerprints, policy, parse_swap_response, load_studies, episode)
 from .pretrained_oat import sha256_file
@@ -86,6 +87,7 @@ def freeze(run,out):
         raise ValueError("development winner mismatch")
     if not manifest or any(m["settings"]!=manifest[0]["settings"] or m["provenance"]!=manifest[0]["provenance"] for m in manifest):
         raise ValueError("development generation settings differ")
+    validate_checkpoint_provenance(manifest[0]["provenance"])
     record=dict(schema="automodsim.native-heldout.v1",entries=entries,development_seeds=config["seeds"],
         development_winner=winner["id"],development_history_sha256=sha256_file(run/"history.json"),
         development_pool_sha256=config["pool_manifest_sha256"],protected_sha256=fingerprints(),
@@ -128,6 +130,7 @@ def compare(frozen,studies,out,*,episode_seconds=120):
             or record["protected_sha256"]!=hashes or record["budget"]!=BUDGET
             or episode_seconds<1):
         raise ValueError("invalid frozen evaluator or budget")
+    validate_checkpoint_provenance(record["provenance"])
     entries=record["entries"]
     for e in entries:
         if not re.fullmatch(r"exp_[0-9]+",e["id"]) or digest(policy(e["policy"]))!=e["policy_sha256"]:
