@@ -1,13 +1,13 @@
-name: Bounded numerical research
+name: Frozen held-out validation
 on:
   push:
     branches: [research/connectivity-preserving-search]
 permissions:
   contents: read
 jobs:
-  experiment:
+  validation:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -17,64 +17,108 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt -e .
-      - name: Evaluate agent-authored source on development only
-        run: automodsim research --design design.py --out runs/agent --iterations 1 --budget 5 --fem-budget 20 --seconds 120 --experiment-seconds 120
-      - name: Compare fixed development suite and equal proposal/FEM budgets
-        id: compare
-        run: automodsim compare --research-run runs/agent --suite development --mode both --budget 5 --max-proposals 25 --out runs/development
+      - name: Verify frozen source before any final evaluation
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          f = json.loads(Path("research_freeze.json").read_text())
+          assert f["status"] == "frozen" and f["development_experiments"] == 10
+          assert hashlib.sha256(Path("design.py").read_bytes()).hexdigest() == f["source_sha256"]
+          print("FROZEN", f)
+          PY
+      - name: Reproduce frozen winner on fixed development suite
+        run: automodsim research --design design.py --out runs/frozen --iterations 1 --budget 5 --fem-budget 20 --seconds 120 --experiment-seconds 120
+      - name: Verify frozen score and evaluator
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from automodsim.comparison import frozen_source
+          f=json.loads(Path("research_freeze.json").read_text())
+          r=json.loads(Path("runs/frozen/history.json").read_text())[0]
+          assert r["source_sha256"] == f["source_sha256"]
+          assert math.isclose(r["score"], f["development_score"], rel_tol=0, abs_tol=1e-9)
+          assert r["fem_calls"] == 20
+          assert frozen_source("runs/frozen") == Path("design.py").read_text()
+          PY
+      - name: Independent held-out comparison
+        id: heldout
+        run: automodsim compare --research-run runs/frozen --suite heldout --mode both --budget 5 --max-proposals 25 --seeds 47 83 --out runs/heldout
         continue-on-error: true
-      - name: Verify completed candidate and expose partial baseline
-        if: always()
+      - name: Validate evidence and preserve partial baseline outcomes
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          rows = json.loads(Path("runs/development/summary.json").read_text())
-          expected = {(m, s) for m in ("proposals", "fem")
-                      for s in ("random", "numerical", "hybrid", "procedural", "accepted")}
-          assert len(rows) == 10 and {(r["mode"], r["strategy"]) for r in rows} == expected
-          partial = [r for r in rows if r["score"] is None or r["completed"] != 4]
-          status = json.loads(Path("runs/development/cli_status.json").read_text())["status"]
-          assert status == ("partial" if partial else "complete")
-          assert all(r["mode"] == "fem" and r["strategy"] == "hybrid" for r in partial), partial
-          assert all(r["fem_calls"] == 20 and r["feasible_episodes"] == 4
-                     for r in rows if r["strategy"] == "accepted")
-          print("Comparison outcome:", status, "incomplete baseline:", partial)
+          from automodsim.cli import suite_status
+          p=Path("runs/heldout")
+          rows=json.loads((p/"summary.json").read_text())
+          episodes=json.loads((p/"episodes.json").read_text())
+          config=json.loads((p/"config.json").read_text())
+          f=json.loads(Path("research_freeze.json").read_text())
+          assert config["strategy_sha256"]["accepted"] == f["source_sha256"]
+          assert config["seeds"] == [47,83] and config["suite"] == "heldout"
+          assert len(episodes)==80 and len(rows)==10
+          assert {(r["mode"],r["strategy"]) for r in rows} == {(m,s) for m in ("proposals","fem") for s in ("random","numerical","hybrid","procedural","accepted")}
+          assert all(r["episodes"]==8 for r in rows)
+          status=json.loads((p/"cli_status.json").read_text())["status"]
+          assert status==suite_status(rows)
+          print("HELDOUT_STATUS", status)
+          print("HELDOUT_SUMMARY", json.dumps(rows))
+          for r in episodes:
+              print("HELDOUT_EPISODE", json.dumps(r))
           PY
-      - name: Decide against retained Experiment 05 incumbent
+      - name: Matched total FEM comparison against existing SIMP
         run: |
           python - <<'PY'
-          import json
+          import json, time
           from pathlib import Path
-          rows = json.loads(Path("runs/development/summary.json").read_text())
-          r = next(r for r in rows if r["mode"] == "proposals" and r["strategy"] == "accepted")
-          incumbent = 1.2583924017909056
-          score = r["score"]
-          decision = "keep" if score is not None and score < incumbent - 1e-9 else "discard"
-          result = dict(incumbent=incumbent, candidate=score, decision=decision,
-                        feasible_candidates=r["feasible_candidates"], fem_calls=r["fem_calls"])
-          Path("runs/decision.json").write_text(json.dumps(result, indent=2))
-          print("RESEARCH_DECISION", result)
-          PY
-      - name: Record actual results and failures
-        if: always()
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          for p in (Path("runs/agent/history.json"), Path("runs/development/summary.json")):
-              if p.is_file():
-                  print(p, p.read_text())
-          p = Path("runs/development/episodes.json")
-          if p.is_file():
-              for r in json.loads(p.read_text()):
-                  print("EPISODE", r["mode"], r["strategy"], r["case"], r["seed"], r["proposals"], r["fem_calls"], r["normalized_compliance"], r["complete"])
-          for p in sorted(Path("runs/agent").glob("exp_*/*/trace.json")):
-              print("TRACE", p.parent.name, json.dumps([dict(step=r["step"], fem_calls=r["fem_calls"], feasible=r["feasible"], compliance=r.get("compliance"), error=r.get("error")) for r in json.loads(p.read_text())]))
+          from automodsim.comparison import suite_cases, frozen_source, comparison_row
+          from automodsim.engine import normalize, save
+          from automodsim.simp import optimize
+          root=Path("runs/simp-comparison")
+          root.mkdir()
+          source=frozen_source("runs/frozen")
+          f=json.loads(Path("research_freeze.json").read_text())
+          plan=f["simp"]
+          rows=[]
+          for name in plan["cases"]:
+              problem=suite_cases("heldout")[name]
+              start=time.monotonic()
+              s=optimize(problem,root/(name+"_simp"),plan["soft_iterations"])
+              assert s["total_fem_calls"]==plan["total_fem_per_episode"]
+              assert s["best"]["feasible"]
+              row=dict(case=name,method="simp",seed=None,complete=True,
+                       fem_calls=s["total_fem_calls"],soft_fem_calls=s["soft_fem_calls"],
+                       binary_fem_calls=s["binary_fem_calls"],compliance=s["best"]["compliance"],
+                       normalized_compliance=normalize(problem,s["best"]["compliance"]),
+                       runtime_seconds=time.monotonic()-start)
+              rows.append(row);save(root/"episodes.json",rows)
+              for seed in plan["seeds"]:
+                  r=comparison_row(problem,name,seed,"fem","accepted",source,
+                    plan["total_fem_per_episode"],plan["proposal_cap"],root/(name+"_"+str(seed)),120)
+                  r.update(method="accepted",soft_fem_calls=0,binary_fem_calls=r["fem_calls"])
+                  rows.append(r);save(root/"episodes.json",rows)
+          summary=[]
+          for name in plan["cases"]:
+              s=next(r for r in rows if r["case"]==name and r["method"]=="simp")
+              a=[r for r in rows if r["case"]==name and r["method"]=="accepted"]
+              score=sum(r["normalized_compliance"] for r in a)/len(a) if all(r["complete"] and r["normalized_compliance"] is not None for r in a) else None
+              summary.append(dict(case=name,simp=s["normalized_compliance"],accepted=score,
+                simp_fem_calls=s["fem_calls"],accepted_fem_calls=[r["fem_calls"] for r in a]))
+          save(root/"summary.json",summary)
+          print("SIMP_SUMMARY",json.dumps(summary))
+          for r in rows:
+              print("SIMP_EPISODE",json.dumps(r))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: development-evidence
-          path: runs/
+          name: frozen-heldout-evidence
+          path: |
+            runs/
+            research_freeze.json
+            research_log.md
+            hypothesis.md
           if-no-files-found: error

@@ -1,0 +1,40 @@
+{
+  "status": "frozen",
+  "development_experiments": 10,
+  "keep": 4,
+  "discard": 6,
+  "winner_experiment": 5,
+  "winner_commit": "edb5a5691713e5fe493a5cbf07face9237303edc",
+  "source_sha256": "67f4f86b5405daf7ac0c50cecf0a158bd4a9e8a9f9819f4a6dd302b1b60f65d3",
+  "protected_base": "ab0d186feb92f4cade9eb57ed82e8164469c72a5",
+  "final_development_commit": "07e45a30438111a1822d9a5963ababfad24454c7",
+  "development_score": 1.2583924017909056,
+  "development_candidate_fem_calls": 200,
+  "heldout": {
+    "suite": "heldout",
+    "seeds": [
+      47,
+      83
+    ],
+    "modes": [
+      "proposals",
+      "fem"
+    ],
+    "budget": 5,
+    "proposal_cap": 25
+  },
+  "simp": {
+    "cases": [
+      "multi_load",
+      "cantilever_long_3d",
+      "multi_load_wide_3d"
+    ],
+    "seeds": [
+      47,
+      83
+    ],
+    "total_fem_per_episode": 10,
+    "soft_iterations": 5,
+    "proposal_cap": 50
+  }
+}

@@ -81,9 +81,7 @@ def propose_design(request):
             )
             if not available.any():
                 break
-            # Test a purely feedback-driven addition ranking after seeding.
-            # Retain the geometric prior for initialization and removal.
-            add_score = adjacent + tie
+            add_score = adjacent + 0.12 * prior + tie
             add = int(np.argmax(np.where(available, add_score, -np.inf)))
             mask.flat[add] = True
             added.flat[add] = True

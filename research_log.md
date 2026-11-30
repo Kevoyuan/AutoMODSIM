@@ -16,6 +16,7 @@ Do not feed held-out evidence back into development.
 | 07 | b05c576675c620d16cea8bb1a4c8b988dd52344e | 1.2670957844570827 | 20/20 | DISCARD |
 | 08 | 180d4d47eb2d93e07a5cc9620cad3fe3a917ada1 | 1.2583924017909056 | 20/20 | DISCARD (tie) |
 | 09 | af3c770fadbb2e481cf400e6f29a046f4e40f917 | 1.2695234997339917 | 20/20 | DISCARD |
+| 10 | 07e45a30438111a1822d9a5963ababfad24454c7 | 1.2583924017908976 | 20/20 | DISCARD (tie) |
 
 Experiment 01: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829),
 [raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829/artifacts/15410043884).
@@ -111,3 +112,15 @@ Both 3D seeds: 0.0142794577, 0.0142373676, 0.0142061705,
 0.0142022310, 0.0141820717.
 Earlier paired exchange worsened both dimensions; discard and restore Exp 05.
 No held-out evidence used.
+
+Experiment 10: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46516900326),
+[raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46516900326/artifacts/15425822436).
+Source SHA256: 883a359771a20c8991cb9377797b6edbece3a4faf2957cbbb0e08b31522a087f.
+Both CI gates passed; 20/20 candidate FEM calls, score 1.2583924017908976.
+Difference from Exp 05 is below the predetermined 1e-9 acceptance threshold.
+Discard; restore exact Exp 05 source. Development ended after ten revisions.
+200 candidate development FEM calls (not total compute; independent baseline,
+repeated comparison and CI calls are additional). Four KEEP, six DISCARD.
+Frozen source commit: edb5a5691713e5fe493a5cbf07face9237303edc; SHA256
+67f4f86b5405daf7ac0c50cecf0a158bd4a9e8a9f9819f4a6dd302b1b60f65d3.
+No further algorithm modifications or selection after held-out results.
