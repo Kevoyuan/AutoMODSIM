@@ -66,7 +66,7 @@ class CLIStatusTests(unittest.TestCase):
             (out/"accepted.py").write_text(source)
             (out/"exp_000").mkdir()
             save(out/"config.json",dict(protected_sha256=fingerprints(),candidates_per_case=1))
-            save(out/"summary.json",{"winner":"exp_000"})
+            save(out/"summary.json",{"winner":"exp_000","status":"complete"})
             save(out/"exp_000"/"metrics.json",{"source_sha256":hashlib.sha256(source.encode()).hexdigest()})
             def proposal(*args):
                 args[4].mkdir()
@@ -76,3 +76,12 @@ class CLIStatusTests(unittest.TestCase):
             self.assertEqual(code,1)
             self.assertTrue(all(r["status"]=="failed" for r in rows))
             self.assertTrue((out/"final"/"summary.json").exists())
+
+    def test_research_and_demo_partial_incumbent_exit_nonzero(self):
+        for command in ("research", "demo"):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as t:
+                result = dict(winner="exp_000", fem_calls=5, stop="TimeoutError deadline", status="partial")
+                with patch("automodsim.cli.run", return_value=result):
+                    code, row = self.invoke(command, "--out", Path(t)/"out")
+                self.assertEqual(code, 1)
+                self.assertEqual(row, result)

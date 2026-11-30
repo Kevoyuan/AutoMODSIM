@@ -151,8 +151,8 @@ def main() -> int:
         from .engine import fingerprints
 
         summary = json.loads((args.out / "summary.json").read_text())
-        if not summary.get("winner"):
-            parser.error("research run has no accepted strategy")
+        if not summary.get("winner") or summary.get("status") != "complete":
+            parser.error("research run has no complete accepted strategy")
         winner = json.loads((args.out / summary["winner"] / "metrics.json").read_text())
         if (
             hashlib.sha256(source.encode()).hexdigest() != winner["source_sha256"]
@@ -195,7 +195,7 @@ def main() -> int:
             args.experiment_seconds,
             agent_env=args.agent_env,
         )
-        if args.command == "demo" and result["winner"]:
+        if args.command == "demo" and result["status"] == "complete":
             try:
                 from .report import render
 
@@ -203,9 +203,7 @@ def main() -> int:
             except ModuleNotFoundError as exc:
                 if exc.name != "matplotlib":
                     raise
-        if not result["winner"]:
-            print(json.dumps(result))
-            return 1
+        exit_code = int(result["status"] != "complete")
     print(json.dumps(result, indent=2))
     return exit_code
 

@@ -47,12 +47,16 @@ class ComparisonTests(unittest.TestCase):
             source = strategy_source("numerical")
             (root / "accepted.py").write_text(source)
             (root / "config.json").write_text(json.dumps({"protected_sha256": fingerprints()}))
-            (root / "summary.json").write_text(json.dumps({"winner": "exp_000"}))
+            (root / "summary.json").write_text(json.dumps({"winner": "exp_000", "status": "complete"}))
             (root / "exp_000").mkdir()
             (root / "exp_000" / "metrics.json").write_text(json.dumps({
                 "decision": "keep", "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
             }))
             self.assertEqual(frozen_source(root), source)
+            (root / "summary.json").write_text(json.dumps({"winner": "exp_000", "status": "partial"}))
+            with self.assertRaisesRegex(ValueError, "no complete accepted"):
+                frozen_source(root)
+            (root / "summary.json").write_text(json.dumps({"winner": "exp_000", "status": "complete"}))
             (root / "accepted.py").write_text(source + "# changed")
             with self.assertRaisesRegex(ValueError, "source changed"):
                 frozen_source(root)

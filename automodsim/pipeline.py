@@ -180,8 +180,8 @@ def numerical(cfg,s):
             cfg["experiment_seconds"],agent_env=cfg["agent_env"])
         s.record["development"]=result
         s.write()
-        if not result["winner"]:
-            raise ValueError("no feasible development winner")
+        if result["status"] != "complete" or not result["winner"]:
+            raise ValueError("development research incomplete: " + result["stop"])
         return result
     s.stage("development",develop)
     def heldout():

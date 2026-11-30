@@ -243,6 +243,7 @@ def run(
     config["scipy"] = scipy.__version__
     save(out / "config.json", config)
     reason = "experiment limit"
+    fatal = False
     for i in range(iterations):
         if total - used < budget * len(DEV) * len(SEEDS):
             reason = "insufficient budget for a comparable full suite"
@@ -330,8 +331,10 @@ def run(
             KeyboardInterrupt,
         ) as exc:
             error = type(exc).__name__ + " " + str(exc)
+            fatal = isinstance(exc, (TimeoutError, subprocess.TimeoutExpired, KeyboardInterrupt))
         if fingerprints() != protected:
             error = "protected evaluator changed"
+            fatal = True
         cost = sum(
             sum(r["fem_calls"] for r in json.loads(p.read_text()))
             for p in exp.glob("*/trace.json")
@@ -392,18 +395,16 @@ def run(
             stale = 0
         else:
             stale += 1
-        if (
-            not accepted
-            or error == "protected evaluator changed"
-            or (error and "KeyboardInterrupt" in error)
-        ):
+        if not accepted or fatal:
             reason = error or "no feasible baseline"
             break
         if stale >= patience:
             reason = "no improvement"
             break
     summary = dict(
-        winner=accepted["id"] if accepted else None, fem_calls=used, stop=reason
+        winner=accepted["id"] if accepted else None, fem_calls=used, stop=reason,
+        status=("partial" if accepted else "failed") if fatal else
+               ("complete" if accepted else "failed"),
     )
     save(out / "summary.json", summary)
     return summary
