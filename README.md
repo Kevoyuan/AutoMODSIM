@@ -124,6 +124,8 @@ The experimental `automodsim-native-research` controller uses archived genuine n
 
 The optional `automodsim-engineering-3d` command exports an explicit physical condition packet and offers a common backend/independent FEM contract. The verified generic Point-E prior requires `--allow-generic`; OAT3D remains unavailable until its official checkpoint and compatible inference API can be verified. [Interchange format and model status](docs/engineering_3d_interface.md).
 
+Native 3D focused Qwen material-swap research completed three real model-generated policies and 14 total FEM evaluations; the best improved the reference by 0.61% on one development seed ([run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46388201280)). `automodsim-native-heldout` freezes those audited policies and evaluates fresh seed pools without invoking an editor. [Protocol](docs/native_3d_heldout.md).
+
 ## Official OAT3D adapter (experimental)
 
 The official engineering-conditioned OAT3D source has been located. `automodsim-oat3d preflight` exports native conditions and runs the upstream NumPy BNG field; `automodsim-engineering-3d --backend oat3d` invokes official CUDA inference in a separate environment with checked local weights. See [CPU/GPU protocol and limitations](docs/oat3d_official_adapter.md). No verified full CPU OAT3D diffusion or actual OAT3D neural result is claimed.

@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Engineering inverse design requires a generator, an independent evaluator, and an experimentally defensible way to decide whether changing the generator or optimizer is useful. AutoMODSIM implements these as an inner design loop and an outer algorithm-research loop with fixed physics, bounded evaluation budgets and archived decisions. We integrate conforming voxel tetrahedral elasticity, NVIDIA PhysicsNeMo implicit meshing and independent mesh measurement, pretrained OAT conditional 2D topology diffusion, and Point-E native 3D point diffusion with neural SDF reconstruction. A local pretrained Qwen coding model proposes restricted arithmetic strategies from observed results. In a paired two-seed OAT experiment, differentiable physics guidance reduced mean projected 3D compliance from 1.004684 to 0.890297 N mm at a roughly 5.4-fold sampling-time cost. In a single-seed native 3D experiment, point-coordinate guidance reduced mean dual-load compliance from 0.037288 to 0.030901 N mm. The tested language-model revisions did not exceed the strongest human-designed reference; a later native 3D research attempt failed to complete any live revision. These outcomes support feasibility of the architecture, not generalized superiority or production readiness.
+Engineering inverse design requires a generator, an independent evaluator, and an experimentally defensible way to decide whether changing the generator or optimizer is useful. AutoMODSIM implements these as an inner design loop and an outer algorithm-research loop with fixed physics, bounded evaluation budgets and archived decisions. We integrate conforming voxel tetrahedral elasticity, NVIDIA PhysicsNeMo implicit meshing and independent mesh measurement, pretrained OAT conditional 2D topology diffusion, and Point-E native 3D point diffusion with neural SDF reconstruction. A local pretrained Qwen coding model proposes restricted arithmetic strategies from observed results. In a paired two-seed OAT experiment, differentiable physics guidance reduced mean projected 3D compliance from 1.004684 to 0.890297 N mm at a roughly 5.4-fold sampling-time cost. In a single-seed native 3D experiment, point-coordinate guidance reduced mean dual-load compliance from 0.037288 to 0.030901 N mm. The OAT language-model revisions did not exceed the strongest human-designed reference; after two failed native 3D attempts, a focused material-swap contract completed three live revisions and improved the best reference by 0.61% on one development seed. These outcomes support feasibility of the architecture, not generalized superiority or production readiness.
 
 ## 1. Motivation and related work
 
@@ -90,9 +90,22 @@ A 10 × 5 × 4 mm multi-load domain is evaluated at 65% material (130 mm³). Poi
 
 The unguided native prior improves the mean by 14.14% compared with random in one sample, but is marginally worse in Y. Point-coordinate guidance improves the mean by 17.13% relative to unguided in a separate paired study with two extra soft multi-load solves. Both final designs are evaluated independently and the volume is checked. In the paired guidance run, sampling times were 194.48 s (unguided) and 194.72 s (guided); these measurements exclude checkpoint loading and the separate upstream parity replay. This single run is not a robust estimate of guidance overhead. The 95th-percentile von Mises stress decreased from 10.039 to 8.292 MPa; maximum displacement decreased from 0.004580 to 0.003775 mm. These are diagnostic metrics, not safety guarantees. [Native generation](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382131422), [native guidance](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382257055).
 
-### 5.5 Native 3D autoresearch: incomplete integration
+### 5.5 Native 3D autoresearch: verified focused material-swap discovery
 
-The separate experimental PR #14 implemented a frozen native guided/unguided/random pool and four fixed references, each with two volumetric FEM evaluations. The run completed eight calls and the best reference scored 0.0303139434 N mm. Neither of the two LLM attempts completed a valid evaluated revision. The CI failed and the branch is not included in the verified main at the time of this report. We do not infer the precise rejection reason from the aggregate log. [Failed workflow and archived evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382274604).
+The first two live workflows completed the four references but failed to evaluate an LLM revision, due to malformed/duplicate formulas and unavailable geometry features. [First failure](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382274604), [second failure](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46387366666). The repaired contract freezes the initial selector and exposes measured section fractions and distance alongside strain energy.
+
+| Policy | Mean best C (N mm) | FEM evaluations | Decision |
+| --- | ---: | ---: | --- |
+| Random | 0.04049250 | 2 | Keep |
+| Unguided | 0.03661099 | 2 | Keep |
+| Guided | 0.03031394 | 2 | Keep |
+| Mixed | 0.03031394 | 2 | Discard |
+| Qwen 1 | 0.03012942 | 2 | Keep |
+| Qwen 2 | 0.03015325 | 2 | Discard |
+| Qwen 3 | 0.03012865 | 2 | Keep |
+| Qwen 4 | — | 0 | Reject |
+
+The winner is the real generated swap formula `(remove_energy + add_energy) * abs(distance - 1)`. The first Qwen formula contains a canceling width factor and should not be interpreted as genuine width dependence. The fourth proposal failed the energy-feature requirement. The winner's approximately 0.61% reduction versus the strongest reference is small and uses only one development seed; it is not evidence of general superiority. All three evaluated live revisions produced different observed geometry trajectories. [Successful real CPU workflow](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46388201280). The next [frozen seed hold-out](../docs/native_3d_heldout.md) tests the archived policies on new candidate pools without LLM edits; its result is pending.
 
 ## 6. Reproducibility and scientific visualization
 

@@ -35,6 +35,7 @@ automodsim-engineering-3d = "automodsim.engineering_3d:main"
 automodsim-oat3d = "automodsim.oat3d_backend:main"
 automodsim-native-guidance = "automodsim.native_guidance:main"
 automodsim-native-research = "automodsim.native_research:main"
+automodsim-native-heldout = "automodsim.native_heldout:main"
 automodsim-dashboard = "automodsim.dashboard:main"
 automodsim-sampler-research = "automodsim.sampler_research:main"
 [tool.setuptools.packages.find]
