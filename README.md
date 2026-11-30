@@ -117,3 +117,7 @@ The optional `automodsim-native-3d` bridge connects official Point-E 3D point di
 ## Scientific evidence explorer and research article
 
 Export recorded 3D FEM fields, native SDF slices and research histories into a standalone interactive HTML viewer: `pip install -e '.[dashboard]'`, then `automodsim-dashboard --run runs/native-guidance --out runs/dashboard/index.html`. See [viewer protocol](docs/research_dashboard.md) and [technical research article](article/README.md) for verified CPU experiments, including negative results and current limitations.
+
+## Engineering 3D generator interface
+
+The optional `automodsim-engineering-3d` command exports an explicit physical condition packet and offers a common backend/independent FEM contract. The verified generic Point-E prior requires `--allow-generic`; OAT3D remains unavailable until its official checkpoint and compatible inference API can be verified. [Interchange format and model status](docs/engineering_3d_interface.md).
