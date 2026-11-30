@@ -118,14 +118,20 @@ The optional `automodsim-native-3d` bridge connects official Point-E 3D point di
 
 Export recorded 3D FEM fields, native SDF slices and research histories into a standalone interactive HTML viewer: `pip install -e '.[dashboard]'`, then `automodsim-dashboard --run runs/native-guidance --out runs/dashboard/index.html`. See [viewer protocol](docs/research_dashboard.md) and [technical research article](article/README.md) for verified CPU experiments, including negative results and current limitations.
 
-The experimental `automodsim-native-research` controller uses archived genuine native guided/unguided fields, matched volumetric FEM budgets, and actual local LLM formula attempts. See [protocol and original failure](docs/native_3d_autoresearch.md); the repaired live workflow must pass before this integration is described as verified.
+The experimental `automodsim-native-research` controller uses archived genuine native guided/unguided fields, matched volumetric FEM budgets, and actual local LLM formula attempts. See [protocol and original failures](docs/native_3d_autoresearch.md); the repaired live workflow subsequently passed.
 
 ## Engineering 3D generator interface
 
-The optional `automodsim-engineering-3d` command exports an explicit physical condition packet and offers a common backend/independent FEM contract. The verified generic Point-E prior requires `--allow-generic`; OAT3D remains unavailable until its official checkpoint and compatible inference API can be verified. [Interchange format and model status](docs/engineering_3d_interface.md).
+The optional `automodsim-engineering-3d` command exports an explicit physical condition packet and offers a common backend/independent FEM contract. The verified generic Point-E prior requires `--allow-generic`; OAT3D has a separate official GPU adapter with CPU conditioning preflight; actual neural inference remains unverified. [Interchange format and model status](docs/engineering_3d_interface.md).
 
 Native 3D focused Qwen material-swap research completed three real model-generated policies and 14 total FEM evaluations; the best improved the reference by 0.61% on one development seed ([run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46388201280)). `automodsim-native-heldout` freezes those audited policies and evaluates fresh seed pools without invoking an editor. [Protocol](docs/native_3d_heldout.md).
 
 ## Official OAT3D adapter (experimental)
 
 The official engineering-conditioned OAT3D source has been located. `automodsim-oat3d preflight` exports native conditions and runs the upstream NumPy BNG field; `automodsim-engineering-3d --backend oat3d` invokes official CUDA inference in a separate environment with checked local weights. See [CPU/GPU protocol and limitations](docs/oat3d_official_adapter.md). No verified full CPU OAT3D diffusion or actual OAT3D neural result is claimed.
+
+## Research preview: reproducible end-to-end entry point
+
+Install the optional dependencies and use the versioned config to run the numerical or native-3D profile. The native live profile executes actual pretrained Point-E generation, Qwen material-swap research, frozen held-out evaluation and an offline HTML report. It does not retrain models and does not require OAT3D. See [flagship protocol](docs/flagship_demo.md) and [consolidation](docs/architecture_consolidation.md).
+
+Scientific results now include [matched fine-mesh verification](docs/fine_mesh_comparison.md), [frozen numerical source transfer](docs/cross_problem_validation.md), and a [conventional SIMP reference](docs/simp_baseline.md). The article reports the actual negative findings; no stable LLM superiority or mesh convergence has been established.

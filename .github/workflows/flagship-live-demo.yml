@@ -1,0 +1,76 @@
+name: Flagship fresh native research CPU
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - enhancement/flagship-live-demo
+permissions:
+  contents: read
+jobs:
+  flagship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/point-e
+          ref: fc8a607c08a3ea804cc82bf1ef8628f88a3a5d2f
+          path: upstream-point-e
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e '.[physicsnemo,llm,dashboard]' -e ./upstream-point-e
+      - run: git -C upstream-point-e clean -fd
+      - run: automodsim research --config configs/flagship-demo.json --out runs/flagship
+      - name: Require fresh neural generation, actual live edits, frozen comparison and report
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib,numpy as np
+          root=pathlib.Path("runs/flagship")
+          read=lambda p: json.loads(p.read_text())
+          p=read(root/"pipeline.json")
+          assert p["status"]=="complete" and p["editor_invoked"] is True
+          assert [s["name"] for s in p["stages"]]==["development_generation_11","development","freeze","heldout_generation_47","heldout","report"]
+          assert all(s["status"]=="complete" and s["source"]=="new" for s in p["stages"])
+          for stage,seed in (("development",11),("heldout",47)):
+              g=root/(stage+"_generation")/str(seed)
+              config=read(g/"config.json")
+              assert config["seed"]==seed and len(config["provenance"]["models"])==3
+              assert all(m["sha256"] for m in config["provenance"]["models"])
+              s=read(g/"summary.json")
+              for method,n in (("unguided",0),("guided",2)):
+                  assert s[method]["soft_fem_calls"]==n and s[method]["final_fem_calls"]==1
+                  assert s[method]["metrics"]["feasible"] and len(s[method]["metrics"]["by_load"])==2
+                  assert np.load(g/method/"points.npy",allow_pickle=False).shape==(4096,3)
+              assert not np.array_equal(np.load(g/"guided"/"points.npy"),np.load(g/"unguided"/"points.npy"))
+          history=read(root/"development"/"history.json")
+          completed=[r for r in history if r["method"]=="external" and r["complete"]]
+          assert completed
+          for r in completed:
+              raw=(root/"development"/r["id"]/"response.txt").read_text()
+              assert hashlib.sha256(raw.encode()).hexdigest()==r["model"]["response_sha256"]
+              assert r["model"]["output_tokens"]>0 and r["fem_calls"]==2
+          frozen=read(root/"frozen"/"frozen.json")
+          held=read(root/"heldout"/"summary.json")
+          assert len(held["rows"])==len(frozen["entries"])==p["frozen_policy_count"]
+          assert all(r["complete"] and r["fem_calls"]==2 for r in held["rows"])
+          assert (root/"report.html").stat().st_size>10000
+          print("FLAGSHIP_COMPLETE",p["development"],held)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flagship-live-evidence
+          path: |
+            runs/flagship/
+            !runs/flagship/**/checkpoint-cache/**
+          if-no-files-found: warn
