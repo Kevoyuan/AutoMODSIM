@@ -12,6 +12,7 @@ license = {file = "LICENSE"}
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 visualization = ["matplotlib>=3.8"]
+dashboard = ["plotly>=5.24,<7"]
 physicsnemo = ["nvidia-physicsnemo==2.3.0"]
 generative = [
     "torch>=2.6,<3", "torchvision", "diffusers>=0.35,<0.37",
@@ -31,6 +32,7 @@ automodsim-neural-heldout = "automodsim.neural_heldout:main"
 automodsim-guided-oat = "automodsim.guided_oat:main"
 automodsim-native-3d = "automodsim.native_3d:main"
 automodsim-native-guidance = "automodsim.native_guidance:main"
+automodsim-dashboard = "automodsim.dashboard:main"
 automodsim-sampler-research = "automodsim.sampler_research:main"
 [tool.setuptools.packages.find]
 include = ["automodsim*"]
