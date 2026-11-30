@@ -33,6 +33,7 @@ automodsim-guided-oat = "automodsim.guided_oat:main"
 automodsim-native-3d = "automodsim.native_3d:main"
 automodsim-native-guidance = "automodsim.native_guidance:main"
 automodsim-native-research = "automodsim.native_research:main"
+automodsim-native-heldout = "automodsim.native_heldout:main"
 automodsim-dashboard = "automodsim.dashboard:main"
 automodsim-sampler-research = "automodsim.sampler_research:main"
 [tool.setuptools.packages.find]
