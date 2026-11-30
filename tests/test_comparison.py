@@ -67,7 +67,7 @@ class ComparisonTests(unittest.TestCase):
             return_value={"tiny": CASES["cantilever_2d"]},
         ):
             out = Path(tmp) / "compare"
-            results = compare(out, mode="both", budget=1, proposal_cap=3, seeds=(11,))
+            results = compare(out, suite="development", mode="both", budget=1, proposal_cap=3, seeds=(11,))
             self.assertEqual(len(results), 8)
             rows = json.loads((out / "episodes.json").read_text())
             self.assertEqual(len(rows), 8)
@@ -75,3 +75,11 @@ class ComparisonTests(unittest.TestCase):
             self.assertTrue(all(r["proposals"] == 1 for r in rows if r["mode"] == "proposals"))
             self.assertTrue((out / "summary.tsv").is_file())
             self.assertTrue(any(r["complete"] and r["normalized_compliance"] is not None for r in rows))
+
+    def test_heldout_rejects_development_seed_reuse(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "heldout"
+            for seeds in ((11,), (29, 47)):
+                with self.subTest(seeds=seeds), self.assertRaisesRegex(ValueError, "overlap"):
+                    compare(out, suite="heldout", seeds=seeds)
+                self.assertFalse(out.exists())

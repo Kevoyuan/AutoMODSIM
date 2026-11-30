@@ -114,6 +114,8 @@ def compare(out, *, suite="heldout", mode="both", budget=5, proposal_cap=25,
     seeds = tuple(seeds if seeds is not None else (SEEDS if suite == "development" else FINAL_SEEDS))
     if not seeds or len(set(seeds)) != len(seeds) or min(seeds) < 0:
         raise ValueError("seeds must be distinct nonnegative integers")
+    if suite == "heldout" and set(seeds) & set(SEEDS):
+        raise ValueError("held-out seeds overlap development")
     sources = {method: strategy_source(method) for method in HYPOTHESES}
     if research_run is not None:
         sources["accepted"] = frozen_source(research_run)
