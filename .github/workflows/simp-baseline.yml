@@ -31,9 +31,10 @@ jobs:
           assert len(s["rows"])==5 and all(r["total_fem_calls"]==12 for r in s["rows"])
           assert all(r["best"]["feasible"] for r in s["rows"])
           assert s["rows"][0]["soft_fem_calls"]==6 and s["rows"][0]["binary_fem_calls"]==6
-          assert s["comparison_calls"]==60 and s["refinement_calls"]==2
-          a,b=s["convergence"]
-          assert abs(a["volume"]-b["volume"])<1e-7 and b["tetrahedra"]==8*a["tetrahedra"]
+          assert s["comparison_calls"]==60 and s["refinement_calls"]==3
+          a,b,c=s["convergence"]
+          assert all(abs(a["volume"]-r["volume"])<1e-7 for r in (b,c))
+          assert b["tetrahedra"]==8*a["tetrahedra"] and c["tetrahedra"]==27*a["tetrahedra"]
           print("SIMP_BASELINE_COMPLETE",[(r["method"],r.get("seed"),r["best"]["compliance"]) for r in s["rows"]],s["convergence"])
           PY
       - uses: actions/upload-artifact@v4

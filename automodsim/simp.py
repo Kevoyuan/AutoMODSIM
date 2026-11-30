@@ -210,7 +210,7 @@ def run(out,*,iterations=6,seeds=(11,29)):
             row=reference(PROBLEM,out/f"{method}_{seed}",2*iterations,seed,method)
             row["seed"]=seed;rows.append(row)
     with np.load(out/"simp"/"best.npz",allow_pickle=False) as f:
-        levels=convergence(PROBLEM,f["mask"],out/"simp_convergence")
+        levels=convergence(PROBLEM,f["mask"],out/"simp_convergence",levels=(1,2,3))
     result=dict(rows=rows,convergence=levels,
                 comparison_calls=sum(r["total_fem_calls"] for r in rows),refinement_calls=len(levels))
     save(out/"summary.json",result)
