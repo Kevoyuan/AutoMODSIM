@@ -5,6 +5,9 @@ topology optimizer. Its original 3D output is retained separately from the
 constraint projection. There is no 2D image extrusion or training.
 """
 import argparse
+from contextlib import contextmanager
+from importlib import metadata
+import platform
 from dataclasses import asdict, replace
 import heapq
 import json
@@ -23,6 +26,25 @@ from .pretrained_oat import sha256_file
 UPSTREAM = "https://github.com/openai/point-e"
 UPSTREAM_SHA = "fc8a607c08a3ea804cc82bf1ef8628f88a3a5d2f"
 MODEL_NAMES = ("base40M-textvec", "upsample", "sdf")
+# Reviewed release evidence, not trust-on-first-use. Both fresh flagship stages
+# (run 46403819521, artifact 15372282058) recorded exactly these three files.
+CHECKPOINT_SOURCE = "https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46403819521/artifacts/15372282058"
+CHECKPOINT_MANIFEST = {
+    "base40M-textvec": ("https://openaipublic.azureedge.net/main/point-e/base_40m_textvec.pt",
+        161385413, "c01c13df8f2f6ebdc4daf360625350a3715e7cd3ed4ac93e577f9f1958bfccc4"),
+    "upsample": ("https://openaipublic.azureedge.net/main/point-e/upsample_40m.pt",
+        161934137, "07881c369ee0bef1a45b8ff1f464626a099a6023eef4197e4a445f5dce37ed20"),
+    "sdf": ("https://openaipublic.azureedge.net/main/point-e/sdf.pt",
+        37988721, "fb57517e81dfc8ecb78d4ab8a75175cd27a6b0cf399800da751cc651add94d30"),
+}
+# The CLIP code revision is independently recorded in the flagship install log.
+# Its official source supplies the weight SHA256 in each immutable download URL.
+CLIP_REVISION = "d05afc436d78f1c48dc0dbf8e5980a9d471f35f6"
+CLIP_SOURCE = "https://github.com/openai/CLIP"
+CLIP_MANIFEST = {
+    "ViT-L/14": "https://openaipublic.azureedge.net/clip/models/b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836/ViT-L-14.pt",
+    "ViT-B/32": "https://openaipublic.azureedge.net/clip/models/40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt",
+}
 PROBLEM = replace(CASES["multi_load"], fraction=0.65)
 PROMPT = "a metal rectangular support bracket with holes"
 
@@ -120,19 +142,80 @@ def connected_projection_3d(problem, density):
     return validate(problem,mask)
 
 
+def verify_checkpoint(name,url,path):
+    """Reject unexpected source/bytes/hash before constructing or loading a model."""
+    expected=CHECKPOINT_MANIFEST.get(name)
+    if expected is None or url!=expected[0]:
+        raise ValueError("unapproved Point-E checkpoint URL or name: "+str(name))
+    path=Path(path)
+    if not path.is_file() or path.stat().st_size!=expected[1]:
+        raise ValueError("Point-E checkpoint size mismatch: "+name)
+    digest=sha256_file(path)
+    if digest!=expected[2]:
+        raise ValueError("Point-E checkpoint SHA256 mismatch: "+name)
+    return dict(name=name,url=url,bytes=expected[1],sha256=digest,
+                expected_sha256=expected[2],verified=True)
+
+
+def verified_clip_distribution():
+    """Require the official pinned CLIP VCS installation, not a same-name package."""
+    dist=metadata.distribution("clip")
+    direct=json.loads(dist.read_text("direct_url.json") or "{}")
+    if (direct.get("url") not in (CLIP_SOURCE,CLIP_SOURCE+".git")
+            or direct.get("vcs_info",{}).get("vcs")!="git"
+            or direct.get("vcs_info",{}).get("commit_id")!=CLIP_REVISION):
+        raise ValueError("install official CLIP at pinned revision "+CLIP_REVISION)
+    return dist
+
+
+@contextmanager
+def guard_clip_load(clip,impl,cache):
+    """Guard Point-E's lazy CLIP load, verifying bytes before upstream deserialization.
+
+    Point-E uses clip.load during construction. This scoped adapter is intended
+    for the existing single-threaded model construction path, not concurrent
+    calls into the same Python process.
+    """
+    original=clip.load
+    used={}
+    def load(name,*args,download_root=None,**kwargs):
+        url=CLIP_MANIFEST.get(name)
+        if url is None or impl._MODELS.get(name)!=url:
+            raise ValueError("unapproved CLIP model or URL: "+str(name))
+        expected=url.split("/")[-2]
+        path=Path(impl._download(url,str(download_root or cache)))
+        actual=sha256_file(path)
+        if actual!=expected:
+            raise ValueError("CLIP checkpoint SHA256 mismatch: "+name)
+        record=dict(name=name,url=url,bytes=path.stat().st_size,sha256=actual,
+                    expected_sha256=expected,verified=True)
+        result=original(str(path),*args,download_root=download_root,**kwargs)
+        used[name]=record
+        return result
+    clip.load=load
+    try:
+        yield used
+    finally:
+        clip.load=original
+
+
 def checked_model(name,device,cache):
     import torch
     from point_e.models.configs import MODEL_CONFIGS,model_from_config
     from point_e.models.download import MODEL_PATHS,fetch_file_cached
-    path=Path(fetch_file_cached(MODEL_PATHS[name],cache_dir=str(cache),progress=True))
+    url=MODEL_PATHS[name]
+    if name not in CHECKPOINT_MANIFEST or url!=CHECKPOINT_MANIFEST[name][0]:
+        raise ValueError("unapproved Point-E checkpoint URL or name: "+name)
+    path=Path(fetch_file_cached(url,cache_dir=str(cache),progress=True))
+    provenance=verify_checkpoint(name,url,path)
     model=model_from_config(MODEL_CONFIGS[name],device)
     # Official upstream publishes PyTorch state dicts, not safetensors.
     # Do not permit arbitrary pickle code execution or an unsafe fallback.
     state=torch.load(path,map_location=device,weights_only=True)
     model.load_state_dict(state,strict=True)
     model.eval().requires_grad_(False)
-    return model,dict(name=name,url=MODEL_PATHS[name],sha256=sha256_file(path),
-                      bytes=path.stat().st_size,parameters=sum(p.numel() for p in model.parameters()))
+    provenance["parameters"]=sum(p.numel() for p in model.parameters())
+    return model,provenance
 
 
 def load_models(upstream,cache):
@@ -145,12 +228,28 @@ def load_models(upstream,cache):
         raise ValueError("Point-E source checkout must be clean")
     sys.path.insert(0,str(root))
     device=torch.device("cpu")
+    clip_dist=verified_clip_distribution()
+    import clip
+    from clip import clip as clip_impl
+    if Path(clip.__file__).resolve()!=Path(clip_dist.locate_file("clip/__init__.py")).resolve():
+        raise ValueError("imported CLIP does not match pinned distribution")
+    tokenizer=Path(clip.__file__).parent/"bpe_simple_vocab_16e6.txt.gz"
+    tokenizer_hash=sha256_file(tokenizer)
     models,meta=[],[]
-    for name in MODEL_NAMES:
-        model,provenance=checked_model(name,device,cache)
-        models.append(model)
-        meta.append(provenance)
-    return models,dict(upstream=UPSTREAM,upstream_sha=actual,device="cpu",models=meta)
+    with guard_clip_load(clip,clip_impl,Path(cache)/"clip") as used:
+        for name in MODEL_NAMES:
+            model,provenance=checked_model(name,device,cache)
+            models.append(model)
+            meta.append(provenance)
+    if not used:
+        raise ValueError("expected Point-E CLIP dependency was not observed")
+    return models,dict(upstream=UPSTREAM,upstream_sha=actual,device="cpu",models=meta,
+        checkpoint_manifest_source=CHECKPOINT_SOURCE,
+        clip=dict(upstream=CLIP_SOURCE,revision=CLIP_REVISION,
+                  tokenizer_sha256=tokenizer_hash,models=[used[k] for k in sorted(used)]),
+        runtime=dict(python=platform.python_version(),torch=str(torch.__version__),
+            numpy=np.__version__,packages={k:metadata.version(k) for k in
+                ("torchvision","scipy","clip","ftfy","regex","packaging","pillow")}))
 
 
 def generate_points(models,prompt,seed,steps):

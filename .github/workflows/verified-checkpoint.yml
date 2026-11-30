@@ -1,0 +1,58 @@
+name: Verified Point-E checkpoint CPU inference
+on:
+  push:
+    branches:
+      - fix/cr-004-checkpoint-manifest
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checkpoint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/point-e
+          ref: fc8a607c08a3ea804cc82bf1ef8628f88a3a5d2f
+          path: upstream-point-e
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e . -e ./upstream-point-e
+      - run: python -m pip install --no-deps --force-reinstall 'clip @ git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6'
+      - run: git -C upstream-point-e clean -fd
+      - run: python -m unittest discover -s tests -p test_checkpoint_manifest.py -v
+      - run: automodsim-native-3d --out runs/verified-checkpoint --upstream upstream-point-e --seed 11 --steps 8
+      - name: Require actual verified checkpoint load, CLIP dependency and FEM
+        run: |
+          python - <<'PY'
+          import json,pathlib,numpy as np
+          root=pathlib.Path("runs/verified-checkpoint")
+          m=json.loads((root/"config.json").read_text())["provenance"]
+          s=json.loads((root/"summary.json").read_text())
+          assert len(m["models"])==3
+          assert all(x["verified"] and x["sha256"]==x["expected_sha256"] for x in m["models"])
+          assert m["clip"]["revision"]=="d05afc436d78f1c48dc0dbf8e5980a9d471f35f6"
+          assert len(m["clip"]["tokenizer_sha256"])==64 and m["clip"]["models"]
+          assert all(x["verified"] and x["sha256"]==x["expected_sha256"] for x in m["clip"]["models"])
+          assert np.load(root/"native_points.npy",allow_pickle=False).shape==(4096,3)
+          assert all(s[k]["metrics"]["feasible"] and s[k]["fem_calls"]==1 for k in ("neural","random"))
+          print("VERIFIED_CHECKPOINT_INFERENCE",m,s["neural"]["metrics"],s["random"]["metrics"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-checkpoint-evidence
+          path: |
+            runs/verified-checkpoint/
+            !runs/verified-checkpoint/**/checkpoint-cache/**
+          if-no-files-found: warn

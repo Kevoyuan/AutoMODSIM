@@ -19,6 +19,7 @@ git clone https://github.com/openai/point-e.git /tmp/point-e
 git -C /tmp/point-e checkout fc8a607c08a3ea804cc82bf1ef8628f88a3a5d2f
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -e '.[physicsnemo]' /tmp/point-e
+python -m pip install --no-deps --force-reinstall 'clip @ git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6'
 automodsim-native-3d --upstream /tmp/point-e --out runs/native-3d --steps 8 --physicsnemo-check
 ```
 
@@ -27,3 +28,5 @@ Unit tests use non-neural numerical fixtures only. The dedicated workflow requir
 ## Verified native Point-E run
 
 The repaired clean-checkout workflow completed the actual pretrained inference and independent volume validation. It generated 4,096 points in 178.72 seconds (excluding checkpoint loading), and queried the native 20×10×8 SDF in 2.84 seconds. The generated field and projected mask both varied along all three axes. At the same 130 mm³ material volume, projected neural mean compliance was 0.0372884613 N mm and random was 0.0434277351 N mm, a 14.14% reduction in this single exploratory sample. The Y and Z loads were solved independently; the neural Y-load result was slightly worse and Z-load result better. This is not a statistical, engineering-conditioning or industrial-quality claim. [Original successful workflow](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46381056598).
+
+For new post-rc1 runs, the [reviewed checkpoint manifest](patch_cr004.md) pins the three Point-E weights and the official CLIP dependency. Use the rc1 release tag for original archived evidence.

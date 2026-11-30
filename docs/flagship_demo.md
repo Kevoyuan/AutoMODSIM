@@ -7,6 +7,7 @@ Run from the repository root with the documented Point-E prerequisites and pinne
     git clone https://github.com/openai/point-e.git upstream-point-e
     git -C upstream-point-e checkout fc8a607c08a3ea804cc82bf1ef8628f88a3a5d2f
     pip install -e '.[physicsnemo,llm,dashboard]' -e ./upstream-point-e
+    python -m pip install --no-deps --force-reinstall 'clip @ git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6'
     git -C upstream-point-e clean -fd
     automodsim research --config configs/flagship-demo.json --out runs/flagship
 
