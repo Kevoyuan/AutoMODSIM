@@ -12,6 +12,7 @@ import json
 import math
 from pathlib import Path
 import re
+import subprocess
 import time
 
 import numpy as np
@@ -265,6 +266,7 @@ def episode(candidates,spec,folder,deadline):
     best=None
     current=None
     energy=None
+    timed_out=False
     for step in range(BUDGET):
         row=dict(step=step,fem_calls=0,feasible=False)
         try:
@@ -287,6 +289,9 @@ def episode(candidates,spec,folder,deadline):
                 best=dict(row)
                 np.savez_compressed(folder/"best.npz",**fields)
                 save(folder/"best.json",best)
+        except (TimeoutError,subprocess.TimeoutExpired) as exc:
+            timed_out=True
+            row["error"]=f"{type(exc).__name__}: {exc}"
         except (ValueError,TypeError,ArithmeticError,RuntimeError,OSError) as exc:
             row["error"]=f"{type(exc).__name__}: {exc}"
         finally:
@@ -296,7 +301,7 @@ def episode(candidates,spec,folder,deadline):
             break
     return dict(best=best,fem_calls=sum(r["fem_calls"] for r in trace),
                 complete=len(trace)==BUDGET and all(r["feasible"] and r["fem_calls"]==1 for r in trace),
-                observations=trace)
+                observations=trace,timed_out=timed_out)
 
 
 def prompt_for(history,accepted):
@@ -350,8 +355,10 @@ def run(studies,out,*,revisions=2,threads=2,seconds=600):
     history=[]
     accepted=None
     seen=set()
+    stop="revision_limit"
     for i,method in enumerate(list(BASELINES)+["external"]*revisions):
         if time.monotonic()>=deadline:
+            stop="deadline"
             break
         folder=out/f"exp_{i:03d}"
         folder.mkdir()
@@ -389,7 +396,12 @@ def run(studies,out,*,revisions=2,threads=2,seconds=600):
             for seed,candidates in groups.items():
                 case=episode(candidates,spec,folder/str(seed),deadline)
                 row["cases"].append(dict(seed=seed,**case))
+                if case.get("timed_out"):
+                    raise TimeoutError("native FEM episode deadline")
             row["complete"]=len(row["cases"])==len(groups) and all(c["complete"] for c in row["cases"])
+        except (TimeoutError,subprocess.TimeoutExpired) as exc:
+            stop="deadline"
+            row["error"]=f"{type(exc).__name__}: {exc}"
         except (ValueError,SyntaxError,TypeError,ArithmeticError,RuntimeError,OSError) as exc:
             row["error"]=f"{type(exc).__name__}: {exc}"
             if row["model"] is not None and "validation" not in row["model"]:
@@ -410,7 +422,9 @@ def run(studies,out,*,revisions=2,threads=2,seconds=600):
         history.append(row)
         save(folder/"metrics.json",row)
         save(out/"history.json",history)
-    result=dict(winner=accepted["id"] if accepted else None,
+        if stop=="deadline":
+            break
+    result=dict(winner=accepted["id"] if accepted else None,stop=stop,
                 score=accepted["score"] if accepted else None,
                 experiments=len(history),fem_calls=sum(r["fem_calls"] for r in history),
                 complete_live_revisions=sum(r["method"]=="external" and r["complete"] for r in history),
@@ -430,7 +444,7 @@ def main():
     args=parser.parse_args()
     result=run(args.study,args.out,revisions=args.revisions,threads=args.threads,seconds=args.seconds)
     print(json.dumps(result,indent=2))
-    return 0 if result["complete_live_revisions"]>0 else 1
+    return 0 if result["complete_live_revisions"]>0 and result["stop"]=="revision_limit" else 1
 
 
 if __name__=="__main__":

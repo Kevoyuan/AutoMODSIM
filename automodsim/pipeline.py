@@ -235,8 +235,8 @@ def native(cfg,s):
                 threads=cfg["threads"],seconds=cfg["seconds"])
             s.record["development"]=result
             s.write()
-            if not result["complete_live_revisions"]:
-                raise ValueError("no completed live model revision; no fallback to reference-only success")
+            if result["stop"]!="revision_limit" or not result["complete_live_revisions"]:
+                raise ValueError("incomplete native research or no completed live model revision")
             return result
         result=s.stage("development",research)
     s.record["development"]=result
