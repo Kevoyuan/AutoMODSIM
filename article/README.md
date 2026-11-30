@@ -105,7 +105,44 @@ The first two live workflows completed the four references but failed to evaluat
 | Qwen 3 | 0.03012865 | 2 | Keep |
 | Qwen 4 | — | 0 | Reject |
 
-The winner is the real generated swap formula `(remove_energy + add_energy) * abs(distance - 1)`. The first Qwen formula contains a canceling width factor and should not be interpreted as genuine width dependence. The fourth proposal failed the energy-feature requirement. The winner's approximately 0.61% reduction versus the strongest reference is small and uses only one development seed; it is not evidence of general superiority. All three evaluated live revisions produced different observed geometry trajectories. [Successful real CPU workflow](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46388201280). The next [frozen seed hold-out](../docs/native_3d_heldout.md) tests the archived policies on new candidate pools without LLM edits; its result is pending.
+The winner is the real generated swap formula `(remove_energy + add_energy) * abs(distance - 1)`. The first Qwen formula contains a canceling width factor and should not be interpreted as genuine width dependence. The fourth proposal failed the energy-feature requirement. The winner's approximately 0.61% reduction versus the strongest reference is small and uses only one development seed; it is not evidence of general superiority. All three evaluated live revisions produced different observed geometry trajectories. [Successful real CPU workflow](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46388201280). The [frozen seed hold-out](../docs/native_3d_heldout.md) subsequently evaluated all seven policies without LLM edits. The best reference scored 0.025585 N mm versus the frozen development winner's 0.027071 N mm on seed 47. [Verified held-out run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46389366669).
+
+### 5.6 Conventional SIMP and source-level discovery
+
+The filtered SIMP reference uses cubic stiffness interpolation, a density filter, analytical sensitivity, and an optimality-criteria update. At six soft and six independent binary evaluations, its best projected compliance was 0.031096 N mm. Two stochastic random reference episodes with twelve binary evaluations each scored 0.033325 and 0.029211 N mm; energy-feedback references scored 0.034932 and 0.036869 N mm. Equal total solve counts do not equate solver costs or number of design candidates. These are small-budget results, not a fully converged SIMP comparison. [Experiment](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46398799944).
+
+The separate source-level experiment asked the actual Qwen checkpoint to write multi-statement Python rank functions, allowing local assignments and conditional branches while protecting projection and evaluation. Of three attempts, one completed the six-evaluation budget across two seeds, matching the reference's 0.0222746922 N mm; two were rejected by the source contract. This demonstrates executable model-generated source, not a better algorithm or unrestricted source-editing autonomy. [Experiment](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46398341906).
+
+### 5.7 Independent fine-mesh verification
+
+We re-evaluated 23 archived geometry selections (19 unique binary masks) on three uniform mesh levels, charging 57 independent FEM solves. The original geometry, volume (130 mm³), loads and supports were frozen; coarse archived scores were reproduced. No fine-grid reoptimization or model inference was performed.
+
+| Frozen geometry | Seed / source | C at 1 mm | C at 0.5 mm | C at 1/3 mm |
+| --- | --- | ---: | ---: | ---: |
+| Unguided Point-E | 11 | 0.037288 | 0.049723 | 0.055232 |
+| Guided Point-E | 11 | 0.030901 | 0.041250 | 0.046278 |
+| Guided reference swap | 11 | 0.030314 | 0.040410 | 0.045305 |
+| LLM V1 | 11 | 0.030129 | 0.040085 | 0.044970 |
+| Frozen winner LLM V3 | 11 | 0.030129 | 0.040088 | 0.044976 |
+| Unguided/mixed reference | 47 | 0.025585 | 0.034374 | 0.038667 |
+| Frozen winner LLM V3 | 47 | 0.027071 | 0.038694 | 0.045129 |
+| SIMP | deterministic | 0.031096 | 0.044233 | 0.051118 |
+
+All compliance values are N mm. The three meshes contain 780, 6,240 and 21,060 tetrahedra. The original development improvement from physics guidance persists at finer resolution; the tiny LLM V1/V3 ranking changes. On the held-out seed, the best reference remains ahead of the frozen LLM winner at all three levels. Significant changes between the last two levels do not establish numerical convergence. [Audit](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46403228171).
+
+### 5.8 Frozen source-policy cross-problem transfer
+
+Two new rectangular problems change physical dimensions, material fraction, applied force, and number of independent load cases (14 × 5 × 4 mm, 60%, 15 N single Y load; 9 × 6 × 6 mm, 70%, 8 N dual Y/Z loads). Seeds 47 and 83 were unseen during source-policy development. No editor or neural generator ran during transfer. Fifty-four comparison solves and two separate full-solid reference solves were performed. Each stochastic policy episode had three binary evaluations; deterministic SIMP had two soft and one final binary evaluation.
+
+| Method | Mean normalized compliance |
+| --- | ---: |
+| SIMP | 18.659507 |
+| Random | 2.312771 |
+| Energy feedback | 2.415880 |
+| Frozen Python reference | 1.669988 |
+| Frozen Qwen source | 1.669988 |
+
+The normalization is compliance divided by the same-case full-solid compliance. SIMP has only two updates and is not converged. The Qwen source matches the human reference on every observed test episode, so no additional generalization advantage is established. This is numerical source-policy transfer, not transfer of neural generator-specific formulas or arbitrary boundary-condition generalization. [Experiment](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46403395150).
 
 ## 6. Reproducibility and scientific visualization
 
@@ -113,7 +150,7 @@ The lightweight CPU path runs without model weights; optional integrations requi
 
 ## 7. Limitations and future work
 
-The coarse meshes, few development seeds, small public held-out cases and linear elasticity limit external validity. Stress is diagnostic rather than an optimized strength constraint. No fatigue, buckling, plasticity, contact, manufacturing constraint or experimental validation is established. General-purpose Point-E does not condition directly on engineering loads, and the coordinate-to-domain mapping and projection can substantially alter its generated geometry. Soft point support and final binary geometry differ; physical gradient corrections are heuristic and can increase runtime. Restricted Qwen formulas explore a bounded hypothesis space; no evidence establishes superiority over conventional algorithms. A true engineering-conditioned native 3D checkpoint, stronger optimization baselines, broader geometry/load hold-outs and mesh-convergence studies remain the highest-priority scientific extensions.
+The coarse meshes, few development seeds, small public held-out cases and linear elasticity limit external validity. Stress is diagnostic rather than an optimized strength constraint. No fatigue, buckling, plasticity, contact, manufacturing constraint or experimental validation is established. General-purpose Point-E does not condition directly on engineering loads, and the coordinate-to-domain mapping and projection can substantially alter its generated geometry. Soft point support and final binary geometry differ; physical gradient corrections are heuristic and can increase runtime. Restricted Qwen formulas explore a bounded hypothesis space; no evidence establishes superiority over conventional algorithms. Official OAT3D code and weight metadata are available and the CPU condition preflight has been verified, but the optional CUDA neural adapter has not executed inference. No CPU diffusion port is planned for this preview. Longer-budget conventional optimization, fine-mesh reoptimization, broader geometry/load families and more expressive isolated source editing remain scientific extensions.
 
 ## 8. Conclusion
 
