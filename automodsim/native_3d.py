@@ -59,7 +59,7 @@ def connected_projection_3d(problem, density):
             not np.isfinite(density).all() or not domain.all()):
         raise ValueError("expected finite rectangular 3D density")
     target = int(domain.sum()*problem.fraction)
-    if target < int(pads.sum()) or target > domain.sum():
+    if target < int(pads.sum())+max(0,domain.shape[0]-2) or target > domain.sum():
         raise ValueError("infeasible discrete volume budget")
     priority = (density-density.min())/max(float(np.ptp(density)),1e-12)
 
@@ -98,7 +98,17 @@ def connected_projection_3d(problem, density):
         end=parent[end]
     count=int(mask.sum())
     if count>target:
-        raise ValueError("volume cap cannot connect end pads")
+        # The unconstrained density-preferred route can detour. For a full
+        # rectangular domain every straight axial column is a minimum-cell
+        # route. Preserve the existing route whenever it fits; otherwise
+        # choose the highest-priority minimum route, with deterministic ties.
+        yz=min(np.ndindex(domain.shape[1:]),
+               key=lambda p:(-float(priority[1:-1,p[0],p[1]].sum()),p))
+        mask=pads.copy()
+        mask[:,yz[0],yz[1]]=True
+        count=int(mask.sum())
+        if count>target:
+            raise ValueError("volume cap cannot connect end pads")
     while count<target:
         frontier={q for p in map(tuple,np.argwhere(mask))
                   for q in neighbors(p) if not mask[q]}
