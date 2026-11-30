@@ -117,3 +117,5 @@ The optional `automodsim-native-3d` bridge connects official Point-E 3D point di
 ## Scientific evidence explorer and research article
 
 Export recorded 3D FEM fields, native SDF slices and research histories into a standalone interactive HTML viewer: `pip install -e '.[dashboard]'`, then `automodsim-dashboard --run runs/native-guidance --out runs/dashboard/index.html`. See [viewer protocol](docs/research_dashboard.md) and [technical research article](article/README.md) for verified CPU experiments, including negative results and current limitations.
+
+The experimental `automodsim-native-research` controller uses archived genuine native guided/unguided fields, matched volumetric FEM budgets, and actual local LLM formula attempts. See [protocol and original failure](docs/native_3d_autoresearch.md); the repaired live workflow must pass before this integration is described as verified.
