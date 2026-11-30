@@ -1,0 +1,55 @@
+name: Live source algorithm discovery CPU
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - enhancement/live-source-discovery
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e '.[llm]'
+      - run: python -m unittest discover -s tests -p test_source_discovery.py -v
+      - run: python -m automodsim.source_discovery --out runs/source-discovery --revisions 3
+      - name: Require actual generated Python and matched FEM
+        if: always()
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib
+          from automodsim.source_discovery import parse_response
+          root=pathlib.Path("runs/source-discovery")
+          history=json.loads((root/"history.json").read_text())
+          valid=[]
+          for r in history:
+              print(r["id"],r["score"],r["decision"],r["fem_calls"],r["error"],r.get("source"))
+              if r["method"]=="live_source" and r["model"]:
+                  raw=(root/r["id"]/"response.txt").read_text()
+                  assert hashlib.sha256(raw.encode()).hexdigest()==r["model"]["response_sha256"]
+                  print(raw)
+                  if r["score"] is not None:
+                      assert parse_response(raw)==r["source"] and r["fem_calls"]==6
+                      assert r["model"]["output_tokens"]>0
+                      valid.append(r)
+          assert valid,"No real Python policy completed the FEM budget"
+          print("LIVE_SOURCE_COMPLETE",[(r["id"],r["score"],r["decision"]) for r in valid])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-source-evidence
+          path: runs/source-discovery/
+          if-no-files-found: warn
