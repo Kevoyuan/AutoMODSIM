@@ -105,3 +105,7 @@ The optional live CPU workflow completed two real LLM-generated algorithm evalua
 ## Optional physics-guided sampling
 
 The new `automodsim-guided-oat` experiment introduces differentiable soft-density 2D elasticity into frozen OAT DDIM sampling and independently evaluates the final projected 3D designs. See [protocol and runtime limits](docs/physics_guided_sampling.md).
+
+## Native 3D neural generation (experimental)
+
+The optional `automodsim-native-3d` bridge connects official Point-E 3D point diffusion and neural SDF prediction to full three-axis voxel projection, two-load volumetric FEM and optional PhysicsNeMo volume measurement. This is a generic shape prior rather than an engineering-conditioned generator; actual runtime evidence is pending dedicated CI. [Model selection and protocol](docs/native_3d_generation.md).

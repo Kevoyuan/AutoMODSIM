@@ -1,0 +1,58 @@
+name: Native 3D Point-E CPU
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - enhancement/native-3d-neural-generation
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/point-e
+          ref: fc8a607c08a3ea804cc82bf1ef8628f88a3a5d2f
+          path: upstream-point-e
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e '.[physicsnemo]' ./upstream-point-e
+      - run: python -m unittest discover -s tests -p test_native_3d.py -v
+      - run: automodsim-native-3d --upstream upstream-point-e --out runs/native-3d --steps 8 --seed 11 --threads 2 --physicsnemo-check
+      - name: Require actual native 3D inference and multiload physics
+        run: |
+          python - <<'PY'
+          import json, pathlib, numpy as np
+          root=pathlib.Path("runs/native-3d")
+          s=json.loads((root/"summary.json").read_text())
+          p=json.loads((root/"config.json").read_text())["provenance"]
+          assert len(p["models"])==3 and all(m["sha256"] for m in p["models"])
+          assert np.load(root/"native_points.npy",allow_pickle=False).shape==(4096,3)
+          assert np.load(root/"native_sdf_xyz.npy",allow_pickle=False).ndim==3
+          assert min(s["raw_axis_variation"])>0 and min(s["aligned_axis_variation"])>0
+          for name in ("neural","random"):
+              assert s[name]["metrics"]["feasible"]
+              assert len(s[name]["metrics"]["by_load"])==2
+              assert s[name]["fem_calls"]==1
+              assert s[name]["physicsnemo_mesh_volume_mm3"]>0
+          print("NATIVE_3D_COMPLETE", s)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-3d-neural-evidence
+          path: |
+            runs/native-3d/
+            !runs/native-3d/checkpoint-cache/**
+          if-no-files-found: warn
