@@ -68,13 +68,14 @@ class SoftElasticity:
         displacement = torch.linalg.solve(K, self.force)
         return torch.dot(self.force, displacement)
 
-    def loss(self, rho):
+    def loss(self, rho, *, volume_weight=None):
         import torch
         effective = torch.where(self.pads, torch.ones_like(rho), rho)
         compliance = self.compliance(effective)
         fraction = effective.mean()
         # Penalize both excess and insufficient material relative to the target.
-        loss = torch.log(compliance/self.reference) + self.volume_weight*(fraction-self.problem.fraction)**2
+        weight = self.volume_weight if volume_weight is None else volume_weight
+        loss = torch.log(compliance/self.reference) + weight*(fraction-self.problem.fraction)**2
         return loss, compliance, fraction
 
 
@@ -98,7 +99,8 @@ def soft_density(raw, problem, scale):
     return torch.sigmoid(4*(aligned-0.5))
 
 
-def sampling(pipeline, spec, seed, steps, strength, physics, *, scale=4):
+def sampling(pipeline, spec, seed, steps, strength, physics, *, scale=4,
+             policy=None, trace_sink=None):
     import torch
     from OAT.DataUtils._utils import BatchDict, get_full_grid_cell
     coord, cell = get_full_grid_cell((spec["height"],spec["width"]))
@@ -116,36 +118,56 @@ def sampling(pipeline, spec, seed, steps, strength, physics, *, scale=4):
     scheduler = pipeline.DDIM.InferenceScheduler
     scheduler.set_timesteps(steps)
     trace = []
+    previous_fraction = physics.problem.fraction
+    previous_ratio = 1.0
     for i,t in enumerate(scheduler.timesteps):
-        with torch.no_grad():
-            prediction = model(z,t,**cond).sample
-            result = scheduler.step(prediction,t,z)
-            nxt = result.prev_sample
-        row = dict(step=i,timestep=int(t),soft_fem_calls=0)
-        if strength > 0:
-            # Treat x0 as the differentiable variable; no denoiser backward graph.
-            clean = result.pred_original_sample.detach().requires_grad_(True)
-            with torch.enable_grad():
-                raw = decode_latent(pipeline,clean,grid)
-                rho = soft_density(raw,physics.problem,scale)
-                loss,compliance,fraction = physics.loss(rho)
-                row["soft_fem_calls"] = 1
-                grad, = torch.autograd.grad(loss,clean)
-            rms = grad.square().mean().sqrt()
-            if not torch.isfinite(grad).all() or not torch.isfinite(loss):
-                raise ArithmeticError("nonfinite latent guidance")
-            if float(rms) <= 1e-12:
-                raise ArithmeticError("zero latent guidance gradient")
-            # RMS normalization bounds the correction magnitude independently
-            # of latent size. Taper from small early to larger late corrections.
-            weight = strength*(i+1)/steps
-            delta = -weight*grad.detach()/rms
-            nxt = nxt + delta
-            row.update(loss=float(loss.detach()),soft_compliance=float(compliance.detach()),
-                       soft_fraction=float(fraction.detach()),gradient_rms=float(rms),
-                       correction_rms=float(delta.square().mean().sqrt()))
-        z = nxt.detach()
-        trace.append(row)
+        row = dict(step=i,timestep=int(t),denoising_calls=0,soft_fem_calls=0,completed=False)
+        try:
+            with torch.no_grad():
+                row["denoising_calls"] = 1
+                prediction = model(z,t,**cond).sample
+                result = scheduler.step(prediction,t,z)
+                nxt = result.prev_sample
+            if strength > 0 or policy is not None:
+                progress = (i+1)/steps
+                target = physics.problem.fraction
+                penalty = physics.volume_weight
+                if policy is not None:
+                    penalty, raw_penalty = policy.penalty(progress, previous_fraction,
+                                                         target, previous_ratio)
+                    row["raw_volume_weight"] = raw_penalty
+                clean = result.pred_original_sample.detach().requires_grad_(True)
+                with torch.enable_grad():
+                    raw = decode_latent(pipeline,clean,grid)
+                    rho = soft_density(raw,physics.problem,scale)
+                    row["soft_fem_calls"] = 1
+                    loss,compliance,fraction = physics.loss(rho, volume_weight=penalty)
+                    grad, = torch.autograd.grad(loss,clean)
+                rms = grad.square().mean().sqrt()
+                if not torch.isfinite(grad).all() or not torch.isfinite(loss):
+                    raise ArithmeticError("nonfinite latent guidance")
+                if float(rms) <= 1e-12:
+                    raise ArithmeticError("zero latent guidance gradient")
+                ratio = float(compliance.detach())/physics.reference
+                current_fraction = float(fraction.detach())
+                weight = strength*progress
+                if policy is not None:
+                    weight, raw_weight = policy.strength(progress,current_fraction,target,
+                                                         ratio,float(rms))
+                    row["raw_guidance_strength"] = raw_weight
+                delta = -weight*grad.detach()/rms
+                nxt = nxt + delta
+                row.update(loss=float(loss.detach()),soft_compliance=float(compliance.detach()),
+                           soft_fraction=current_fraction,compliance_ratio=ratio,
+                           gradient_rms=float(rms),correction_rms=float(delta.square().mean().sqrt()),
+                           guidance_strength=weight,volume_weight=penalty)
+                previous_fraction, previous_ratio = current_fraction, ratio
+            z = nxt.detach()
+            row["completed"] = True
+        finally:
+            trace.append(row)
+            if trace_sink is not None:
+                trace_sink(trace)
     with torch.no_grad():
         raw = decode_latent(pipeline,z,grid).detach().float().numpy()
     if not np.isfinite(raw).all():
