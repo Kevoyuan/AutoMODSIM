@@ -1,18 +1,17 @@
-# Experiment 04: partially normalized neighbor energy for material addition
+# Experiment 05: dimension-dependent energy normalization
 
-Incumbent: f311bbdc29986d889c3db940353f312d9c509b0d (Experiment 03).
-Development score 1.2613779138365355, 20/20 valid proposals.
-Exp 03 improved 2D best compliance from 0.1403078019 to 0.1385958751,
-but 3D worsened from 0.0141866216 to 0.0142139615. The addition rule
-uses the mean energy of face-adjacent occupied cells; this can prefer
-an isolated high-energy neighbor over a void touching several loaded faces.
-Hypothesis: use sum(neighbor energy)/sqrt(max(occupied neighbor count,1))
-instead of the arithmetic mean. This gives a moderate preference to
-multiple loaded contacts without using an unnormalized sum. It is a proxy,
-not a proven sensitivity or physical derivative.
+Retained incumbent: f311bbdc29986d889c3db940353f312d9c509b0d (Experiment 03),
+score 1.2613779138365355. Experiment 04 was discarded: 1.2656492486910365.
+Its weaker normalization improved 3D best compliance from 0.0142139615
+to 0.0141457212, but worsened 2D from 0.1385958751 to 0.1401685758.
 
-Change only this ranking expression, preserve seed construction, removal
-ranking, batch size, connectivity, evaluator, budget and cases. Keep iff
-complete equal-proposal development score improves over incumbent by >1e-9;
-otherwise discard. No held-out evidence used. Interactive AI source
-revision, not a live authenticated autonomous Codex run.
+Hypothesis: because a 3D voxel has more face-contact directions than a 2D
+cell, use the mean-neighbor energy rule in 2D and the partially normalized
+rule in 3D. Restore the accepted Exp 03 source first, then make this single
+change. This is a post-hoc dimension-conditioned combination of observed
+development outcomes, not an independent discovery or proof of transfer.
+No case-name or seed-specific branches. Evaluate the unchanged development
+suite, 20 proposals, same evaluator and 75% cap. Keep only if the complete
+equal-proposal normalized mean improves over Exp 03 by >1e-9. Preserve
+failures. No held-out evaluation or private physics. Interactive AI source
+revision, not an unattended authenticated external coding-agent run.

@@ -41,7 +41,7 @@ jobs:
                      for r in rows if r["strategy"] == "accepted")
           print("Comparison outcome:", status, "incomplete baseline:", partial)
           PY
-      - name: Decide against Experiment 03 incumbent
+      - name: Decide against retained Experiment 03 incumbent
         run: |
           python - <<'PY'
           import json

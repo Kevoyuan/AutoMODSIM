@@ -10,6 +10,7 @@ Do not feed held-out evidence back into development.
 | 01 | a0b68f5f6b1cabbfb5d250292236eb3b618b9e10 | 1.2950116082434548 | 20/20 | KEEP |
 | 02 | de24b3ec90c631baee5c038fcfa29c06cfb7d63c | 1.2680810654644596 | 20/20 | KEEP |
 | 03 | f311bbdc29986d889c3db940353f312d9c509b0d | 1.2613779138365355 | 20/20 | KEEP |
+| 04 | d6d68cb74a2794cd8324d6a434ba7e3eb65ea05c | 1.2656492486910365 | 20/20 | DISCARD |
 
 Experiment 01: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829),
 [raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829/artifacts/15410043884).
@@ -44,3 +45,14 @@ Both 3D seeds: 0.0142794577, 0.0142226362, 0.0142168955,
 0.0142264625, 0.0142139615.
 Small exchanges improved 2D but slightly worsened best 3D relative to Exp 02.
 No held-out evidence used. CPU verification and experiment workflow passed.
+
+Experiment 04: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46510837329),
+[raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46510837329/artifacts/15422637364).
+Source SHA256: 6a5afb8001c91f9b04165eaf092cb080b7e3e41ca87efe579a782213fe17e294.
+20/20 candidate FEM calls, score 1.2656492486910365, worse than incumbent.
+Both 2D seeds: proposal compliance 0.1517299330, 0.1475827947,
+0.1403078019, 0.1401685758, 0.1413000177.
+Both 3D seeds: 0.0142794577, 0.0142081348, 0.0141888783,
+0.0141835371, 0.0141457212.
+Dimension-specific tradeoff: 3D improved, 2D deteriorated. Discard overall;
+restore Exp 03 design source before proposing Exp 05. No held-out evidence.
