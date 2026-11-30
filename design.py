@@ -65,11 +65,7 @@ def propose_design(request):
         mask = np.array(best["mask"], dtype=bool)
         original = mask.copy()
         energy = np.asarray(best["energy"], dtype=float)
-        # Normalize by editable material rather than protected pad peaks.
-        # Cap the normalized pad values at the editable reference scale.
-        editable_energy = energy[mask & ~pads]
-        scale = max(float(editable_energy.max()) if editable_energy.size else 0.0, 1e-30)
-        energy = np.minimum(energy / scale, 1.0)
+        energy = energy / max(float(energy.max()), 1e-30)
         neighbors = convolve(mask.astype(float), kernel, mode="constant")
         # Exp 04 improved 3D but hurt 2D. Test dimension-dependent
         # normalization, without case names, seed-specific rules or FEM.
@@ -77,7 +73,8 @@ def propose_design(request):
         adjacent = convolve(energy, kernel, mode="constant") / np.maximum(neighbors, 1)**exponent
         # Exp 02's larger late exchanges degraded compliance in 2D and
         # the final 3D proposal. Test a bounded local exchange schedule.
-        batch = min(1 + (step - 1) % 2, max(1, target // 12))
+        # Test paired exchanges earlier while preserving small local moves.
+        batch = min(2 if step % 2 else 1, max(1, target // 12))
         added = np.zeros_like(mask)
         for _ in range(batch):
             available = domain & ~mask & ~original & (

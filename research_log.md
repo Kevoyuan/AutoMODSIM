@@ -14,6 +14,7 @@ Do not feed held-out evidence back into development.
 | 05 | edb5a5691713e5fe493a5cbf07face9237303edc | 1.2583924017909056 | 20/20 | KEEP |
 | 06 | 7c6639e7b351b454253fee00072993729ee5d297 | 1.2620469268141206 | 20/20 | DISCARD |
 | 07 | b05c576675c620d16cea8bb1a4c8b988dd52344e | 1.2670957844570827 | 20/20 | DISCARD |
+| 08 | 180d4d47eb2d93e07a5cc9620cad3fe3a917ada1 | 1.2583924017909056 | 20/20 | DISCARD (tie) |
 
 Experiment 01: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829),
 [raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829/artifacts/15410043884).
@@ -90,3 +91,11 @@ Both 3D seeds: 0.0142794577, 0.0142476404, 0.0142096336,
 0.0141898913, 0.0141842407.
 Neighborhood-aware removal worsened both dimensions; discard and restore Exp 05.
 No held-out evidence used.
+
+Experiment 08: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46513799285),
+[raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46513799285/artifacts/15424066199).
+Source SHA256: b2afa3664de571ae266c0bd07497fe45d82bf642ee80102141bd720667e3d4e6.
+Both CI gates passed; 20/20 candidate FEM calls, score 1.2583924017909056.
+All recorded compliance trajectories match Exp 05 exactly. No evidence that
+editable-only scaling changes the outcome under this development budget.
+Tie is not an improvement: discard and restore Exp 05. No held-out evidence.
