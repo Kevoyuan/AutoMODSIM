@@ -27,6 +27,8 @@ def read(path):
 def freeze(source,out):
     source,out=Path(source),Path(out)
     config,history,summary=(read(source/n) for n in ("config.json","history.json","summary.json"))
+    if summary.get("stop")!="revision_limit":
+        raise ValueError("incomplete source research run; cannot freeze")
     if (config["protected_sha256"]!=protected() or config["seeds"]!=list(SEEDS)
             or config["budget"]!=BUDGET or config["problem"]!=json.loads(json.dumps(asdict(PROBLEM)))
             or len(history)!=config["revisions"]+1
