@@ -1,0 +1,53 @@
+name: Extract verified rc1 checkpoint provenance
+on:
+  push:
+    branches:
+      - fix/cr-004-checkpoint-manifest
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: flagship-live-evidence
+          run-id: 46403819521
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Extract matching model bytes and hashes from both successful native stages
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          root=pathlib.Path("evidence")
+          p=next(root.rglob("pipeline.json"))
+          assert json.loads(p.read_text())["status"]=="complete"
+          confs=[]
+          for group,seed in (("development",11),("heldout",47)):
+              cfg=json.loads((p.parent/(group+"_generation")/str(seed)/"config.json").read_text())
+              assert cfg["seed"]==seed
+              confs.append(cfg["provenance"])
+          assert confs[0]==confs[1]
+          m=confs[0]
+          assert m["upstream_sha"]=="fc8a607c08a3ea804cc82bf1ef8628f88a3a5d2f"
+          assert len(m["models"])==3
+          assert all(re.fullmatch(r"[a-f0-9]{64}",v["sha256"]) and v["bytes"]>0 for v in m["models"])
+          print("RC1_CHECKPOINT_MANIFEST",json.dumps(m,sort_keys=True))
+          PY
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/point-e
+          ref: fc8a607c08a3ea804cc82bf1ef8628f88a3a5d2f
+          path: upstream-point-e
+          persist-credentials: false
+      - name: Inspect exact upstream CLIP dependency and download contract
+        run: |
+          grep -n -i 'clip' upstream-point-e/point_e/models/configs.py
+          grep -R -n -E 'clip\\.load|import clip|clip_model|clip_name|CLIP_MODEL|clip_model_name' upstream-point-e/point_e/models | head -80
+          cat upstream-point-e/point_e/models/download.py
+          cat upstream-point-e/setup.py
