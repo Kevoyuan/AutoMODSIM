@@ -14,6 +14,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -26,6 +27,12 @@ EPISODES = tuple((name, seed) for name in DEV for seed in SEEDS)
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def specification_digest(config, program, initial):
+    payload = json.dumps(dict(config=config, program=program, initial=initial),
+                         sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return digest(payload.encode("utf-8"))
 
 
 def read(path):
@@ -83,13 +90,14 @@ def initialize(out, *, budget, total, iterations, experiment_seconds, agent,
                   agent=list(agent), agent_env=list(agent_env), seeds=list(SEEDS),
                   cases=[asdict(CASES[name]) for name in DEV],
                   protected_sha256=engine.fingerprints(), protection=protection(),
-                  numpy=numpy.__version__, scipy=scipy.__version__)
+                  python=sys.version, numpy=numpy.__version__, scipy=scipy.__version__)
     # JSON-normalize tuples in the case contract before persisting.
     config = json.loads(json.dumps(config))
     out.mkdir(parents=True, exist_ok=False)
     with locked(out):
         engine.save(out / "campaign.json", dict(config=config, program=instruction,
-                    initial=source, records=[], pending=None, sealed=False))
+                    initial=source, spec_sha256=specification_digest(config, instruction, source),
+                    records=[], pending=None, sealed=False))
     return out
 
 
@@ -126,10 +134,13 @@ def used(state):
 
 def verify(out, state):
     config = state["config"]
+    if state.get("spec_sha256") != specification_digest(config, state["program"], state["initial"]):
+        raise ValueError("frozen campaign specification changed")
     import numpy
     import scipy
     if (config["schema"] != SCHEMA or config["protection"] != protection()
             or config["protected_sha256"] != engine.fingerprints()
+            or config["python"] != sys.version
             or config["numpy"] != numpy.__version__ or config["scipy"] != scipy.__version__
             or config["seeds"] != list(SEEDS)
             or config["cases"] != json.loads(json.dumps([asdict(CASES[n]) for n in DEV]))):

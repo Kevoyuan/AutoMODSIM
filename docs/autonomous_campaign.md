@@ -39,7 +39,9 @@ normalized best feasible compliance with equal proposal caps. This is not
 equal charged FEM across algorithms; use the existing independent matched-FEM
 comparison for that question.
 
-The campaign-wide iteration and FEM caps are immutable. Each launch has its
+The campaign-wide iteration and FEM caps, program and initial source are frozen
+by a specification digest. The digest detects accidental changes, not malicious
+rewrites of both the specification and its digest. Each launch has its
 own time and experiment-count limits; there is no cumulative wall-time or
 provider-token budget yet. Before starting an experiment the authoritative
 `campaign.json` records a pending reservation for its worst-case full-suite
@@ -49,7 +51,9 @@ the budget; observed FEM calls and uncertain reserved calls are reported
 separately. Interrupted experiments are discarded rather than replayed or
 credited as completed. Recovering a pending experiment preserves any written
 source and traces; a kill during the temporary editor may lose its unfinished
-workspace. The lock prevents concurrent local writers. A corrupted or missing
+workspace. A killed controller may also leave an orphan editor/worker process;
+process-group termination is not guaranteed after SIGKILL of the controller.
+The lock prevents concurrent local writers. A corrupted or missing
 committed source/trace/metrics file or changed evaluator/package version causes
 resume to fail closed. This is not an authenticated ledger, multi-host locking
 or a power-loss-proof transaction.
@@ -65,7 +69,9 @@ comparison. Never reuse held-out results as development inputs.
 
 - Real numerical FEM on both development cases and seeds with scripted-editor
   pause/resume and seal; injected crash verifies conservative budget accounting.
-- Evidence tampering, concurrent writer and changed evaluator tests.
+- Evidence tampering, concurrent writer, changed evaluator and frozen
+  specification tests. An injected crash after metrics write but before the
+  ledger commit preserves the uncommitted record and discards its score.
 - CI tests do not authenticate or invoke a real external coding provider.
 - The external editor/worker is trusted local code, not a security sandbox.
   Provider credentials must be forwarded only by environment variable name.

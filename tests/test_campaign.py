@@ -98,3 +98,41 @@ class CampaignTests(unittest.TestCase):
             with patch("automodsim.campaign.protection",return_value={"changed":True}):
                 with self.assertRaisesRegex(ValueError,"evaluator or environment"):
                     campaign.advance(out)
+
+    def test_frozen_configuration_and_program_refuse_resume(self):
+        for key in ("budget", "program", "initial"):
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as tmp:
+                out = self.create(Path(tmp))
+                state = campaign.read(out/"campaign.json")
+                if key=="budget":
+                    state["config"]["total_fem_budget"] += 4
+                else:
+                    state[key] += "\nchanged"
+                engine.save(out/"campaign.json", state)
+                with self.assertRaisesRegex(ValueError,"specification changed"):
+                    campaign.advance(out)
+
+    def test_interruption_after_metrics_before_ledger_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=self.create(Path(tmp),total=8,iterations=2)
+            campaign.advance(out,session_experiments=1)
+            real_save=engine.save
+            def fail(path,obj):
+                if path == out/"campaign.json" and obj["pending"] is None:
+                    raise SystemExit(99)
+                real_save(path,obj)
+            with patch("automodsim.engine.save",side_effect=fail):
+                with self.assertRaises(SystemExit):
+                    campaign.advance(out,session_experiments=1)
+            original=campaign.read(out/"exp_001"/"metrics.json")
+            self.assertIsNotNone(original["score"])
+            result,code=campaign.advance(out,session_experiments=1)
+            self.assertEqual(code,0)
+            self.assertEqual(result["winner"],"exp_000")
+            self.assertEqual(result["fem_calls"],8)
+            self.assertEqual(result["budget_charge"],8)
+            self.assertEqual(result["completed_external"],0)
+            self.assertEqual(campaign.read(out/"exp_001"/"uncommitted-metrics.json"),original)
+            recovered=campaign.read(out/"exp_001"/"metrics.json")
+            self.assertIsNone(recovered["score"])
+            self.assertEqual(recovered["decision"],"discard")
