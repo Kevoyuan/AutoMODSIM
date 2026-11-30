@@ -6,6 +6,12 @@ AutoMODSIM researches better *methods for generating designs*, rather than merel
 
 [Research article](article/README.md) · [Flagship protocol](docs/flagship_demo.md) · [Architecture](docs/architecture_consolidation.md) · [Scientific limits](docs/limitations.md) · [Release readiness](docs/release_readiness.md)
 
+## Current status and roadmap
+
+The latest validated release candidate is [rc.2 commit ab0d186](https://github.com/Kevoyuan/AutoMODSIM/commit/ab0d186feb92f4cade9eb57ed82e8164469c72a5). All four final CPU, PhysicsNeMo, package audit and fresh flagship workflows passed. It is not a published release at the time of this update. The rc.2 [fresh flagship evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46462942897/artifacts/15401706714) records three completed local Qwen formula revisions, fourteen development FEM calls and a development winner that did not outperform the strongest held-out reference.
+
+The v1.1 development direction is **autonomous algorithm research**, not additional generative-model adapters. The first experimental milestone is a [resumable external coding-agent campaign](docs/autonomous_campaign.md): frozen development protocol, an explicit shared FEM budget, crash reservations, verified evidence, pause/resume and explicit sealing before independent comparison. It reuses the existing numerical worker and FEM evaluator. Scripted-editor tests verify the interface and accounting; they are not evidence of live unrestricted Codex discovery. A live authenticated agent run, repeated independent generalization and trustworthy long-horizon memory remain research milestones.
+
 ## Double loop
 
 ~~~mermaid
@@ -69,6 +75,7 @@ Read the [full article](article/README.md) for precise cases, units, negative re
 | --- | --- |
 | `automodsim generate` | Numerical geometry optimization |
 | `automodsim research --config` | Unified research workflow |
+| `python -m automodsim.campaign` | Experimental resumable trusted-local coding-agent campaign |
 | `automodsim report --html` | Offline report from recorded evidence |
 | [OAT](docs/pretrained_generation.md) | Verified engineering-conditioned 2D diffusion and explicit 3D extrusion |
 | [Point-E](docs/native_3d_generation.md) | Verified generic native 3D generation |
