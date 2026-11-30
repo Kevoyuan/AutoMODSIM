@@ -1,4 +1,6 @@
+import hashlib
 import tempfile
+from unittest.mock import patch
 from pathlib import Path
 import time
 import unittest
@@ -62,3 +64,31 @@ class LocalEditorTests(unittest.TestCase):
     def test_incomplete_response_fails(self):
         with self.assertRaises(ValueError):
             parse_response("HYPOTHESIS: test\nRANK: proxy")
+
+    def test_snapshot_verified_before_model_loading(self):
+        from automodsim.local_editor import verify_model_snapshot, MODEL_CONFIG_FILES
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            weight=root/"model.safetensors"
+            weight.write_bytes(b"good")
+            for name in MODEL_CONFIG_FILES:
+                (root/name).write_bytes(name.encode())
+            expected=hashlib.sha256(b"good").hexdigest()
+            with patch("automodsim.local_editor.MODEL_WEIGHT_MANIFEST",{"model.safetensors":(4,expected)}):
+                record=verify_model_snapshot(root)
+                self.assertTrue(record["weights_verified"])
+                self.assertEqual(record["weight_sha256"],{"model.safetensors":expected})
+                self.assertEqual(set(record["ancillary_sha256"]),set(MODEL_CONFIG_FILES))
+                weight.write_bytes(b"evil")
+                with self.assertRaisesRegex(ValueError,"SHA256"):
+                    verify_model_snapshot(root)
+                weight.write_bytes(b"x")
+                with self.assertRaisesRegex(ValueError,"size"):
+                    verify_model_snapshot(root)
+                weight.write_bytes(b"good")
+                (root/"tokenizer.json").unlink()
+                with self.assertRaisesRegex(ValueError,"missing"):
+                    verify_model_snapshot(root)
+                (root/"extra.safetensors").write_bytes(b"extra")
+                with self.assertRaisesRegex(ValueError,"file set"):
+                    verify_model_snapshot(root)
