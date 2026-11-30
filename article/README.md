@@ -86,9 +86,9 @@ A 10 × 5 × 4 mm multi-load domain is evaluated at 65% material (130 mm³). Poi
 | --- | ---: | ---: | ---: |
 | Random density | 0.039382 | 0.047473 | 0.043428 |
 | Native Point-E | 0.039464 | 0.035113 | 0.037288 |
-| Native Point-E with 3D guidance | — | — | 0.030901 |
+| Native Point-E with 3D guidance | 0.027964 | 0.033838 | 0.030901 |
 
-The unguided native prior improves the mean by 14.14% compared with random in one sample, but is marginally worse in Y. Point-coordinate guidance improves the mean by 17.13% relative to unguided in a separate paired study with two extra soft multi-load solves. Both final designs are evaluated independently and the volume is checked. A dash indicates a per-load value not transcribed into this article; the full arrays are in the archived evidence. [Native generation](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382131422), [native guidance](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382257055).
+The unguided native prior improves the mean by 14.14% compared with random in one sample, but is marginally worse in Y. Point-coordinate guidance improves the mean by 17.13% relative to unguided in a separate paired study with two extra soft multi-load solves. Both final designs are evaluated independently and the volume is checked. In the paired guidance run, sampling times were 194.48 s (unguided) and 194.72 s (guided); these measurements exclude checkpoint loading and the separate upstream parity replay. This single run is not a robust estimate of guidance overhead. The 95th-percentile von Mises stress decreased from 10.039 to 8.292 MPa; maximum displacement decreased from 0.004580 to 0.003775 mm. These are diagnostic metrics, not safety guarantees. [Native generation](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382131422), [native guidance](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382257055).
 
 ### 5.5 Native 3D autoresearch: incomplete integration
 
