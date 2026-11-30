@@ -28,6 +28,7 @@ automodsim-oat = "automodsim.pretrained_oat:main"
 automodsim-neural-research = "automodsim.neural_research:main"
 automodsim-local-editor = "automodsim.local_editor:main"
 automodsim-neural-heldout = "automodsim.neural_heldout:main"
+automodsim-guided-oat = "automodsim.guided_oat:main"
 [tool.setuptools.packages.find]
 include = ["automodsim*"]
 [tool.setuptools.package-data]

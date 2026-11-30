@@ -101,3 +101,7 @@ Original repository code is released under the [MIT License](LICENSE).
 The local CPU coding-model editor proposes new ranking and material-swap formulas from actual FEM evidence. A restricted compiler produces strategy source, and the existing controller accepts or rejects it against the fixed reference suite. No API key, training or GPU is required by this optional path. See [the live research protocol](docs/live_llm_discovery.md) and its workflow for actual execution status.
 
 The optional live CPU workflow completed two real LLM-generated algorithm evaluations in PR #8 ([logs](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46320688212)); neither improved on the best human-authored hybrid. The next `automodsim-neural-heldout` command freezes development algorithms and compares them on independent geometry/seed pools. [Protocol](docs/neural_heldout.md).
+
+## Optional physics-guided sampling
+
+The new `automodsim-guided-oat` experiment introduces differentiable soft-density 2D elasticity into frozen OAT DDIM sampling and independently evaluates the final projected 3D designs. See [protocol and runtime limits](docs/physics_guided_sampling.md).
