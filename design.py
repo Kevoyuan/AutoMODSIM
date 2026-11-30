@@ -43,17 +43,24 @@ def propose_design(request):
 
     best = request["best"]
     if best is None:
-        mask = domain.copy()
-        for idx in np.argsort((prior + tie).ravel()):
-            if mask.sum() <= target:
-                break
-            if pads.flat[idx] or not mask.flat[idx]:
-                continue
-            mask.flat[idx] = False
-            if not connected(mask):
-                mask.flat[idx] = True
-        if mask.sum() > target:
-            raise ValueError("connected construction cannot satisfy target")
+        # Start from the fixed flange/web reference when feasible. Exp 01
+        # spent most of its five solves improving a weak initial geometry.
+        from automodsim.strategies import generate
+        mask = generate(request, np.array([0.75, 0.10, 0.65]))
+        if (not connected(mask) or mask.sum() > target
+                or not mask[pads].all() or (mask & ~domain).any()):
+            # Preserve Exp 01's connected construction for irregular domains.
+            mask = domain.copy()
+            for idx in np.argsort((prior + tie).ravel()):
+                if mask.sum() <= target:
+                    break
+                if pads.flat[idx] or not mask.flat[idx]:
+                    continue
+                mask.flat[idx] = False
+                if not connected(mask):
+                    mask.flat[idx] = True
+            if mask.sum() > target:
+                raise ValueError("connected construction cannot satisfy target")
     else:
         mask = np.array(best["mask"], dtype=bool)
         original = mask.copy()

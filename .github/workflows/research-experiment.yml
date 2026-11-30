@@ -20,7 +20,42 @@ jobs:
       - name: Evaluate agent-authored source on development only
         run: automodsim research --design design.py --out runs/agent --iterations 1 --budget 5 --fem-budget 20 --seconds 120 --experiment-seconds 120
       - name: Compare fixed development suite and equal proposal/FEM budgets
+        id: compare
         run: automodsim compare --research-run runs/agent --suite development --mode both --budget 5 --max-proposals 25 --out runs/development
+        continue-on-error: true
+      - name: Verify completed candidate and expose partial baseline
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = json.loads(Path("runs/development/summary.json").read_text())
+          expected = {(m, s) for m in ("proposals", "fem")
+                      for s in ("random", "numerical", "hybrid", "procedural", "accepted")}
+          assert len(rows) == 10 and {(r["mode"], r["strategy"]) for r in rows} == expected
+          partial = [r for r in rows if r["score"] is None or r["completed"] != 4]
+          status = json.loads(Path("runs/development/cli_status.json").read_text())["status"]
+          assert status == ("partial" if partial else "complete")
+          assert all(r["mode"] == "fem" and r["strategy"] == "hybrid" for r in partial), partial
+          assert all(r["fem_calls"] == 20 and r["feasible_episodes"] == 4
+                     for r in rows if r["strategy"] == "accepted")
+          print("Comparison outcome:", status, "incomplete baseline:", partial)
+          PY
+      - name: Decide against Experiment 01 incumbent
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = json.loads(Path("runs/development/summary.json").read_text())
+          r = next(r for r in rows if r["mode"] == "proposals" and r["strategy"] == "accepted")
+          incumbent = 1.2950116082434548
+          score = r["score"]
+          decision = "keep" if score is not None and score < incumbent - 1e-9 else "discard"
+          result = dict(incumbent=incumbent, candidate=score, decision=decision,
+                        feasible_candidates=r["feasible_candidates"], fem_calls=r["fem_calls"])
+          Path("runs/decision.json").write_text(json.dumps(result, indent=2))
+          print("RESEARCH_DECISION", result)
+          PY
       - name: Record actual results and failures
         if: always()
         run: |
