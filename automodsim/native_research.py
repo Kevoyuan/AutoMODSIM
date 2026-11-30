@@ -19,8 +19,8 @@ import numpy as np
 from .engine import PACKAGE, save, time_limit
 from .fem import evaluate
 from .local_editor import expression, finite_score, infer, MODEL_ID, MODEL_REVISION
-from .native_3d import (PROBLEM, UPSTREAM_SHA, MODEL_NAMES, align_field, axial_variation,
-                        connected_projection_3d)
+from .native_3d import (PROBLEM, align_field, axial_variation,
+                        connected_projection_3d, validate_checkpoint_provenance)
 from .pretrained_oat import sha256_file
 from .problems import validate
 
@@ -87,10 +87,8 @@ def load_studies(studies,out):
         summary=json.loads((path/"summary.json").read_text())
         p=config["provenance"]
         seed=config["seed"]
+        validate_checkpoint_provenance(p)
         if (type(seed) is not int or seed<0 or seed in groups
-            or p["upstream_sha"]!=UPSTREAM_SHA or
-            [m["name"] for m in p["models"]]!=list(MODEL_NAMES)
-            or any(not re.fullmatch(r"[a-f0-9]{64}",m["sha256"]) for m in p["models"])
             or config["problem"]!=json.loads(json.dumps(asdict(PROBLEM)))):
             raise ValueError("invalid or duplicate native study")
         if manifest and (p!=manifest[0]["provenance"] or any(config[k]!=manifest[0]["settings"][k]

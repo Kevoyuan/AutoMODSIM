@@ -11,3 +11,7 @@ automodsim-native-heldout compare --frozen runs/frozen/frozen.json --study runs/
 ```
 
 The CI reads the original real experiment artifact rather than re-running Qwen or hand-transcribing formulas. Artifacts are subject to GitHub retention. The three model-free tests check seed isolation, settings/provenance matching and incomplete score handling; actual new-seed generation is verified separately. Hashes provide reproducibility checks, not a tamper-proof security boundary.
+
+## Current provenance requirement
+
+Current native study ingestion requires CR-004-verified Point-E and CLIP metadata matching the trusted manifests (CR-009). Legacy studies and frozen runs remain historical evidence; replay them at their original source revision (for the release baseline, `v1.0.0-rc.1`). Do not fabricate missing verification fields or migrate hashes. Metadata checks are not signatures or a proof that a particular archive is authentic.
