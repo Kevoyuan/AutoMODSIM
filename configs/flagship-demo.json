@@ -1,0 +1,19 @@
+{
+  "schema": "automodsim.research.v1",
+  "profile": "native-3d",
+  "mode": "live",
+  "upstream": "../upstream-point-e",
+  "development_seeds": [
+    11
+  ],
+  "heldout_seeds": [
+    47
+  ],
+  "revisions": 4,
+  "steps": 8,
+  "guide_calls": 2,
+  "threads": 2,
+  "seconds": 1500,
+  "physicsnemo_check": true,
+  "report_html": true
+}

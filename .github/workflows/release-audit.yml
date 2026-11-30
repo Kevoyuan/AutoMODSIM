@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - enhancement/research-preview-release-audit
+      - main
+    paths:
+      - pyproject.toml
+      - .github/workflows/release-audit.yml
 permissions:
   contents: read
 jobs:
@@ -65,3 +69,67 @@ jobs:
         with:
           name: research-preview-build-${{ matrix.python }}
           path: dist/
+
+  publish-rc1:
+    if: github.ref == 'refs/heads/main'
+    needs: audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: automodsim-release-v1-rc1
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v1.0.0-rc.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm verified flagship code and candidate version
+        run: |
+          set -eu
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46403819521 --jq .conclusion)" = success
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46403819521 --jq .head_sha)" = 8109a6b5f62ec2cae6bfb3a8928d9861df42f386
+          git merge-base --is-ancestor 8109a6b5f62ec2cae6bfb3a8928d9861df42f386 HEAD
+          git diff --exit-code 8109a6b5f62ec2cae6bfb3a8928d9861df42f386 HEAD -- automodsim configs/flagship-demo.json
+          grep -Fx 'version = "1.0.0rc1"' pyproject.toml
+      - uses: actions/download-artifact@v4
+        with:
+          name: research-preview-build-3.12
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: flagship-live-evidence
+          run-id: 46403819521
+          github-token: ${{ github.token }}
+          path: verified-flagship
+      - name: Preserve the verified offline research report and checksums
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          p=pathlib.Path("verified-flagship")
+          manifests=list(p.rglob("pipeline.json"))
+          assert len(manifests)==1
+          manifest=json.loads(manifests[0].read_text())
+          assert manifest["status"]=="complete" and manifest["editor_invoked"] is True
+          report=manifests[0].with_name("report.html")
+          assert report.stat().st_size>10000
+          dest=pathlib.Path("release-assets")
+          shutil.copyfile(report,dest/"flagship-report.html")
+          assert len(list(dest.glob("*.whl")))==1 and len(list(dest.glob("*.tar.gz")))==1
+          PY
+          (cd release-assets && sha256sum *.whl *.tar.gz flagship-report.html > SHA256SUMS)
+      - name: Publish this one research preview, without replacing an existing release
+        run: |
+          set -eu
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; no overwrite"
+            exit 0
+          fi
+          gh release create "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "AutoMODSIM v1.0.0-rc.1 — Research Preview" \
+            --notes-file docs/release_notes_rc1.md
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,tagName,assets
