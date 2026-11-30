@@ -73,8 +73,7 @@ def propose_design(request):
         adjacent = convolve(energy, kernel, mode="constant") / np.maximum(neighbors, 1)**exponent
         # Exp 02's larger late exchanges degraded compliance in 2D and
         # the final 3D proposal. Test a bounded local exchange schedule.
-        # Test paired exchanges earlier while preserving small local moves.
-        batch = min(2 if step % 2 else 1, max(1, target // 12))
+        batch = min(1 + (step - 1) % 2, max(1, target // 12))
         added = np.zeros_like(mask)
         for _ in range(batch):
             available = domain & ~mask & ~original & (
@@ -82,7 +81,9 @@ def propose_design(request):
             )
             if not available.any():
                 break
-            add_score = adjacent + 0.12 * prior + tie
+            # Test a purely feedback-driven addition ranking after seeding.
+            # Retain the geometric prior for initialization and removal.
+            add_score = adjacent + tie
             add = int(np.argmax(np.where(available, add_score, -np.inf)))
             mask.flat[add] = True
             added.flat[add] = True

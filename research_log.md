@@ -15,6 +15,7 @@ Do not feed held-out evidence back into development.
 | 06 | 7c6639e7b351b454253fee00072993729ee5d297 | 1.2620469268141206 | 20/20 | DISCARD |
 | 07 | b05c576675c620d16cea8bb1a4c8b988dd52344e | 1.2670957844570827 | 20/20 | DISCARD |
 | 08 | 180d4d47eb2d93e07a5cc9620cad3fe3a917ada1 | 1.2583924017909056 | 20/20 | DISCARD (tie) |
+| 09 | af3c770fadbb2e481cf400e6f29a046f4e40f917 | 1.2695234997339917 | 20/20 | DISCARD |
 
 Experiment 01: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829),
 [raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829/artifacts/15410043884).
@@ -99,3 +100,14 @@ Both CI gates passed; 20/20 candidate FEM calls, score 1.2583924017909056.
 All recorded compliance trajectories match Exp 05 exactly. No evidence that
 editable-only scaling changes the outcome under this development budget.
 Tie is not an improvement: discard and restore Exp 05. No held-out evidence.
+
+Experiment 09: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46515699671),
+[raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46515699671/artifacts/15424392289).
+Source SHA256: db2528278af057ddde7cb2349814a9183cf88fe687b2c3e5fd1b93d739c5d88b.
+Both CI gates passed; 20/20 candidate FEM calls, score 1.2695234997339917.
+Both 2D seeds: proposal compliance 0.1517299330, 0.1468055110,
+0.1479032991, 0.1427953713, 0.1406635452.
+Both 3D seeds: 0.0142794577, 0.0142373676, 0.0142061705,
+0.0142022310, 0.0141820717.
+Earlier paired exchange worsened both dimensions; discard and restore Exp 05.
+No held-out evidence used.
