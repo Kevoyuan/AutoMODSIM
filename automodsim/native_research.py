@@ -163,6 +163,11 @@ def parse_response(raw):
             fields[name]=value.strip().strip("*` ")
     if set(fields)!={"HYPOTHESIS","RANK","SWAP"} or not fields["HYPOTHESIS"]:
         raise ValueError("expected HYPOTHESIS, RANK and SWAP")
+    # The small model sometimes repeats the label as a simple assignment.
+    # Strip exactly that label, then apply the original arithmetic AST guard.
+    # Never accept arbitrary assignment statements or modify the expression.
+    for name in ("RANK", "SWAP"):
+        fields[name]=re.sub(r"^"+name.lower()+r"\s*=\s*(?!=)", "",fields[name],count=1,flags=re.I)
     return fields["HYPOTHESIS"][:1000],policy(dict(rank=fields["RANK"],swap=fields["SWAP"]))
 
 
@@ -263,20 +268,38 @@ def episode(candidates,spec,folder,deadline):
 
 
 def prompt_for(history,accepted):
-    compact=[{k:r.get(k) for k in ("id","method","score","decision","policy","error","cases")} for r in history]
-    return ("You are a computational mechanics researcher. Invent two new arithmetic rules for native "
-            "3D generated topology refinement with two independent loads. Every method selects one "
-            "candidate then swaps one occupied cell for an empty cell. Minimize the independent "
-            "mean 3D FEM compliance; volume and connectivity are fixed. Lower score is better. "
-            "RANK variables: proxy (dual-axis bending flexibility, lower is better), neural (0 or 1), "
-            "guided (0 or 1), min_width (min interior occupied area fraction), roughness (area variation). "
-            "SWAP variables: remove_energy, add_energy (normalized average two-load cell and neighboring "
-            "energy), remove_x, add_x (0 at clamp, near 1 at free end), distance (normalized Manhattan). "
-            "Only these names, finite numeric constants, + - * / and abs/min/max. Avoid zero denominators. "
-            "Do not repeat a prior policy. Explain your idea from measured results. "
-            "Current accepted: "+json.dumps(accepted)+"\nMeasured history: "+
-            json.dumps(compact,separators=(",",":"))[:14000]+
-            "\nUse exactly these labels, one per line:\nHYPOTHESIS: short reason\nRANK: expression\nSWAP: expression")
+    """Retain measured evidence and explicit rejection feedback, not full traces."""
+    compact=[]
+    for r in history:
+        item={k:r.get(k) for k in ("method","score","decision","policy","error","behavior_matches")}
+        item["trials"]=[dict(seed=c["seed"],proposals=[dict(
+            move=o.get("proposal"),compliance=o.get("compliance"),by_load=o.get("by_load"))
+            for o in c["observations"]]) for c in r["cases"]]
+        compact.append(item)
+    return ("Research task: minimize measured mean Y/Z 3D FEM compliance with two FEM calls. "
+            "Choose one 3D density candidate and then one volume-preserving cell swap. "
+            "Invent a new numerical ranking rule and swap rule. Both scores are minimized. "
+            "All existing references use remove_energy - add_energy; explore a different tradeoff "
+            "involving position or distance, not just the original energy difference. "
+            "RANK variables: proxy (bending flexibility), neural (0/1), guided (0/1), "
+            "min_width (minimum occupied interior area fraction), roughness (area variation). "
+            "SWAP variables: remove_energy, add_energy (normalized two-load energy), "
+            "remove_x, add_x (relative axial location, 0 at clamp), distance (normalized Manhattan). "
+            "Use only these exact names and arithmetic + - * / abs min max. "
+            "Use safe denominators. A rank or swap formula already evaluated is not by itself a new policy. "
+            "No Python statements, no assignment, no Markdown. Give an evidence-based reason in one sentence.\n"
+            "Accepted policy: "+json.dumps(accepted,separators=(",",":"))+
+            "\nMeasured results and previous rejections: "+json.dumps(compact,separators=(",",":"))+
+            "\nOutput exactly three lines. After RANK: and SWAP: give only expressions, not assignments.\n"
+            "HYPOTHESIS: short reason\nRANK: expression\nSWAP: expression")
+
+
+def behavior_signature(row):
+    """Observed trajectory identity, not proof of equivalence on other problems."""
+    if not row["complete"]:
+        return None
+    return tuple((c["seed"],tuple(o["mask_sha256"] for o in c["observations"]))
+                 for c in row["cases"])
 
 
 def run(studies,out,*,revisions=2,threads=2,seconds=600):
@@ -309,8 +332,9 @@ def run(studies,out,*,revisions=2,threads=2,seconds=600):
                     raise ValueError("no feasible reference")
                 prompt=prompt_for(history,accepted["policy"])
                 (folder/"prompt.txt").write_text(prompt)
+                # Independent seeded decoding prevents identical greedy retries.
                 with time_limit(deadline):
-                    raw,meta=infer(prompt,threads,180)
+                    raw,meta=infer(prompt,threads,128,sampling_seed=20261130+i)
                 (folder/"response.txt").write_text(raw)
                 row["model"]=meta
                 save(folder/"model.json",meta)
@@ -327,7 +351,7 @@ def run(studies,out,*,revisions=2,threads=2,seconds=600):
             save(folder/"policy.json",spec)
             (folder/"hypothesis.md").write_text(row["hypothesis"]+"\n")
             if code_hash in seen:
-                raise ValueError("duplicate policy")
+                raise ValueError("duplicate policy: normalized formulas already evaluated")
             seen.add(code_hash)
             for seed,candidates in groups.items():
                 case=episode(candidates,spec,folder/str(seed),deadline)
@@ -341,6 +365,9 @@ def run(studies,out,*,revisions=2,threads=2,seconds=600):
         if fingerprints()!=hashes or sha256_file(out/"pool"/"manifest.json")!=pool_hash:
             raise ValueError("protected evaluator or frozen manifest changed")
         if row["complete"] and row["error"] is None:
+            signature=behavior_signature(row)
+            row["behavior_matches"]=[old["id"] for old in history
+                                     if behavior_signature(old)==signature]
             row["score"]=float(np.mean([c["best"]["compliance"] for c in row["cases"]]))
             if accepted is None or row["score"]<accepted["score"]-1e-12:
                 row["decision"]="keep"
@@ -353,7 +380,9 @@ def run(studies,out,*,revisions=2,threads=2,seconds=600):
     result=dict(winner=accepted["id"] if accepted else None,
                 score=accepted["score"] if accepted else None,
                 experiments=len(history),fem_calls=sum(r["fem_calls"] for r in history),
-                complete_live_revisions=sum(r["method"]=="external" and r["complete"] for r in history))
+                complete_live_revisions=sum(r["method"]=="external" and r["complete"] for r in history),
+                novel_observed_live_revisions=sum(r["method"]=="external" and r["complete"]
+                    and not r.get("behavior_matches") for r in history))
     save(out/"summary.json",result)
     return result
 

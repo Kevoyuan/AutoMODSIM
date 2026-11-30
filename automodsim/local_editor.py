@@ -184,7 +184,7 @@ def prompt_for(work):
     )
 
 
-def infer(prompt, threads, max_tokens):
+def infer(prompt, threads, max_tokens, *, sampling_seed=None):
     import torch
     from huggingface_hub import snapshot_download
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -210,16 +210,23 @@ def infer(prompt, threads, max_tokens):
     text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False)
     start = time.monotonic()
+    generation = dict(do_sample=False)
+    if sampling_seed is not None:
+        if type(sampling_seed) is not int or sampling_seed < 0:
+            raise ValueError("invalid inference sampling seed")
+        torch.manual_seed(sampling_seed)
+        generation.update(do_sample=True, temperature=0.7, top_p=0.95)
     with torch.inference_mode():
-        output = model.generate(**inputs, max_new_tokens=max_tokens, do_sample=False,
-                                pad_token_id=tokenizer.eos_token_id)
+        output = model.generate(**inputs, max_new_tokens=max_tokens,
+                                pad_token_id=tokenizer.eos_token_id, **generation)
     n = inputs["input_ids"].shape[1]
     result = tokenizer.decode(output[0,n:], skip_special_tokens=True)
     metadata = dict(provider="local_transformers", model_id=MODEL_ID, revision=MODEL_REVISION,
         weight_sha256={p.name: sha256_file(p) for p in weights}, device="cpu",
         parameters=sum(p.numel() for p in model.parameters()), input_tokens=int(n),
         output_tokens=int(output.shape[1]-n), generation_seconds=time.monotonic()-start,
-        response_sha256=hashlib.sha256(result.encode()).hexdigest())
+        response_sha256=hashlib.sha256(result.encode()).hexdigest(),
+        sampling_seed=sampling_seed, sampling_config=generation)
     return result, metadata
 
 

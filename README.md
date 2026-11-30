@@ -113,3 +113,9 @@ The verified physics-guided OAT experiment improved mean projected 3D compliance
 ## Native 3D neural generation (experimental)
 
 The optional `automodsim-native-3d` bridge connects official Point-E 3D point diffusion and neural SDF prediction to full three-axis voxel projection, two-load volumetric FEM and optional PhysicsNeMo volume measurement. This is a generic shape prior rather than an engineering-conditioned generator. [Verified original CPU workflow](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46381056598) and [protocol](docs/native_3d_generation.md).
+
+## Scientific evidence explorer and research article
+
+Export recorded 3D FEM fields, native SDF slices and research histories into a standalone interactive HTML viewer: `pip install -e '.[dashboard]'`, then `automodsim-dashboard --run runs/native-guidance --out runs/dashboard/index.html`. See [viewer protocol](docs/research_dashboard.md) and [technical research article](article/README.md) for verified CPU experiments, including negative results and current limitations.
+
+The experimental `automodsim-native-research` controller uses archived genuine native guided/unguided fields, matched volumetric FEM budgets, and actual local LLM formula attempts. See [protocol and original failure](docs/native_3d_autoresearch.md); the repaired live workflow must pass before this integration is described as verified.

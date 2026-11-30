@@ -1,65 +1,107 @@
-# AutoMODSIM: An Autonomous Research Framework for Physics-Guided Generative 3D Design
+# AutoMODSIM: Autonomous Research for Physics-Guided Generative 3D Design
 
-**From Physics Prediction to Physics-Guided Generation — Inspired by Karpathy's autoresearch and Exploring NVIDIA PhysicsNeMo**
+**A CPU-first, reproducible investigation of frozen generative priors, differentiable mechanics and language-model algorithm discovery**
 
 ## Abstract
 
-AutoMODSIM evaluates revisions to design-search code with a fixed CPU finite-element harness. In a five-experiment study, the controller tested 100 proposals and solved 80 geometries. A hybrid of random sampling and strain-energy-based voxel exchange lowered the mean normalized development compliance from 1.40880 to 1.29998. Conventional coordinate search gave the lowest compliance on the 3D development beam. We report both findings because the aggregate selects an algorithm while a designer cares about an individual part.
+Engineering inverse design requires a generator, an independent evaluator, and an experimentally defensible way to decide whether changing the generator or optimizer is useful. AutoMODSIM implements these as an inner design loop and an outer algorithm-research loop with fixed physics, bounded evaluation budgets and archived decisions. We integrate conforming voxel tetrahedral elasticity, NVIDIA PhysicsNeMo implicit meshing and independent mesh measurement, pretrained OAT conditional 2D topology diffusion, and Point-E native 3D point diffusion with neural SDF reconstruction. A local pretrained Qwen coding model proposes restricted arithmetic strategies from observed results. In a paired two-seed OAT experiment, differentiable physics guidance reduced mean projected 3D compliance from 1.004684 to 0.890297 N mm at a roughly 5.4-fold sampling-time cost. In a single-seed native 3D experiment, point-coordinate guidance reduced mean dual-load compliance from 0.037288 to 0.030901 N mm. The tested language-model revisions did not exceed the strongest human-designed reference; a later native 3D research attempt failed to complete any live revision. These outcomes support feasibility of the architecture, not generalized superiority or production readiness.
 
-## 1. From response prediction to inverse design
+## 1. Motivation and related work
 
-A forward simulation maps geometry, loads and material to a response. In inverse design the response becomes feedback for choosing the next geometry. In algorithm research a further decision is required: whether to change the procedure that chooses the geometry. One unusually good part does not establish that a revised algorithm is useful across problems. AutoMODSIM therefore evaluates source revisions across a fixed suite.
+A forward model predicts response from geometry and loading; inverse design changes geometry to improve response. Algorithm research changes the procedure used to generate or improve designs. The separation is inspired by Karpathy's [autoresearch](https://github.com/karpathy/autoresearch). Related work includes photonic design agents, AutoSiMP, MechAgents, AutoMS and conditional topology diffusion. See the [repository source audit and related work](../docs/related_work.md). The present contribution is an inspectable experimental integration, not a claim that the individual numerical or neural methods are new.
 
-## 2. Related work
+## 2. Architecture and immutable evaluation
 
-Karpathy's autoresearch makes a research objective operational through a fixed harness and mutable source. Flexcompute applies a related pattern to photonic design. In mechanics, AutoSiMP translates specifications into SIMP optimization inputs and numerical checks, while MechAgents explores agent-assisted mechanics and AutoMS investigates evolutionary inverse design. Classical topology optimization motivates our volume-constrained compliance criterion. TopoDiff illustrates conditional generation of 2D layouts, and PhysicsNeMo offers mesh and physics-guided model tooling. The experiments here use procedurally generated geometry evaluated by a sparse elasticity solver. [Sources and pinned repositories](../docs/related_work.md)
+```mermaid
+flowchart TD
+ B[Human research brief] --> A[Agent or fixed policy]
+ A --> G[Generate or refine candidate]
+ G --> V[Volume and connectivity checks]
+ V --> F[Independent binary FEM]
+ F --> R[Metrics and evidence]
+ R --> D{Complete matched-budget improvement?}
+ D -->|Yes| K[Keep revision]
+ D -->|No| X[Discard or reject]
+ K --> H[Research history]
+ X --> H
+ H --> A
+```
 
-## 3. Methodology
+The controller owns geometry constraints, material constants, loads, solver and scoring. Different experiments use different policy contracts: editable trusted-local code, restricted ranking/swap expressions, or bounded sampling control laws. Hashes, seed settings, checkpoint revisions and raw model responses support auditing, but are not a security sandbox or a cryptographic proof of third-party inference.
 
-In an inner episode an algorithm receives the domain, preserved pads, seed and previous best result. Its proposal may change geometry parameters or exchange individual voxels. The controller validates face connectivity and pads, meshes occupied material and solves each fixed load case. It returns the best mask and cell strain energies for the next proposal.
+## 3. Physical methods
 
-In an outer experiment the controller repeats this procedure on both development cantilevers with seeds 11 and 29. Five proposals per episode fix the search opportunity. The acceptance statistic is the mean of the four best feasible compliances, each divided by the corresponding beam scale F²L³/(3EI). The material cap is 75%. Every complete algorithm revision, including a rejected one, remains traceable to its hypothesis and parent. [Evaluation protocol](../docs/evaluation_protocol.md)
+First-order triangular plane-stress or tetrahedral three-dimensional linear elasticity solves K u = F. The compliance is C = Fᵀu; independent loads are evaluated separately and their compliances averaged when the benchmark uses multiple load cases. The binary solver eliminates voids. Full end pads are retained and face connectivity is required. The initial benchmark uses E = 70 GPa, nu = 0.3 and 10 N resultant loads. The [numerical verification](../docs/numerical_methods.md) documents equilibrium, energy, analytical and mesh checks.
 
-## 4. Implementation and verification
+For cross-size single-load beam comparisons, we divide compliance by the analytical full rectangular beam scale F²L³/(3EI). This is an analytical normalization, not an additional solve. Feasibility in this project concerns geometry, volume and successful elastic solution; it is not a strength or safety certificate.
 
-The geometry engine partitions each occupied pixel into two triangles or each occupied voxel into six conforming tetrahedra. Sparse first-order elasticity gives nodal displacement, element stress and strain, support reaction and strain energy. The 3D calculation uses three translations per node. No inactive voxel contributes stiffness. The suite checks uniform strain, an analytical axial bar, energy balance, reactions and mesh refinement. The external coding-agent contract has been exercised with a local scripted editor. PhysicsNeMo and pretrained inference were investigated separately. [Numerical verification](../docs/numerical_methods.md) · [Optional integration evidence](../docs/technical_feasibility.md)
+Soft differentiable FEM instead uses a full-domain mesh with SIMP stiffness E(rho)/E0 = 0.001 + 0.999 rho³. Fixed end pads retain density one. The 2D loss combines log(Csoft/Csolid) and a squared material-fraction penalty. The native 3D loss averages the corresponding two load ratios in log space. Automatic differentiation propagates through the linear solve. Final scores always come from the separate eliminated-void FEM, not the soft surrogate.
 
-## 5. Controlled comparison
+## 4. Generative methods
 
-Each row below records one complete outer experiment. Columns for individual episodes show compliance in N mm. Seed-independent procedures produce identical results across seeds. Runtime includes proposal generation, Python startup, FEM and artifact writing on the reference host.
+- **Procedural and implicit geometry.** Initial designs use voxels; later studies use CPU PhysicsNeMo implicit meshing for parametric and composable void geometry. The backend checks analytic volume, topology and FEM boundary faces. [Integration protocol](../docs/physicsnemo_integration.md).
+- **OAT.** Official [Optimize Any Topology](https://github.com/ahnobari/OptimizeAnyTopology) LDM and NFAE checkpoints are frozen. The conditional 2D topology field is projected to a connected material cap and extruded for 3D FEM. This is not native 3D neural generation. The original source, revisions and hashes are preserved in [the integration protocol](../docs/pretrained_generation.md).
+- **Guided OAT.** A soft FE gradient is propagated through the frozen decoder to the predicted clean latent; a bounded RMS-normalized correction modifies the next DDIM state. This is a heuristic correction, not an exact posterior-sampling derivation. [Protocol](../docs/physics_guided_sampling.md).
+- **Native Point-E.** Official [Point-E](https://github.com/openai/point-e) generates 1,024 points and upsamples to 4,096 XYZ points. Its pretrained neural SDF is queried along all three axes and mapped to an engineering grid. A connected 3D projection enforces the material cap; actual tetrahedral mesh volume is checked with PhysicsNeMo. Point-E is a generic text-conditioned shape prior, not an engineering-conditioned topology optimizer. [Protocol](../docs/native_3d_generation.md).
+- **Native 3D guidance.** The last two selected Heun upsampler denoiser calls apply a 3D soft-FEM gradient to clean predicted XYZ coordinates. The inner field is smooth Gaussian point support, not a calibrated solid occupancy or neural SDF derivative. The base point cloud and RGB channels are unchanged. Final neural SDF and binary FEM remain independent. [Protocol](../docs/native_3d_guidance.md).
 
-| Revision | 2D, 11 | 2D, 29 | 3D, 11 | 3D, 29 | FEM calls | Runtime, s | Decision |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Initial random | .165604 | .165604 | .014279 | .015191 | 15 | 3.06 | Keep |
-| Coordinate poll | .150654 | .150654 | .014220 | .014220 | 14 | 3.56 | Keep |
-| Energy-based hybrid | .145230 | .143482 | .014346 | .014631 | 16 | 3.47 | Keep |
-| Fixed procedural | .151730 | .151730 | .014279 | .014279 | 20 | 4.51 | Discard |
-| Random replay | .165604 | .165604 | .014279 | .015191 | 15 | 3.29 | Discard |
+## 5. Experiments and measured outcomes
 
-The fully solid 3D beam weighed 0.000540 kg and had compliance 0.011414 N mm. Its 100% volume fraction excludes it from algorithm selection. The corresponding 2D solid reference was 0.108898 N mm. [Trial records](../results/study/history.json) · [Solid references](../results/solid)
+All tables report separate studies. Their objectives, volumes and budgets differ; no pooled leaderboard is implied. Historical run links are primary evidence; artifact availability depends on GitHub retention.
 
-## 6. Geometry, fields and transfer
+### 5.1 Initial CPU algorithm research
 
-For seed 11 the hybrid returned a 150 mm³ beam weighing 0.000405 kg. Its maximum displacement was 0.001531 mm. Its 95th-percentile von Mises stress was 4.191 MPa and its strain energy was 0.007173 N mm. The clamp carried a 10 N vertical reaction. The fields shown below are reconstructed from the archived displacement vectors and tetrahedral stresses.
+Five algorithm revisions used 100 proposals and 80 charged FEM evaluations over two cantilevers and two seeds. Random initial aggregate normalized compliance was 1.40880 and hybrid was 1.29998, but numerical coordinate search performed better on the 3D development beam. Unequal actual solve counts limit this initial proposal-budget comparison. The subsequent comparison protocol separates proposal and FEM budgets. [Historical source and fields](../results/study/history.json), [evaluation protocol](../docs/evaluation_protocol.md).
 
-![Evaluated beam geometry, tetrahedra and FEM fields](../results/study/fields.png)
+![Recorded initial FEM fields](../results/study/fields.png)
 
-The frozen strategy found feasible designs on a stepped bracket and a two-load beam at seed 47. The bracket reached 0.034438 N mm in four FEM calls. The independent-load beam reached 0.017734 and 0.021200 N mm, giving a mean of 0.019467 N mm, in two calls. The hold-out run had ten proposal slots. Four invalid proposals consumed no solver calls. [Final assessment](../results/study/final/summary.json)
+### 5.2 OAT and language-model research
 
-![Accepted and discarded revisions, convergence and cost](../results/study/research.png)
+The first verified pretrained OAT sample was worse than random after projection (3D C 1.062324 vs 0.346638 N mm, 64.583% material). Six real neural samples subsequently fed a common candidate pool. Under four FEM evaluations per algorithm, mean best 3D compliance was:
 
-## 7. What the controller learned
+| Policy | Mean C (N mm) |
+| --- | ---: |
+| Random | 0.276436 |
+| Neural | 1.004684 |
+| Mixed | 0.276436 |
+| Hybrid | 0.220449 |
+| Live LLM V1 | 0.221292 |
+| Live LLM V2 | 0.596178 |
 
-The first revision that exploited structure in the parameter space improved on random search. The hybrid then gained more on the plane-stress beam than it lost on the 3D beam. Its aggregate improvement over coordinate search was about 1.31%. The seeds expose the trade-off: a researcher optimizing just the 3D cantilever would choose the coordinate search from this comparison. The fixed procedural geometry was feasible on every attempt but repeated the same candidate. Replaying random search reproduced the starting scores. All 20 failed development proposals were disconnected. No rejected revision replaced the accepted strategy.
+The first four reference policies and both valid LLM policies each completed four solves in the verified PR #8 run. Hybrid remained best; both model proposals were discarded. [Original OAT](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46313501640), [frozen-pool comparison](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46318999320), [live Qwen run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46320688212).
 
-## 8. Limits
+The later public held-out study froze the fresh development policies before generating new pools, using two altered cantilever geometries and one held-out seed per case. Normalized scores for random, neural, mixed, hybrid, LLM V1 and LLM V2 were respectively 8.5614, 35.9565, 8.5614, 6.1280, 10.1725 and 11.5640 (four FEM calls per policy). Fresh LLM output may differ from the earlier study. This limited transfer test favors hybrid, not LLM discovery. [Held-out evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46322693885).
 
-Two development problems, two seeds and a coarse structured mesh constrain the inference. The two held-out outcomes demonstrate execution under changed conditions and do not compare all algorithms. Linear elasticity omits buckling, contact and material nonlinearity. The study has no industrial or experimental validation. A local trusted subprocess can access the host; isolation against hostile code requires an external execution boundary. No LLM or pretrained diffusion result enters the comparison.
+### 5.3 Differentiable sampling and autonomous control
 
-## 9. Further work
+At five paired OAT DDIM steps per seed, mean final 3D compliance decreased from 1.004684 to 0.890297 N mm; each guided sample added five soft solves. Average sampling time increased from 22.07 to 119.53 seconds. The zero-guidance implementation reproduced the upstream output. [Paired study](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46326331786).
 
-A stronger test would freeze the algorithms before evaluating additional support positions, mesh resolutions and load directions with larger seed sets. A pretrained proposal generator would first need compatible licensed weights and correctly registered conditioning fields. Native 3D inference and differentiable physics-guided sampling would each require independent verification. Nonlinear simulation is a separate extension to the physical benchmark.
+The next study compared two hand-designed schedules and real Qwen proposals using 10 soft solves and two final 3D solves per complete policy. Linear scored 0.890297, constant 0.828621 and the valid LLM formula 0.839370 N mm. The second model output duplicated the first and was rejected before FEM. The best accepted schedule was constant, not an LLM proposal. [Real autonomous sampler evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46378968308).
 
-## 10. Conclusion
+### 5.4 Native 3D generation and guidance
 
-The measured outcome is a reproducible change in the algorithm that searches for parts. The archive shows which hypotheses improved the suite, which failed, and where a conventional optimizer still did better. [Implementation report](../docs/implementation_report.md)
+A 10 × 5 × 4 mm multi-load domain is evaluated at 65% material (130 mm³). Point-E generated 4,096 points in 178.72 seconds in the original successful run, followed by 2.84 seconds for a 20 × 10 × 8 native neural SDF. These times exclude model loading; a later rerun reproduced final compliance but had a different runtime. The two independent load cases use Y and Z forces, not simultaneous loading.
+
+| Candidate | Y-load C | Z-load C | Mean C (N mm) |
+| --- | ---: | ---: | ---: |
+| Random density | 0.039382 | 0.047473 | 0.043428 |
+| Native Point-E | 0.039464 | 0.035113 | 0.037288 |
+| Native Point-E with 3D guidance | 0.027964 | 0.033838 | 0.030901 |
+
+The unguided native prior improves the mean by 14.14% compared with random in one sample, but is marginally worse in Y. Point-coordinate guidance improves the mean by 17.13% relative to unguided in a separate paired study with two extra soft multi-load solves. Both final designs are evaluated independently and the volume is checked. In the paired guidance run, sampling times were 194.48 s (unguided) and 194.72 s (guided); these measurements exclude checkpoint loading and the separate upstream parity replay. This single run is not a robust estimate of guidance overhead. The 95th-percentile von Mises stress decreased from 10.039 to 8.292 MPa; maximum displacement decreased from 0.004580 to 0.003775 mm. These are diagnostic metrics, not safety guarantees. [Native generation](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382131422), [native guidance](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382257055).
+
+### 5.5 Native 3D autoresearch: incomplete integration
+
+The separate experimental PR #14 implemented a frozen native guided/unguided/random pool and four fixed references, each with two volumetric FEM evaluations. The run completed eight calls and the best reference scored 0.0303139434 N mm. Neither of the two LLM attempts completed a valid evaluated revision. The CI failed and the branch is not included in the verified main at the time of this report. We do not infer the precise rejection reason from the aggregate log. [Failed workflow and archived evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46382274604).
+
+## 6. Reproducibility and scientific visualization
+
+The lightweight CPU path runs without model weights; optional integrations require the pinned upstream repositories and checkpoint downloads described in their protocols. Use the same seed, model revision, volume cap, projection and evaluator for a paired study; report actual denoiser, soft FEM and final FEM counts separately. A multi-load solve is one assembly with multiple right-hand sides under the documented counting convention. No model is retrained. The viewer exports actual NPZ/JSON data into a local interactive HTML document; see [research dashboard](../docs/research_dashboard.md). It distinguishes final stress/displacement from raw SDF and retains discarded and invalid revisions.
+
+## 7. Limitations and future work
+
+The coarse meshes, few development seeds, small public held-out cases and linear elasticity limit external validity. Stress is diagnostic rather than an optimized strength constraint. No fatigue, buckling, plasticity, contact, manufacturing constraint or experimental validation is established. General-purpose Point-E does not condition directly on engineering loads, and the coordinate-to-domain mapping and projection can substantially alter its generated geometry. Soft point support and final binary geometry differ; physical gradient corrections are heuristic and can increase runtime. Restricted Qwen formulas explore a bounded hypothesis space; no evidence establishes superiority over conventional algorithms. A true engineering-conditioned native 3D checkpoint, stronger optimization baselines, broader geometry/load hold-outs and mesh-convergence studies remain the highest-priority scientific extensions.
+
+## 8. Conclusion
+
+AutoMODSIM demonstrates an auditable pathway from pretrained shape generation through differentiable physical feedback to independent engineering simulation and experimental algorithm research. The measured positive results are modest, scoped improvements within specific comparisons. The negative and failed LLM studies are equally important: the controller must reject unsupported revisions rather than manufacture an improvement. The framework is an exploratory research prototype, not an industrial design or safety validation system.

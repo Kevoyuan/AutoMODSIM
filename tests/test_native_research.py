@@ -7,7 +7,7 @@ import numpy as np
 
 from automodsim.native_3d import PROBLEM
 from automodsim.native_research import (BASELINES, make_candidate, policy,
-    callable_formula, select, episode, parse_response, RANK_NAMES)
+    callable_formula, select, episode, parse_response, RANK_NAMES, behavior_signature, prompt_for)
 
 
 def candidates():
@@ -27,6 +27,29 @@ class NativeResearchTests(unittest.TestCase):
         self.assertIn("min_width",p["rank"])
         with self.assertRaises((ValueError,SyntaxError)):
             parse_response("HYPOTHESIS: unsafe; RANK: proxy.__class__; SWAP: remove_energy")
+
+    def test_archived_failure_normalizes_to_existing_policy(self):
+        raw=("HYPOTHESIS: The proposed methods aim to minimize the independent mean 3D FEM "
+             "compliance by selecting one candidate, swapping one occupied cell for an empty cell, "
+             "while maintaining volume and connectivity.\n\n"
+             "RANK: rank = 1 - guided\n\nSWAP: swap = remove_energy - add_energy")
+        _,spec=parse_response(raw)
+        self.assertEqual(spec,policy(BASELINES["guided"]))
+        for bad in ("rank = proxy; x = 1", "x = proxy", "rank == proxy"):
+            with self.assertRaises((ValueError,SyntaxError)):
+                parse_response("HYPOTHESIS: test\nRANK: "+bad+"\nSWAP: remove_energy")
+
+    def test_behavior_identity_is_distinct_from_formula_identity(self):
+        row=dict(complete=True,cases=[dict(seed=11,observations=[
+            dict(mask_sha256="a"),dict(mask_sha256="b")])])
+        self.assertEqual(behavior_signature(row),behavior_signature(dict(row,policy="new formula")))
+        self.assertIsNone(behavior_signature(dict(row,complete=False)))
+
+    def test_prompt_retains_rejection_feedback(self):
+        p=prompt_for([dict(method="external",score=None,decision="discard",policy=None,
+                           error="duplicate policy",cases=[])],policy(BASELINES["guided"]))
+        self.assertIn("duplicate policy",p)
+        self.assertIn("distance",p)
 
     def test_actual_equal_budget_three_dimensional_refinement(self):
         with tempfile.TemporaryDirectory() as tmp:
