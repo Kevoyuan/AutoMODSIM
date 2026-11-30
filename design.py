@@ -67,7 +67,10 @@ def propose_design(request):
         energy = np.asarray(best["energy"], dtype=float)
         energy = energy / max(float(energy.max()), 1e-30)
         neighbors = convolve(mask.astype(float), kernel, mode="constant")
-        adjacent = convolve(energy, kernel, mode="constant") / np.maximum(neighbors, 1)
+        # Exp 03's local exchange improved 2D but slightly hurt 3D.
+        # Test a compromise between mean and total neighboring energy:
+        # favor additions that connect several loaded material faces.
+        adjacent = convolve(energy, kernel, mode="constant") / np.sqrt(np.maximum(neighbors, 1))
         # Exp 02's larger late exchanges degraded compliance in 2D and
         # the final 3D proposal. Test a bounded local exchange schedule.
         batch = min(1 + (step - 1) % 2, max(1, target // 12))

@@ -41,14 +41,14 @@ jobs:
                      for r in rows if r["strategy"] == "accepted")
           print("Comparison outcome:", status, "incomplete baseline:", partial)
           PY
-      - name: Decide against Experiment 02 incumbent
+      - name: Decide against Experiment 03 incumbent
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           rows = json.loads(Path("runs/development/summary.json").read_text())
           r = next(r for r in rows if r["mode"] == "proposals" and r["strategy"] == "accepted")
-          incumbent = 1.2680810654644596
+          incumbent = 1.2613779138365355
           score = r["score"]
           decision = "keep" if score is not None and score < incumbent - 1e-9 else "discard"
           result = dict(incumbent=incumbent, candidate=score, decision=decision,

@@ -9,6 +9,7 @@ Do not feed held-out evidence back into development.
 | --- | --- | ---: | ---: | --- |
 | 01 | a0b68f5f6b1cabbfb5d250292236eb3b618b9e10 | 1.2950116082434548 | 20/20 | KEEP |
 | 02 | de24b3ec90c631baee5c038fcfa29c06cfb7d63c | 1.2680810654644596 | 20/20 | KEEP |
+| 03 | f311bbdc29986d889c3db940353f312d9c509b0d | 1.2613779138365355 | 20/20 | KEEP |
 
 Experiment 01: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829),
 [raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829/artifacts/15410043884).
@@ -31,3 +32,15 @@ Both 2D seeds: proposal compliance 0.1517299330, 0.1475827947,
 Both 3D seeds: 0.0142794577, 0.0142226362, 0.0142168955,
 0.0141866216, 0.0143615654.
 Late large exchanges hurt 2D and the final 3D proposal. No held-out evidence used.
+
+Experiment 03: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46508779449),
+[raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46508779449/artifacts/15422435988).
+Source SHA256: 4c6f123c13dec39cb9e913db44aac9cd51cbc13d9e19ddcc64897db689d6c5fb.
+Both modes: 20/20 candidate FEM calls, score 1.2613779138365355.
+Hybrid remains incomplete at equal-FEM cap (18/20); no score imputed.
+Both 2D seeds: proposal compliance 0.1517299330, 0.1475827947,
+0.1403078019, 0.1398961237, 0.1385958751.
+Both 3D seeds: 0.0142794577, 0.0142226362, 0.0142168955,
+0.0142264625, 0.0142139615.
+Small exchanges improved 2D but slightly worsened best 3D relative to Exp 02.
+No held-out evidence used. CPU verification and experiment workflow passed.
