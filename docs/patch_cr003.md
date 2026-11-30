@@ -1,3 +1,5 @@
 # CR-003: Timeout-safe source discovery
 
 Handle both in-process FEM deadlines and proposal subprocess timeouts. Read the engine's finally-written trace and last feasible geometry, preserve partial per-seed observations and actual charged solve count, discard the incomplete revision and stop at the deadline. The final summary records stop and the CLI returns nonzero for deadline termination, even if an earlier live policy succeeded. Regression tests inject both exceptions with a prior successful solve and a charged failed solve. An incomplete run is not eligible for full frozen-source validation. Changes alter source-discovery fingerprints; replay previous evidence at the rc1 tag. No historical metrics or hashes are rewritten.
+
+The freeze validator now also explicitly rejects a run stopped by a deadline even when its final attempted revision is the last configured revision. A second regression verifies an earlier live winner and its accepted source survive a final timed-out revision, all thirteen charged calls are preserved, and the incomplete study cannot be frozen.

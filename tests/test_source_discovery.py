@@ -51,3 +51,34 @@ class SourceDiscoveryTests(unittest.TestCase):
                 self.assertFalse(history[0]["cases"][0]["complete"])
                 self.assertEqual(json.loads((out/"summary.json").read_text()),result)
                 self.assertEqual(json.loads((out/"exp_000"/"metrics.json").read_text()),history[0])
+
+    def test_timeout_after_live_winner_preserves_winner_but_rejects_freeze(self):
+        from automodsim.cross_problem import freeze
+        with tempfile.TemporaryDirectory() as t:
+            out=Path(t)/"run"
+            calls=0
+            first=BASELINE.replace("0.2 * x","0.3 * x")
+            second=BASELINE.replace("0.2 * x","0.4 * x")
+            def simulated_episode(problem,seed,budget,source,folder,deadline,**kw):
+                nonlocal calls
+                calls+=1
+                folder.mkdir()
+                score=.1 if calls<=2 else .09
+                trace=[dict(fem_calls=1,feasible=True,compliance=score)
+                       for _ in range(budget if calls<=4 else 1)]
+                save(folder/"trace.json",trace)
+                save(folder/"best.json",dict(compliance=score))
+                if calls>4:
+                    raise subprocess.TimeoutExpired("worker",1)
+                return dict(score=score),trace
+            with patch("automodsim.source_discovery.episode",side_effect=simulated_episode), \
+                 patch("automodsim.source_discovery.infer",side_effect=[(first,{}),(second,{})]):
+                result=run(out,revisions=2)
+            self.assertEqual(result["winner"],"exp_001")
+            self.assertEqual(result["completed_live"],1)
+            self.assertEqual(result["fem_calls"],13)
+            self.assertEqual(result["stop"],"deadline")
+            self.assertEqual((out/"accepted.py").read_text(),executable(first))
+            self.assertEqual(len(json.loads((out/"history.json").read_text())),3)
+            with self.assertRaisesRegex(ValueError,"incomplete source research"):
+                freeze(out,Path(t)/"frozen")
