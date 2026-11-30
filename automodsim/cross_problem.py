@@ -3,6 +3,7 @@ import argparse
 from dataclasses import asdict,replace
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 import time
 import numpy as np
@@ -85,10 +86,17 @@ def normalized(compliance,solid):
 
 def source_case(problem,seed,entry,out):
     source=executable(entry["source"])
-    best,trace=episode(problem,seed,BUDGET,source,out,time.monotonic()+120,fem_limit=BUDGET)
+    error=None
+    try:
+        best,trace=episode(problem,seed,BUDGET,source,out,time.monotonic()+120,fem_limit=BUDGET)
+    except (TimeoutError,subprocess.TimeoutExpired) as exc:
+        error=f"{type(exc).__name__}: {exc}"
+        trace=read(out/"trace.json") if (out/"trace.json").is_file() else []
+        best={"score":read(out/"best.json")["compliance"]} if (out/"best.json").is_file() else None
     calls=sum(x["fem_calls"] for x in trace)
     return dict(method=entry["id"],seed=seed,soft_fem_calls=0,binary_fem_calls=calls,
-        compliance=best["score"] if best else None,complete=calls==BUDGET and best is not None)
+        compliance=best["score"] if best else None,
+        complete=error is None and calls==BUDGET and best is not None,error=error)
 
 def simp_case(problem,out):
     """Two soft solves and one final binary solve, matching three total solves."""

@@ -27,7 +27,8 @@ def freeze(run,out):
     run,out=Path(run),Path(out)
     config,history,summary=(read(run/name) for name in ("config.json","history.json","summary.json"))
     manifest=read(run/"pool"/"manifest.json")
-    if (config["protected_sha256"]!=fingerprints()
+    if (summary.get("stop")!="revision_limit"
+            or config["protected_sha256"]!=fingerprints()
             or config["pool_manifest_sha256"]!=sha256_file(run/"pool"/"manifest.json")
             or config["seeds"]!=[m["seed"] for m in manifest]
             or config["fem_budget_per_episode"]!=BUDGET
