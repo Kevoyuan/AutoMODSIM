@@ -11,8 +11,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.9','3.12']
-    runs-on: ubuntu-latest
+        include:
+          - python: '3.9'
+            os: ubuntu-22.04
+          - python: '3.12'
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     env:
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
