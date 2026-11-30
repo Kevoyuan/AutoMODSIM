@@ -29,6 +29,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e '.[physicsnemo,llm,dashboard]' -e ./upstream-point-e
+      - run: python -m pip install --no-deps --force-reinstall -r requirements-point-e-clip.txt
+      - run: python -c 'from automodsim.native_3d import verified_clip_distribution; verified_clip_distribution()'
       - run: git -C upstream-point-e clean -fd
       - run: automodsim research --config configs/flagship-demo.json --out runs/flagship
       - name: Require fresh neural generation, actual live edits, frozen comparison and report
