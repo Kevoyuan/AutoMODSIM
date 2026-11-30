@@ -1,0 +1,50 @@
+name: Official OAT3D CPU preflight
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - enhancement/oat3d-official-adapter
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: HongRayChen/OAT3D
+          ref: 4e422bad14e8ba278dbc4a771c07520bda682168
+          path: upstream-oat3d
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - run: python -m unittest discover -s tests -p test_oat3d_backend.py -v
+      - run: automodsim-oat3d preflight --upstream upstream-oat3d --out runs/oat3d-preflight
+      - name: Require actual official CPU BNG conditioning
+        run: |
+          python - <<'PY'
+          import json,pathlib,numpy as np
+          root=pathlib.Path("runs/oat3d-preflight")
+          m=json.loads((root/"manifest.json").read_text())
+          assert m["neural_inference"] is False
+          assert m["max_direction_field_difference"]>1e-5
+          for c in m["cases"]:
+              v=np.load(root/c["bng_file"],allow_pickle=False)
+              assert v.shape==(10,5,4) and np.isfinite(v).all() and np.ptp(v)>0
+          print("OAT3D_CPU_CONDITIONING_COMPLETE",m)
+          PY
+      - name: Audit official Hub metadata without downloading model weights
+        continue-on-error: true
+        run: |
+          automodsim-oat3d weights-metadata --out runs/oat3d-preflight/weights-manifest.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oat3d-preflight-evidence
+          path: runs/oat3d-preflight/
+          if-no-files-found: warn
