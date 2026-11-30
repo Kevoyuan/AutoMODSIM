@@ -35,8 +35,8 @@ def frozen_source(run_dir):
     config = json.loads((run_dir / "config.json").read_text())
     summary = json.loads((run_dir / "summary.json").read_text())
     winner_id = summary.get("winner")
-    if not winner_id:
-        raise ValueError("research run has no accepted strategy")
+    if not winner_id or summary.get("status") != "complete":
+        raise ValueError("research run has no complete accepted strategy")
     winner = json.loads((run_dir / winner_id / "metrics.json").read_text())
     source = (run_dir / "accepted.py").read_text()
     if winner.get("decision") != "keep":

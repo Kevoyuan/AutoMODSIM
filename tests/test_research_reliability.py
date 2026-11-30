@@ -100,3 +100,52 @@ class ReliabilityTests(unittest.TestCase):
             self.assertEqual(last["hypothesis"], "Evidence-driven test")
             self.assertEqual(last["decision"], "discard")
             self.assertEqual((out / "accepted.py").read_text(), initial.read_text())
+
+    def test_controller_stops_after_incumbent_on_timeout(self):
+        for exception in (TimeoutError("FEM deadline"), subprocess.TimeoutExpired("worker", 1)):
+            with self.subTest(exception=type(exception).__name__), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "run"
+                initial = Path(tmp) / "design.py"
+                initial.write_text(strategy_source("numerical"))
+                calls = 0
+
+                def measured(problem, seed, budget, source, folder, deadline):
+                    nonlocal calls
+                    calls += 1
+                    folder.mkdir()
+                    trace = [dict(fem_calls=1, feasible=calls <= 4)]
+                    (folder / "trace.json").write_text(json.dumps(trace))
+                    if calls > 4:
+                        raise exception
+                    return {"score": 0.1}, trace
+
+                with patch("automodsim.engine.episode", side_effect=measured):
+                    result = run(out, iterations=3, budget=1, total=12, initial=initial)
+                self.assertEqual(calls, 5)
+                self.assertEqual(result["winner"], "exp_000")
+                self.assertEqual(result["status"], "partial")
+                self.assertEqual(result["fem_calls"], 5)
+                self.assertEqual((out / "accepted.py").read_text(), initial.read_text())
+                history = json.loads((out / "history.json").read_text())
+                self.assertEqual(history[-1]["decision"], "discard")
+                self.assertEqual(history[-1]["fem_calls"], 1)
+                self.assertEqual(len(history), 2)
+
+    def test_integrity_violation_after_incumbent_is_partial(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+
+            def measured(problem, seed, budget, source, folder, deadline):
+                folder.mkdir()
+                trace = [dict(fem_calls=1, feasible=True)]
+                (folder / "trace.json").write_text(json.dumps(trace))
+                return {"score": 0.1}, trace
+
+            with patch("automodsim.engine.episode", side_effect=measured), patch(
+                "automodsim.engine.fingerprints", side_effect=[{"a":"1"}, {"a":"1"}, {"a":"2"}]
+            ):
+                result = run(out, iterations=3, budget=1, total=12)
+            self.assertEqual(result["winner"], "exp_000")
+            self.assertEqual(result["status"], "partial")
+            self.assertEqual(result["stop"], "protected evaluator changed")
+            self.assertEqual(result["fem_calls"], 8)

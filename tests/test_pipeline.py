@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from automodsim.pipeline import load_config,run_config,Session,SCHEMA
 
@@ -61,3 +62,14 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue((out/"development"/"accepted.py").is_file())
             with self.assertRaises(FileExistsError):
                 run_config(cfg,out)
+
+    def test_partial_development_blocks_heldout(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            cfg = self.config(root)
+            partial = dict(winner="exp_000", fem_calls=5, stop="TimeoutError deadline", status="partial")
+            with patch("automodsim.engine.run", return_value=partial), patch("automodsim.comparison.compare") as compare:
+                result = run_config(cfg, root/"run")
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(result["development"], partial)
+            compare.assert_not_called()
