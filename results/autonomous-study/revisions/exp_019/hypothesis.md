@@ -1,0 +1,7 @@
+# Two-swap lookahead for 2D follow-up proposals
+
+In accepted exp_017, both 2D seeds opened at 0.18008161694042402 and reached 0.15012621553987854 after five proposals. The third-to-fourth proposal improved compliance only from 0.1562452854306406 to 0.15542579627568576. Exp_018's revised local face score reached 0.15369943816852016 on proposal three, then regressed to approximately 0.16731 and 0.20559 despite feasible masks. Those results motivate testing search order while keeping the accepted swap score.
+
+I hypothesize that a slightly more expensive connected swap can prepare a better second swap by changing the shared faces, web bottlenecks, and available frontier. For the last two exchanges in each full-volume 2D follow-up with room for two exchanges, retain the three lowest-cost feasible first swaps from the existing shortlist. Recompute the addition shortlist and best feasible second swap after each first swap. Choose the pair with the lowest sum of sequential swap scores. If no pair is feasible, continue with the best available single swap. Preserve the existing exchange limit and the incumbent energy field throughout the proposal.
+
+Compare against exp_017 on both development cases and seeds 11 and 29 with five proposals per run. Predict a two-seed mean best 2D compliance below 0.15012621553987854, matching 2D opening and 3D traces, and 20 feasible proposals. Apply the existing controller gate and require the normalized mean best compliance to improve over 1.3117745503988263 by more than 1e-9.

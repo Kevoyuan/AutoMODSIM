@@ -1,0 +1,40 @@
+{
+  "id": "exp_012",
+  "parent": "exp_009",
+  "strategy": "external",
+  "hypothesis": "# Lateral shear transfer in the 3D cantilever\n\nAt 75% occupancy, accepted exp_009 opened at 0.015513241 and 0.015593919 in 3D for seeds 11 and 29. Both runs improved on every follow-up and finished at 0.014149794 and 0.014190166. Exp_001 opened at 0.014314388 and 0.014311861 at the same occupancy, showing room to improve the opening geometry. Exp_010 reproduced the exp_009 traces with a wider swap search, and exp_011's transverse energy reward raised both 3D bests to 0.014347126. All 20 exp_009 proposals were feasible.\n\nThe cut model scores lateral balance through centroids. A balanced section can still have few shared faces between adjacent lateral layers near the neutral axis. I hypothesize that including those faces in the sectional web cost will lower mean opening compliance and mean best compliance across the two 3D seeds. For each lateral interface within a slice, weight shared faces by squared parabolic shear weight across beam depth and penalize the ratio of available to retained weighted faces, with a half-face regularizer. Use one third of the vertical web coefficient for this additional cost. The same marginal cost guides trimming and subsequent exchanges.\n\nCompare against exp_009 on both development cases and seeds 11 and 29 under the existing five-proposal limit. The 3D predictions are a two-seed mean opening below 0.015553580 and mean best below 0.014169980, using unrounded baseline means for the comparison. The predicted 2D best is 0.150601884 on each seed. The controller applies its existing all-run feasibility and normalized mean improvement gate.",
+  "score": 1.3288063382062087,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15060188381477785,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15060188381477785,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014364758569068565,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01461308916746413,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 255,
+  "runtime_seconds": 53.68432620796375,
+  "error": null,
+  "timestamp": "2026-11-30T22:48:39.373061+00:00",
+  "source_sha256": "6bfcf0e78e1752f01d6c7aa5d20ef54a228a1ddbed7d7765da3efb783e446172"
+}

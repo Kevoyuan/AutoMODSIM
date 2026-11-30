@@ -1,0 +1,40 @@
+{
+  "id": "exp_004",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Transverse web continuity\n\nThe accepted exp_003 reached 0.154883 in both 2D runs and produced 20 feasible proposals. Its 3D openings were 0.015912 and 0.017125 for seeds 11 and 29. Exchanges lowered the respective best values to 0.014968 and 0.015213, while exp_001 opened at 0.014314 and 0.014312 at the same 75% occupancy. This suggests testing the opening geometry as well as the refinement.\n\nThe shared-face cut estimate values longitudinal fibers. It can count fibers near the neutral axis even when few transverse faces connect the upper and lower portions of the section. I hypothesize that penalizing these local bottlenecks will improve the 3D starts. Within each longitudinal slice, add a regularized inverse count of occupied transverse face pairs at each depth interface, normalized by the available face count and weighted toward the neutral axis. Include its marginal change in both trimming and exchange ranking. Keep incumbent energy guidance and face-connectivity checks.\n\nUnder the existing development limits and seeds 11 and 29, predict that both 3D openings improve on the respective exp_003 openings, all proposals stay feasible, and normalized mean best compliance falls below 1.3748755260138403 by more than 1e-9. The 3D opening scores test the geometry hypothesis directly. The four final best scores test whether the opening advantage persists through refinement and offsets any 2D regression.",
+  "score": 1.3565174333315138,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1550566007411731,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.1550566007411731,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014377759404893943,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.0149272143999912,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 95,
+  "runtime_seconds": 54.70736904197838,
+  "error": null,
+  "timestamp": "2026-11-30T22:41:06.638379+00:00",
+  "source_sha256": "e60b4b8559fa85e8e353667d3eabaaf1dce22de86651e0f49f0350a5900c7b8e"
+}

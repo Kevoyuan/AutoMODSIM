@@ -1,0 +1,40 @@
+{
+  "id": "exp_009",
+  "parent": "exp_008",
+  "strategy": "external",
+  "hypothesis": "# Rank complete 2D material exchanges\n\nIn exp_008, both 2D seeds reached compliance of 0.153457285 on proposal four, then rose to 0.159156976 on proposal five at the same 75% occupancy. Stress p95 fell from 25.55 to 23.82 MPa across those proposals, while maximum displacement rose from 0.01596 to 0.01650 mm. The 3D runs continued improving through proposal five and finished at 0.014149794 and 0.014190166 for seeds 11 and 29.\n\nAt the 2D occupancy cap, evaluate each of the ten highest-ranked frontier additions with every eligible incumbent removal. Score the complete exchange using the change in cut and web costs, the energy penalty for removing material, and the exposed-face reinforcement benefit computed for surviving neighbors. Select the lowest-cost connected exchange and repeat within the existing batch size. The opening trim and 3D policy use the accepted algorithm. I hypothesize that joint ranking will improve the material allocation by accounting for the removal cost before committing to an addition.\n\nRun five proposals per case and seed under the existing controller. Predict 20 feasible proposals, both 2D best scores below 0.15345728469333603, and normalized mean best compliance below 1.3280280889004847 by more than 1e-9. Compare each 2D proposal to the corresponding exp_008 proposal, including whether the fifth improves on the run's earlier best. The 2D openings and 3D traces provide controls.",
+  "score": 1.3148525330887781,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15060188381477785,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15060188381477785,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01414979399960875,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01419016550298427,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 195,
+  "runtime_seconds": 59.673561792005785,
+  "error": null,
+  "timestamp": "2026-11-30T22:46:02.315098+00:00",
+  "source_sha256": "301568fe36471121651c3813000f8d719bd1b61f05c85f0065c2038f855e0689"
+}

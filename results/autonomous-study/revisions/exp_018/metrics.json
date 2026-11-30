@@ -1,0 +1,40 @@
+{
+  "id": "exp_018",
+  "parent": "exp_017",
+  "strategy": "external",
+  "hypothesis": "# Account for faces opened by 2D material exchanges\n\nIn exp_017, both 2D seeds opened at 0.18008161694042402 and reached\n0.15012621553987854 on proposal five. The improvement from proposal\nthree to four was only 0.00081948884695454. All 20 proposals were\nfeasible. The current swap score rewards closing faces near loaded\ncells and penalizes deleting an energetic cell, but omits faces the\ndeletion opens on surviving energetic neighbors.\n\nI hypothesize that scoring the net change in exposed faces around\nsurviving energy-bearing cells will lower mean best 2D compliance.\nFor a surviving cell with e exposed domain-neighbor faces and d total\ndomain-neighbor faces, use the exposure cost e(e+1)/(2d) times its\nexisting normalized energy penalty. The swap score includes the\ndifference in this cost across both neighborhoods, alongside the\nexisting deletion penalty and geometric cost. This preserves the\nexisting marginal reward for an isolated addition and charges for\nexposing loaded neighbors during removal. A face opened and another\nclosed on the same cell cancel in this term.\n\nCompare against exp_017 on both development cases and seeds 11 and 29\nwith five proposals per run. Predict a two-seed mean best 2D compliance\nbelow 0.15012621553987854, identical opening scores and 3D traces, and\n20 feasible proposals. Apply the controller's existing feasibility gate\nand require normalized mean best compliance to improve over\n1.3117745503988263 by more than 1e-9.",
+  "score": 1.3282623208288378,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15369943816852016,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15369943816852016,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01414979399960875,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01414979399960875,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 375,
+  "runtime_seconds": 48.171637082938105,
+  "error": null,
+  "timestamp": "2026-11-30T22:54:27.210871+00:00",
+  "source_sha256": "802cca1ca6091f33eeb759c4f17a95c856bd615a586b1cb008453336f2ece12b"
+}

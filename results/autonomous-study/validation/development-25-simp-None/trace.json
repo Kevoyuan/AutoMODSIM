@@ -1,0 +1,146 @@
+[
+  {
+    "step": 0,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.02906020566121933,
+    "soft_by_load": [
+      0.02906020566121933
+    ],
+    "soft_fraction": 0.7499999999999999,
+    "binary_compliance": 0.02071534037989388,
+    "seconds": 0.07059045799542218
+  },
+  {
+    "step": 1,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.02379713168814499,
+    "soft_by_load": [
+      0.02379713168814499
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.12041359751923253,
+    "seconds": 0.08112049999181181
+  },
+  {
+    "step": 2,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.021430070689203305,
+    "soft_by_load": [
+      0.021430070689203305
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.11066564937834787,
+    "seconds": 0.07000404200516641
+  },
+  {
+    "step": 3,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.021129726830439663,
+    "soft_by_load": [
+      0.021129726830439663
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.04366741002315381,
+    "seconds": 0.07140908297151327
+  },
+  {
+    "step": 4,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.021033505590042044,
+    "soft_by_load": [
+      0.021033505590042044
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.021435238270730874,
+    "seconds": 0.07208716694731265
+  },
+  {
+    "step": 5,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.020955597120053033,
+    "soft_by_load": [
+      0.020955597120053033
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.01824974337308405,
+    "seconds": 0.06777995801530778
+  },
+  {
+    "step": 6,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.020886366952219224,
+    "soft_by_load": [
+      0.020886366952219224
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.017691248763951662,
+    "seconds": 0.07068274996709079
+  },
+  {
+    "step": 7,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.02082181640853021,
+    "soft_by_load": [
+      0.02082181640853021
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.017727955981951274,
+    "seconds": 0.07085116696543992
+  },
+  {
+    "step": 8,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.020759319799896335,
+    "soft_by_load": [
+      0.020759319799896335
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.017708240847023157,
+    "seconds": 0.07362537505105138
+  },
+  {
+    "step": 9,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.02069505070121182,
+    "soft_by_load": [
+      0.02069505070121182
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.017695523107000812,
+    "seconds": 0.07377545803319663
+  },
+  {
+    "step": 10,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.02062451841043417,
+    "soft_by_load": [
+      0.02062451841043417
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.016426396878105702,
+    "seconds": 0.07291120907757431
+  },
+  {
+    "step": 11,
+    "soft_fem_calls": 1,
+    "binary_fem_calls": 1,
+    "soft_compliance": 0.0205425403404432,
+    "soft_by_load": [
+      0.0205425403404432
+    ],
+    "soft_fraction": 0.75,
+    "binary_compliance": 0.016215438927598615,
+    "seconds": 0.0757489160168916
+  }
+]

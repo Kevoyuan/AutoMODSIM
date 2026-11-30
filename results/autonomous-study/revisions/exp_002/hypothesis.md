@@ -1,0 +1,7 @@
+# Section stiffness for cantilever proposals
+
+At the same 75% occupancy, the previous connectivity-preserving revision opened at 0.29329 and 0.31239 compliance in 2D, compared with the accepted best of 0.16560 on both seeds. Its 2D refinement improved both starts, but only seed 29 beat the accepted best. In 3D, the opening proposal was the best on seed 11, and only one of the eight follow-up proposals across both seeds beat its own opening proposal. All 20 proposals were feasible.
+
+I hypothesize that trimming by the marginal change in a section stiffness estimate will give both 2D seeds better starting designs. The estimate uses the occupied section's centroidal second moment, weighted by squared distance to the loaded end, and a shear penalty based on the number of transverse solid face pairs. The model assumes the first coordinate runs from mount to load and the second is the bending direction, consistent with the recorded reactions along the second coordinate. Later proposals rank complete one-cell exchanges by the same section estimate and incumbent energy, using adjacent occupied energies as a proxy for the value of filling a void. Each deletion or exchange must preserve face connectivity.
+
+With the existing controller limits, predict opening compliance below 0.25 for both 2D seeds, 20 feasible proposals across the two cases and seeds 11 and 29, and normalized mean best compliance below 1.4088021628580274 by more than 1e-9. The opening threshold tests the initialization directly, and the final score tests the combined algorithm.

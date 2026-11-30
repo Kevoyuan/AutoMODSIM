@@ -1,0 +1,13 @@
+[
+  {
+    "level": 2,
+    "spacing": 0.5,
+    "volume": 150.0,
+    "compliance": 0.01595026809492648,
+    "by_load": [
+      0.01595026809492648
+    ],
+    "tetrahedra": 7200,
+    "fem_calls": 1
+  }
+]

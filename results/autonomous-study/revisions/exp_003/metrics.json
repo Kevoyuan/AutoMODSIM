@@ -1,0 +1,40 @@
+{
+  "id": "exp_003",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Shared-face stiffness and batched energy-guided exchanges\n\nThe accepted random policy lost five of 20 proposals to disconnected solids. The second discarded revision produced 20 feasible proposals, but its 2D compliance fell from 0.21512 to 0.17628 on both seeds and missed the accepted best of 0.16560. Its 3D seed 29 improved at every step, from 0.02133 to 0.01694, and still missed the accepted 0.01519. All those feasible proposals used the same 75% volume fraction.\n\nA section can have a large second moment while sharing few outer fibers with the next section. I hypothesize that scoring the second moment and central shear area of the occupied face pairs across each longitudinal cut will favor more continuous load paths. Starting from that cut-based trim, each follow-up trades several cells, increasing the batch size when the incumbent persists. Incumbent strain energy protects occupied cells and biases additions toward nearby loaded material. Each exchange preserves face connectivity, pads, and the volume cap.\n\nUnder the existing development limits on both seeds, predict that both 2D opening proposals beat 0.21512375320321575, all 20 proposals are feasible, and normalized mean best compliance improves on 1.4088021628580274 by more than 1e-9. Test opening compliance separately from final best compliance to see whether the initialization improves. The controller supplies all compliance measurements.",
+  "score": 1.3748755260138403,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1548829064850966,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.1548829064850966,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014967831255883874,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015213008275191625,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 75,
+  "runtime_seconds": 89.85557533300016,
+  "error": null,
+  "timestamp": "2026-11-30T22:40:11.925540+00:00",
+  "source_sha256": "86664630fc086a306da04320f57e71b46043758284f250c5119cfd87a463d10b"
+}

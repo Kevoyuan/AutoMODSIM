@@ -84,3 +84,9 @@ Existing specialist commands remain available. See [evaluation protocol](docs/ev
 
 AutoMODSIM is research software for small linear-elastic beam-like domains. It does not certify stress, fatigue, buckling, manufacturability, industrial performance or arbitrary engineering boundary conditions. Mesh convergence and stable LLM superiority are open research questions. OAT3D CPU porting is outside this preview; full OAT3D inference is not claimed. Optional pretrained checkpoints are external and subject to upstream terms. No weights are bundled. Original code is [MIT-licensed](LICENSE).
 
+
+## Autonomous coding-agent study
+
+The live Codex study starts from the original random heuristic and allows 20 successive algorithm edits. The controller measures compliance and decides which edits to retain. The [study protocol](results/autonomous-study/protocol.md) specifies the development budgets, independent cases and fine-mesh evaluation.
+
+Codex completed all 20 revisions unattended. Seven edits were retained and the development score fell by 6.89%. On the 3D fine-mesh benchmark, the frozen policy's advantage over SIMP narrowed from 37.16% at 10 allowed solves to 0.09% at 100. The original heuristic achieved lower fine-mesh compliance at all four budgets. See the [complete results and revision history](results/autonomous-study/README.md).

@@ -1,0 +1,13 @@
+{
+  "case": "slender",
+  "cap": 25,
+  "method": "winner",
+  "seed": 71,
+  "calls": 25,
+  "attempts": 25,
+  "feasible": 25,
+  "seconds": 6.968521708040498,
+  "compliance": 0.05563522497209894,
+  "fine_compliance": 0.06553581550289143,
+  "source_sha256": "9d63694281a5ee383d76c581d4eb402c9ae49029b5cce6fceffc715d854f2329"
+}

@@ -1,0 +1,13 @@
+{
+  "case": "development",
+  "cap": 50,
+  "method": "simp",
+  "seed": null,
+  "calls": 50,
+  "attempts": 25,
+  "feasible": 25,
+  "seconds": 2.230118582956493,
+  "compliance": 0.014188985302077496,
+  "fine_compliance": 0.0162403084575271,
+  "source_sha256": null
+}

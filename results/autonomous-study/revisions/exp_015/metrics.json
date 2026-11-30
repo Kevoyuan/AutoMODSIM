@@ -1,0 +1,40 @@
+{
+  "id": "exp_015",
+  "parent": "exp_009",
+  "strategy": "external",
+  "hypothesis": "# Soft mirror symmetry during 3D trimming\n\nAt 75% occupancy, exp_014's mirror-paired deletions lowered opening 3D\ncompliance from 0.01551324 to 0.01476502 for seed 11 and from 0.01559392\nto 0.01474054 for seed 29. Its best scores of 0.01425594 and 0.01421400\nfell short of exp_009's 0.01414979 and 0.01419017. This suggests lateral\nsymmetry can help the opening geometry, while requiring paired deletions\nmay give up useful single-cell moves.\n\nI hypothesize that charging for unmatched lateral mirror pairs during\nsingle-cell trimming will lower both mean opening and mean best 3D\ncompliance relative to exp_009. When the pad-containing component and pads\nare reflection-symmetric, add the change in unmatched-pair count weighted\nby 0.5 divided by the domain section size to each deletion's existing\ncut and web cost. A deletion can pay that cost to break symmetry or earn\nit back by resolving an unmatched pair. The coefficient is a proposed\nsurrogate weight. Incumbent exchanges use the existing energy and cut\nranking so they can refine the opening independently of this penalty.\n\nUsing the same five proposals per run on seeds 11 and 29, predict a 3D\nmean opening below 0.01555358 and mean best below 0.01416998, comparing\nagainst the unrounded exp_009 traces. Predict the same 2D traces and 20\nfeasible proposals. Apply the existing acceptance gate, which requires\na feasible result on each run and a normalized mean best compliance\nmore than 1e-9 below 1.3148525330887781.",
+  "score": 1.3164844364247916,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15060188381477785,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15060188381477785,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014275601988858083,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014138958809095546,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 315,
+  "runtime_seconds": 59.74508279201109,
+  "error": null,
+  "timestamp": "2026-11-30T22:51:38.928271+00:00",
+  "source_sha256": "9d4ebe708338ca55ae7c1b1b48f44840aee7290b07d1fc15e34a19713c1bb697"
+}

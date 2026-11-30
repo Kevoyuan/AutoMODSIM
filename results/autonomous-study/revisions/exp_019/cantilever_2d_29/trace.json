@@ -1,0 +1,117 @@
+[
+  {
+    "step": 0,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.18008161694042402,
+    "by_load": [
+      0.18008161694042402
+    ],
+    "volume_mm3": 72.0,
+    "mass_kg": 0.0001944,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.0183413406467786,
+    "stress_p95_mpa": 26.708178759041935,
+    "strain_energy_Nmm": [
+      0.09004080847016709
+    ],
+    "reactions_N": [
+      [
+        1.545430450278218e-12,
+        9.999999999992719
+      ]
+    ]
+  },
+  {
+    "step": 1,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.1604148023053348,
+    "by_load": [
+      0.1604148023053348
+    ],
+    "volume_mm3": 72.0,
+    "mass_kg": 0.0001944,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.016447911448196455,
+    "stress_p95_mpa": 26.153303166818834,
+    "strain_energy_Nmm": [
+      0.08020740115264131
+    ],
+    "reactions_N": [
+      [
+        1.3287149158713873e-12,
+        9.999999999995138
+      ]
+    ]
+  },
+  {
+    "step": 2,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.1562452854306406,
+    "by_load": [
+      0.1562452854306406
+    ],
+    "volume_mm3": 72.0,
+    "mass_kg": 0.0001944,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.01624700040563038,
+    "stress_p95_mpa": 23.84645198489372,
+    "strain_energy_Nmm": [
+      0.0781226427152947
+    ],
+    "reactions_N": [
+      [
+        1.2931877790833823e-12,
+        9.999999999994252
+      ]
+    ]
+  },
+  {
+    "step": 3,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.15542579627568576,
+    "by_load": [
+      0.15542579627568576
+    ],
+    "volume_mm3": 72.0,
+    "mass_kg": 0.0001944,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.01600403693380067,
+    "stress_p95_mpa": 23.06106118789128,
+    "strain_energy_Nmm": [
+      0.07771289813782231
+    ],
+    "reactions_N": [
+      [
+        1.0338396805309458e-12,
+        9.999999999995964
+      ]
+    ]
+  },
+  {
+    "step": 4,
+    "fem_calls": 1,
+    "feasible": true,
+    "compliance": 0.15012621553987854,
+    "by_load": [
+      0.15012621553987854
+    ],
+    "volume_mm3": 72.0,
+    "mass_kg": 0.0001944,
+    "fraction": 0.75,
+    "max_displacement_mm": 0.015697916122975594,
+    "stress_p95_mpa": 21.824859939472233,
+    "strain_energy_Nmm": [
+      0.07506310776991593
+    ],
+    "reactions_N": [
+      [
+        1.1688428003253648e-12,
+        9.999999999994692
+      ]
+    ]
+  }
+]

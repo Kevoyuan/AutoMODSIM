@@ -1,0 +1,40 @@
+{
+  "id": "exp_017",
+  "parent": "exp_016",
+  "strategy": "external",
+  "hypothesis": "# Connected exchange descent for the 3D opening\n\nAt 75% occupancy, accepted exp_016 opened at 0.015513241 and 0.015593919 in 3D for seeds 11 and 29. Both runs improved on every follow-up and reached 0.014149794 and 0.014190166 on proposal five. Exp_001 opened at 0.014314388 and 0.014311861 at the same occupancy, showing that the initial material placement can improve. In 2D, exp_016's geometric opening exchanges lowered compliance from 0.211768901 to 0.180081617 on both seeds, with a smaller improvement in best compliance from 0.150601884 to 0.150126216.\n\nI hypothesize that greedy trimming in 3D leaves material that can be moved to improve the balance and capacity of load-bearing interfaces before the first FEM call. After the 3D trim reaches the cap, shortlist ten frontier additions by their marginal surrogate cost and evaluate each with every non-pad removal. Rank complete swaps by their net change in shared-face stiffness, lateral balance and transverse web cost. Take the best connected swap with a cost decrease greater than 1e-12. Recompute the rankings after each swap and allow earlier edits to be revisited so that the search can correct them as nearby interfaces change. Stop when the shortlist yields no improving swap or after max(1, target // 8) swaps. The opening uses geometry alone and follow-ups use controller-provided incumbent energies.\n\nCompare with exp_016 using five proposals per run on both cases and seeds 11 and 29. Predict mean 3D opening compliance below 0.01555358 and mean best 3D compliance below 0.01416998, using the unrounded baseline traces for comparison. Expect matching 2D traces and 20 feasible proposals. Apply the existing feasibility gate and require normalized mean best compliance to improve over 1.3126576770351657 by more than 1e-9.",
+  "score": 1.3117745503988263,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15012621553987854,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15012621553987854,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01414979399960875,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01414979399960875,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 355,
+  "runtime_seconds": 53.0153200419154,
+  "error": null,
+  "timestamp": "2026-11-30T22:53:39.018743+00:00",
+  "source_sha256": "9d63694281a5ee383d76c581d4eb402c9ae49029b5cce6fceffc715d854f2329"
+}

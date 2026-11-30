@@ -155,3 +155,11 @@ The coarse meshes, few development seeds, small public held-out cases and linear
 ## 8. Conclusion
 
 AutoMODSIM demonstrates an auditable pathway from pretrained shape generation through differentiable physical feedback to independent engineering simulation and experimental algorithm research. The measured positive results are modest, scoped improvements within specific comparisons. The negative and failed LLM studies are equally important: the controller must reject unsupported revisions rather than manufacture an improvement. The framework is an exploratory research prototype, not an industrial design or safety validation system.
+
+## Independent coding-agent experiment
+
+The [autonomous research study](../results/autonomous-study/README.md) records the live Codex trajectory, matched budget ceilings, independent cases and fine-mesh compliance. Its results describe a single autonomous research run.
+
+The agent finished all 20 revisions without human algorithm selection. Seven revisions were retained and the final normalized development score improved from 1.40880 to 1.31177. The agent shifted from correcting disconnected candidates to evaluating material exchanges. Six consecutive discarded revisions followed the ninth revision. The sixteenth and seventeenth revisions then improved on its score.
+
+Transfer depended on the problem. At a 25-solve ceiling, the frozen policy had 16.53% higher fine-mesh compliance than the initial heuristic on the slender beam and 5.43% lower compliance on the two-load beam. Relative to SIMP, its compliance was 15.17% lower and 2.75% higher, respectively. On the 3D development benchmark its fine-mesh advantage over SIMP shrank to 0.09% at the 100-solve ceiling, while the frozen policy scored 1.73% higher than the initial heuristic. These data support unattended adaptation in one trajectory and show mixed transfer.

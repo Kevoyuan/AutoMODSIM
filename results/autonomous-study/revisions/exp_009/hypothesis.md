@@ -1,0 +1,7 @@
+# Rank complete 2D material exchanges
+
+In exp_008, both 2D seeds reached compliance of 0.153457285 on proposal four, then rose to 0.159156976 on proposal five at the same 75% occupancy. Stress p95 fell from 25.55 to 23.82 MPa across those proposals, while maximum displacement rose from 0.01596 to 0.01650 mm. The 3D runs continued improving through proposal five and finished at 0.014149794 and 0.014190166 for seeds 11 and 29.
+
+At the 2D occupancy cap, evaluate each of the ten highest-ranked frontier additions with every eligible incumbent removal. Score the complete exchange using the change in cut and web costs, the energy penalty for removing material, and the exposed-face reinforcement benefit computed for surviving neighbors. Select the lowest-cost connected exchange and repeat within the existing batch size. The opening trim and 3D policy use the accepted algorithm. I hypothesize that joint ranking will improve the material allocation by accounting for the removal cost before committing to an addition.
+
+Run five proposals per case and seed under the existing controller. Predict 20 feasible proposals, both 2D best scores below 0.15345728469333603, and normalized mean best compliance below 1.3280280889004847 by more than 1e-9. Compare each 2D proposal to the corresponding exp_008 proposal, including whether the fifth improves on the run's earlier best. The 2D openings and 3D traces provide controls.

@@ -1,0 +1,7 @@
+# Transverse web continuity
+
+The accepted exp_003 reached 0.154883 in both 2D runs and produced 20 feasible proposals. Its 3D openings were 0.015912 and 0.017125 for seeds 11 and 29. Exchanges lowered the respective best values to 0.014968 and 0.015213, while exp_001 opened at 0.014314 and 0.014312 at the same 75% occupancy. This suggests testing the opening geometry as well as the refinement.
+
+The shared-face cut estimate values longitudinal fibers. It can count fibers near the neutral axis even when few transverse faces connect the upper and lower portions of the section. I hypothesize that penalizing these local bottlenecks will improve the 3D starts. Within each longitudinal slice, add a regularized inverse count of occupied transverse face pairs at each depth interface, normalized by the available face count and weighted toward the neutral axis. Include its marginal change in both trimming and exchange ranking. Keep incumbent energy guidance and face-connectivity checks.
+
+Under the existing development limits and seeds 11 and 29, predict that both 3D openings improve on the respective exp_003 openings, all proposals stay feasible, and normalized mean best compliance falls below 1.3748755260138403 by more than 1e-9. The 3D opening scores test the geometry hypothesis directly. The four final best scores test whether the opening advantage persists through refinement and offsets any 2D regression.

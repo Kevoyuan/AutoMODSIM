@@ -1,0 +1,7 @@
+# Full-frontier connected exchanges in 3D
+
+At 75% occupancy, exp_009 reduced 3D compliance on proposal five from 0.014304796 to 0.014149794 for seed 11 and from 0.014339371 to 0.014190166 for seed 29. Both runs were still improving at the proposal limit. The earlier shortlisted exchange experiment, exp_005, reproduced both exp_004 3D traces. In 2D, exp_009 improved the best compliance from 0.153457285 to 0.150601884 on both seeds after ranking additions and removals jointly.
+
+I hypothesize that searching the entire 3D frontier for connected swaps will yield better batches within the same proposal budget. An addition with a modest standalone benefit can make a cheap removal possible, while the top-ranked addition can require a costly removal. For every frontier addition and eligible incumbent removal, rank the complete swap by the change in cut and web costs plus the incumbent removal energy penalty, with reinforcement credit based on occupied incumbent neighbors that survive the swap. Reuse standalone removal costs when the flips affect disjoint cuts and slices. The experiment changes 3D exchanges at the occupancy cap.
+
+With the existing five proposals per run on seeds 11 and 29, predict that all 20 proposals are feasible, both 3D openings and the 2D traces reproduce exp_009, and both 3D best scores beat their respective exp_009 values. The primary acceptance test is normalized mean best compliance below 1.3148525330887781 by more than 1e-9. Compare each 3D follow-up against the matching exp_009 proposal to test where the joint ranking helps.

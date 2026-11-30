@@ -1,0 +1,7 @@
+# Update energy-guided additions within 2D exchange batches
+
+In accepted exp_006, both 2D seeds improved from 0.211768901 to 0.155056601 at 75% occupancy. The fifth proposal lowered compliance by about 0.003762 on each seed. Exp_007 reached 0.156366374 on the fourth proposal, ahead of exp_006 at the same step, then regressed to 0.159704318 on the fifth. Both experiments produced 20 feasible proposals. These traces show that the exchanges can still affect best compliance within the five-proposal budget.
+
+The accepted addition ranking averages the energy penalties of neighboring incumbent cells, even if an earlier exchange has removed one of those cells. In 2D, sum the capped, normalized energy penalties of neighbors that still carry material, weighting each by the fraction of its designable faces that are currently exposed. Recompute the weights after each exchange. I hypothesize that this will direct additions toward still-exposed, strained material and give diminishing priority to reinforcing the same cell repeatedly. The opening trim and 3D proposal policy use the accepted algorithm.
+
+With five proposals per run on both cases and seeds 11 and 29, predict that all 20 proposals remain feasible, the 2D openings and 3D traces reproduce exp_006, and both 2D best scores fall below 0.1550566007411731. The primary test is whether the controller reports normalized mean best compliance below 1.3354077454688738 by more than 1e-9. Compare each follow-up to the matching exp_006 step to locate any improvement or regression.

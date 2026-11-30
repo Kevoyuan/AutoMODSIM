@@ -1,0 +1,7 @@
+# Through-slice bending continuity in the 2D cantilever
+
+In accepted exp_006, both 2D seeds opened at 0.211768901 and reached 0.155056601 on the fifth proposal. The fifth proposal improved compliance by about 0.003762 on each seed. The 3D runs reached 0.014149794 and 0.014190166, improving on exp_004. All 20 proposals were feasible at 75% occupancy. Exp_005 matched the exp_004 2D trace through four proposals but raised the fifth proposal to 0.163902018 on both seeds.
+
+A fiber counted at one longitudinal cut can terminate before the next cut. I hypothesize that favoring fibers continuous through both faces of a slice will reduce 2D compliance by making bending paths less dependent on local load redistribution. At each interior slice, compute the centroidal second moment of fibers occupied at all three longitudinal positions. Add its regularized inverse, weighted by squared distance to the load end and scaled to one quarter of the existing bending term, to the 2D trimming and exchange objectives. Retain the incumbent energy terms.
+
+With five proposals per run on both development cases and seeds 11 and 29, predict 20 feasible proposals, a 2D opening below the corresponding exp_006 opening and a 2D best below 0.1550566007411731 on each seed. Predict that the 3D traces reproduce exp_006 and that normalized mean best compliance improves on 1.3354077454688738 by more than 1e-9. Use the controller's full-precision development results to test the predictions.

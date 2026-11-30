@@ -1,0 +1,7 @@
+# Connected material exchanges before the first 2D evaluation
+
+At 75% occupancy, both exp_009 2D seeds opened at 0.2117689 and improved on every follow-up, reaching 0.15060188 on proposal five. Exp_008 reached 0.15345728 on proposal four and regressed to 0.15915698 on proposal five. That regression shows why opening and final best compliance should both be measured.
+
+I hypothesize that greedy trimming leaves 2D material allocations that can be improved by redistributing cells before the first FEM call. After trimming to the cap, repeatedly shortlist the ten best frontier additions by the cut and web surrogate. Evaluate each with every eligible removal from the trimmed mask and choose the connected swap with the largest surrogate decrease. Stop when no shortlisted swap decreases the surrogate by more than 1e-12 or after max(1, target // 8) swaps. Each swap preserves cell count and pads. The opening uses only geometric information. Follow-ups still use controller-provided incumbent cell energies.
+
+Compare with exp_009 on both development cases and seeds 11 and 29 under the existing five-proposal limit. Predict a two-seed mean 2D opening below the exp_009 opening of 0.2117689 and mean best 2D compliance below 0.15060188381477785, using unrounded opening scores for comparison. Predict matching 3D traces and 20 feasible proposals. The controller applies its existing all-run feasibility requirement and tests for a normalized mean best compliance improvement greater than 1e-9 over 1.3148525330887781.

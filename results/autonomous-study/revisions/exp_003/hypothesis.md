@@ -1,0 +1,7 @@
+# Shared-face stiffness and batched energy-guided exchanges
+
+The accepted random policy lost five of 20 proposals to disconnected solids. The second discarded revision produced 20 feasible proposals, but its 2D compliance fell from 0.21512 to 0.17628 on both seeds and missed the accepted best of 0.16560. Its 3D seed 29 improved at every step, from 0.02133 to 0.01694, and still missed the accepted 0.01519. All those feasible proposals used the same 75% volume fraction.
+
+A section can have a large second moment while sharing few outer fibers with the next section. I hypothesize that scoring the second moment and central shear area of the occupied face pairs across each longitudinal cut will favor more continuous load paths. Starting from that cut-based trim, each follow-up trades several cells, increasing the batch size when the incumbent persists. Incumbent strain energy protects occupied cells and biases additions toward nearby loaded material. Each exchange preserves face connectivity, pads, and the volume cap.
+
+Under the existing development limits on both seeds, predict that both 2D opening proposals beat 0.21512375320321575, all 20 proposals are feasible, and normalized mean best compliance improves on 1.4088021628580274 by more than 1e-9. Test opening compliance separately from final best compliance to see whether the initialization improves. The controller supplies all compliance measurements.

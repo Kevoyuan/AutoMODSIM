@@ -1,0 +1,13 @@
+{
+  "case": "slender",
+  "cap": 25,
+  "method": "simp",
+  "seed": null,
+  "calls": 24,
+  "attempts": 12,
+  "feasible": 12,
+  "seconds": 1.119407374993898,
+  "compliance": 0.059513043702176145,
+  "fine_compliance": 0.07725644514379441,
+  "source_sha256": null
+}

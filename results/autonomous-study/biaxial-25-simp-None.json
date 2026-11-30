@@ -1,0 +1,13 @@
+{
+  "case": "biaxial",
+  "cap": 25,
+  "method": "simp",
+  "seed": null,
+  "calls": 24,
+  "attempts": 12,
+  "feasible": 12,
+  "seconds": 1.5156680000945926,
+  "compliance": 0.005276652775428218,
+  "fine_compliance": 0.005926644562016987,
+  "source_sha256": null
+}

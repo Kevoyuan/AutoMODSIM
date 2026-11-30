@@ -1,0 +1,13 @@
+{
+  "case": "biaxial",
+  "cap": 25,
+  "method": "initial",
+  "seed": 43,
+  "calls": 25,
+  "attempts": 25,
+  "feasible": 25,
+  "seconds": 15.30656066595111,
+  "compliance": 0.005614374105376087,
+  "fine_compliance": 0.0064530675769397545,
+  "source_sha256": "bb40681ab2049b189c98bd25e583fe15b8cbbab3f7e95937c93e001fe2ea9aee"
+}

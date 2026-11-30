@@ -1,0 +1,13 @@
+{
+  "case": "development",
+  "cap": 10,
+  "method": "initial",
+  "seed": 29,
+  "calls": 10,
+  "attempts": 12,
+  "feasible": 10,
+  "seconds": 2.0301868329988793,
+  "compliance": 0.014219519199293146,
+  "fine_compliance": 0.015834227208584316,
+  "source_sha256": "bb40681ab2049b189c98bd25e583fe15b8cbbab3f7e95937c93e001fe2ea9aee"
+}

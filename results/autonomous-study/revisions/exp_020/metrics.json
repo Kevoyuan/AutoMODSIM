@@ -1,0 +1,40 @@
+{
+  "id": "exp_020",
+  "parent": "exp_017",
+  "strategy": "external",
+  "hypothesis": "# Longitudinal overlap of transverse webs in 3D\n\nIn accepted exp_017, the 3D opening compliances were approximately\n0.0155132 and 0.0155660 for seeds 11 and 29. Both runs reached\n0.0143048 on proposal four and 0.01414979399960875 on proposal five.\nEach proposal used 75% of the domain. Exp_010 reached the same 3D\nproposal scores as its parent exp_009 after widening the swap search,\nwhich motivates changing what the surrogate measures.\n\nI hypothesize that adjacent slices with overlapping transverse webs\ntransfer shear more effectively. The current slice penalty counts\ntransverse faces independently, so it assigns the same web cost to\naligned and laterally staggered faces with equal per-slice counts.\nFor each longitudinal cut and transverse depth level, count fully\noccupied 2-by-2 longitudinal\u2013depth blocks at matching lateral\ncoordinates. Add a penalty proportional to\n(available blocks + 0.5) / (occupied blocks + 0.5) - 1, weighted by\nthe existing transverse shear-flow profile. Use coefficient 0.30\ndivided by the number of transverse depth interfaces, compared with\n0.45 for the existing per-slice web term. Apply this term to both\naddition and removal deltas on 3D follow-ups using the controller's\nincumbent and energies.\n\nCompare with exp_017 on both development cases and seeds 11 and 29,\nwith five proposals per run. Predict a two-seed mean best 3D compliance\nbelow 0.01414979399960875, matching 3D openings and 2D traces, and\n20 feasible proposals. Use the existing controller gate and require\nnormalized mean best compliance to improve over 1.3117745503988263\nby more than 1e-9.",
+  "score": 1.3221475488990373,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15012621553987854,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15012621553987854,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014351476049191085,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01442230616717892,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 415,
+  "runtime_seconds": 58.4345620831009,
+  "error": null,
+  "timestamp": "2026-11-30T22:56:20.878654+00:00",
+  "source_sha256": "12a28a60196f6e2db71125f078751ee26b7ad910c1cee587cc5b049e19c93a1b"
+}
