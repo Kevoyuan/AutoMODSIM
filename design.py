@@ -65,7 +65,11 @@ def propose_design(request):
         mask = np.array(best["mask"], dtype=bool)
         original = mask.copy()
         energy = np.asarray(best["energy"], dtype=float)
-        energy = energy / max(float(energy.max()), 1e-30)
+        # Normalize by editable material rather than protected pad peaks.
+        # Cap the normalized pad values at the editable reference scale.
+        editable_energy = energy[mask & ~pads]
+        scale = max(float(editable_energy.max()) if editable_energy.size else 0.0, 1e-30)
+        energy = np.minimum(energy / scale, 1.0)
         neighbors = convolve(mask.astype(float), kernel, mode="constant")
         # Exp 04 improved 3D but hurt 2D. Test dimension-dependent
         # normalization, without case names, seed-specific rules or FEM.
@@ -85,9 +89,7 @@ def propose_design(request):
             add = int(np.argmax(np.where(available, add_score, -np.inf)))
             mask.flat[add] = True
             added.flat[add] = True
-            # Protect low-energy cells embedded in loaded neighborhoods.
-            # Use the incumbent energy field, without extra FEM calls.
-            remove_score = energy + 0.08 * prior + 0.10 * adjacent + tie
+            remove_score = energy + 0.08 * prior + tie
             removed = False
             for idx in np.argsort(remove_score.ravel()):
                 if not mask.flat[idx] or pads.flat[idx] or added.flat[idx]:

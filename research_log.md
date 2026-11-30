@@ -13,6 +13,7 @@ Do not feed held-out evidence back into development.
 | 04 | d6d68cb74a2794cd8324d6a434ba7e3eb65ea05c | 1.2656492486910365 | 20/20 | DISCARD |
 | 05 | edb5a5691713e5fe493a5cbf07face9237303edc | 1.2583924017909056 | 20/20 | KEEP |
 | 06 | 7c6639e7b351b454253fee00072993729ee5d297 | 1.2620469268141206 | 20/20 | DISCARD |
+| 07 | b05c576675c620d16cea8bb1a4c8b988dd52344e | 1.2670957844570827 | 20/20 | DISCARD |
 
 Experiment 01: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829),
 [raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46489618829/artifacts/15410043884).
@@ -77,4 +78,15 @@ Both modes: 20/20 candidate FEM calls, score 1.2620469268141206.
 All four episodes complete in each mode, five proposals and solves each.
 Hybrid equal-FEM incomplete (18/20); no score imputed.
 Spatial penalty worsened 3D; discard and restore Exp 05. Both CI gates passed.
+No held-out evidence used.
+
+Experiment 07: [run](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46512572997),
+[raw evidence](https://github.com/Kevoyuan/AutoMODSIM/actions/runs/46512572997/artifacts/15423298375).
+Source SHA256: 56ce81f6c2ca7c4bfb181f6dd525f31618b25bcc1ddea4ffd87c675c45c34855.
+20/20 candidate FEM calls, score 1.2670957844570827; both CI gates passed.
+Both 2D seeds: proposal compliance 0.1517299330, 0.1475827947,
+0.1403078019, 0.1405315053, 0.1401168467.
+Both 3D seeds: 0.0142794577, 0.0142476404, 0.0142096336,
+0.0141898913, 0.0141842407.
+Neighborhood-aware removal worsened both dimensions; discard and restore Exp 05.
 No held-out evidence used.
