@@ -6,12 +6,35 @@ import json
 import hashlib
 from pathlib import Path
 import sys
+import subprocess
 import time
 
 import numpy as np
 from .engine import HYPOTHESES, episode, run, save, strategy_source
 from .fem import evaluate
 from .problems import CASES
+
+
+def evaluate_episode(problem,seed,budget,source,folder,deadline):
+    """Preserve partial trace and return an explicit outcome on timeout."""
+    error=None
+    try:
+        best,trace=episode(problem,seed,budget,source,folder,deadline)
+    except (TimeoutError,subprocess.TimeoutExpired) as exc:
+        error=f"{type(exc).__name__}: {exc}"
+        path=folder/"trace.json"
+        trace=json.loads(path.read_text()) if path.is_file() else []
+        path=folder/"best.json"
+        best={"score":json.loads(path.read_text())["compliance"]} if path.is_file() else None
+    status=("partial" if best else "failed") if error else ("complete" if best else "failed")
+    return dict(status=status,compliance=best["score"] if best else None,
+                fem_calls=sum(r["fem_calls"] for r in trace),error=error)
+
+
+def suite_status(rows):
+    if rows and all(r.get("score") is not None and r["completed"]==r["episodes"] for r in rows):
+        return "complete"
+    return "partial" if any(r.get("score") is not None or r.get("feasible_episodes",0)>0 for r in rows) else "failed"
 
 
 def main() -> int:
@@ -75,6 +98,7 @@ def main() -> int:
             parser.error(str(exc))
         print(json.dumps(result,indent=2))
         return 0 if result["status"]=="complete" else 1
+    exit_code=0
     if args.command == "compare":
         from .comparison import compare
 
@@ -86,6 +110,9 @@ def main() -> int:
             )
         except (ValueError, OSError, KeyError) as exc:
             parser.error(str(exc))
+        status=suite_status(result)
+        save(args.out/"cli_status.json",dict(status=status))
+        exit_code=int(status!="complete")
     elif args.command == "prepare":
         result = [asdict(p) for p in CASES.values()]
     elif args.command == "check-integrations":
@@ -102,18 +129,11 @@ def main() -> int:
         if args.budget < 1:
             parser.error("--budget must be positive")
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        best, trace = episode(
-            CASES[args.case],
-            args.seed,
-            args.budget,
-            strategy_source(args.strategy),
-            args.out,
-            time.monotonic() + 240,
-        )
-        result = dict(
-            compliance=best and best["score"],
-            fem_calls=sum(r["fem_calls"] for r in trace),
-        )
+        result=evaluate_episode(
+            CASES[args.case],args.seed,args.budget,strategy_source(args.strategy),
+            args.out,time.monotonic()+240)
+        save(args.out/"summary.json",result)
+        exit_code=int(result["status"]!="complete")
     elif args.command == "report":
         if args.html:
             from .dashboard import payload, render
@@ -131,6 +151,8 @@ def main() -> int:
         from .engine import fingerprints
 
         summary = json.loads((args.out / "summary.json").read_text())
+        if not summary.get("winner"):
+            parser.error("research run has no accepted strategy")
         winner = json.loads((args.out / summary["winner"] / "metrics.json").read_text())
         if (
             hashlib.sha256(source.encode()).hexdigest() != winner["source_sha256"]
@@ -143,23 +165,14 @@ def main() -> int:
         dest.mkdir()
         results = []
         for name in ("bracket_3d", "multi_load"):
-            best, trace = episode(
-                CASES[name],
-                47,
-                config["candidates_per_case"],
-                source,
-                dest / name,
-                time.monotonic() + 120,
-            )
-            results.append(
-                dict(
-                    case=name,
-                    seed=47,
-                    compliance=best and best["score"],
-                    fem_calls=sum(r["fem_calls"] for r in trace),
-                )
-            )
+            row=evaluate_episode(CASES[name],47,config["candidates_per_case"],
+                                 source,dest/name,time.monotonic()+120)
+            results.append(dict(case=name,seed=47,**row))
         save(dest / "summary.json", results)
+        status="complete" if all(r["status"]=="complete" for r in results) else (
+            "partial" if any(r["compliance"] is not None for r in results) else "failed")
+        save(dest/"cli_status.json",dict(status=status))
+        exit_code=int(status!="complete")
         result = results
     else:
         if (args.agent == "coding") != bool(args.agent_command):
@@ -194,7 +207,7 @@ def main() -> int:
             print(json.dumps(result))
             return 1
     print(json.dumps(result, indent=2))
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":
