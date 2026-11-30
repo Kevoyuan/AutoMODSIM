@@ -1,0 +1,17 @@
+{
+  "schema": "automodsim.research.v1",
+  "profile": "numerical",
+  "iterations": 2,
+  "budget": 3,
+  "fem_budget": 40,
+  "seconds": 240,
+  "experiment_seconds": 90,
+  "patience": 2,
+  "agent": "heuristic",
+  "heldout_budget": 2,
+  "heldout_proposal_cap": 10,
+  "heldout_seeds": [
+    47
+  ],
+  "report_html": true
+}

@@ -19,7 +19,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("prepare")
     commands.add_parser("check-integrations")
-    for name in ("benchmark", "optimize", "research", "demo", "report", "validate"):
+    for name in ("benchmark", "optimize", "generate", "research", "demo", "report", "validate"):
         sub = commands.add_parser(name)
         sub.add_argument(
             "--out",
@@ -27,13 +27,17 @@ def main() -> int:
             default=Path("runs")
             / ("research" if name in ("report", "validate") else name),
         )
-        if name in ("benchmark", "optimize"):
+        if name in ("benchmark", "optimize", "generate"):
             sub.add_argument("--case", choices=CASES, default="cantilever_3d")
-        if name == "optimize":
+        if name in ("optimize", "generate"):
             sub.add_argument("--strategy", choices=HYPOTHESES, default="random")
             sub.add_argument("--budget", type=int, default=5)
             sub.add_argument("--seed", type=int, default=11)
+        if name == "report":
+            sub.add_argument("--html", type=Path, help="Export recorded evidence as offline HTML")
+            sub.add_argument("--run", type=Path, action="append", help="Additional evidence roots; requires --html")
         if name in ("research", "demo"):
+            sub.add_argument("--config", type=Path, help="Versioned unified research configuration (JSON)")
             sub.add_argument(
                 "--agent", choices=("heuristic", "coding"), default="heuristic"
             )
@@ -59,6 +63,18 @@ def main() -> int:
     comp.add_argument("--episode-seconds", type=int, default=120)
     comp.add_argument("--research-run", type=Path)
     args = parser.parse_args()
+    if args.command in ("research", "demo") and args.config:
+        from .pipeline import run_config
+        legacy_flags = {"--agent","--iterations","--budget","--fem-budget","--seconds",
+                        "--experiment-seconds","--patience","--design","--agent-env","--agent-command"}
+        if any(token.split("=",1)[0] in legacy_flags for token in sys.argv[1:]):
+            parser.error("--config cannot be combined with legacy research options")
+        try:
+            result = run_config(args.config,args.out)
+        except (ValueError,OSError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result,indent=2))
+        return 0 if result["status"]=="complete" else 1
     if args.command == "compare":
         from .comparison import compare
 
@@ -82,7 +98,7 @@ def main() -> int:
         args.out.mkdir(parents=True, exist_ok=False)
         save(args.out / "metrics.json", result)
         np.savez_compressed(args.out / "solid.npz", **fields)
-    elif args.command == "optimize":
+    elif args.command in ("optimize", "generate"):
         if args.budget < 1:
             parser.error("--budget must be positive")
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -99,9 +115,15 @@ def main() -> int:
             fem_calls=sum(r["fem_calls"] for r in trace),
         )
     elif args.command == "report":
-        from .report import render
-
-        result = render(args.out)
+        if args.html:
+            from .dashboard import payload, render
+            roots = args.run or [args.out]
+            result = str(render(payload(roots),args.html))
+        else:
+            if args.run:
+                parser.error("--run requires --html")
+            from .report import render
+            result = render(args.out)
     elif args.command == "validate":
         # Explicit final assessment only. Winner is frozen and development memory stays separate.
         config = json.loads((args.out / "config.json").read_text())
