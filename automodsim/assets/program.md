@@ -17,6 +17,3 @@ materials, evaluator, budgets, constraints, or history. Preserve failures.
 The controller runs the trials, journals decisions, and supplies the accepted
 source to the next agent. Continue while experiment, time, stagnation and
 simulation budgets allow. The solid body is a calibration reference.
-
-The historical cantilever-v1 script uses propose(spec,trial,incumbent) with the
-original centered 192-cell binary beam challenge. See docs/legacy.md.

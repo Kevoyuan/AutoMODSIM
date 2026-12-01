@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "automodsim"
 version = "1.0.0rc2"
-description = "CPU experiments for physics-guided engineering algorithm research"
+description = "CPU experiments for autonomous physics-evaluated design algorithm research"
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.26,<3", "scipy>=1.12,<2"]
 license = "MIT"
@@ -13,32 +13,8 @@ license-files = ["LICENSE"]
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 visualization = ["matplotlib>=3.8"]
-dashboard = ["plotly>=5.24,<7"]
-physicsnemo = ["nvidia-physicsnemo==2.3.0"]
-generative = [
-    "torch>=2.6,<3", "torchvision", "diffusers>=0.35,<0.37",
-    "huggingface_hub>=0.34,<1", "safetensors>=0.5",
-    "einops", "transformers>=4.50,<5", "matplotlib>=3.8", "tqdm",
-]
-llm = ["torch>=2.6,<3", "transformers>=4.50,<5", "huggingface_hub>=0.34,<1", "safetensors>=0.5"]
 [project.scripts]
 automodsim = "automodsim.cli:main"
-automodsim-codex-editor = "automodsim.codex_editor:main"
-automodsim-implicit = "automodsim.implicit:main"
-automodsim-implicit-research = "automodsim.implicit_research:main"
-automodsim-oat = "automodsim.pretrained_oat:main"
-automodsim-neural-research = "automodsim.neural_research:main"
-automodsim-local-editor = "automodsim.local_editor:main"
-automodsim-neural-heldout = "automodsim.neural_heldout:main"
-automodsim-guided-oat = "automodsim.guided_oat:main"
-automodsim-native-3d = "automodsim.native_3d:main"
-automodsim-engineering-3d = "automodsim.engineering_3d:main"
-automodsim-oat3d = "automodsim.oat3d_backend:main"
-automodsim-native-guidance = "automodsim.native_guidance:main"
-automodsim-native-research = "automodsim.native_research:main"
-automodsim-native-heldout = "automodsim.native_heldout:main"
-automodsim-dashboard = "automodsim.dashboard:main"
-automodsim-sampler-research = "automodsim.sampler_research:main"
 [tool.setuptools.packages.find]
 include = ["automodsim*"]
 [tool.setuptools.package-data]

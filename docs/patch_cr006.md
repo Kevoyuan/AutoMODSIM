@@ -1,3 +1,0 @@
-# CR-006: Explicit numerical research outcomes
-
-The numerical controller preserves an incumbent but stops on an in-flight timeout, interrupt or evaluator integrity violation; summary status is partial/failed and CLI returns nonzero. Planned budget and patience stops with a valid winner remain successful. Downstream validation and frozen comparison require complete research. Incomplete evidence is retained, not scored. Historical results remain unchanged; use the original release revision for replay. This patch is scoped to the numerical controller; other controllers are covered separately by CR-010.

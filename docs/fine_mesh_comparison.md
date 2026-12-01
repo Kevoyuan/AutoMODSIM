@@ -1,7 +1,0 @@
-# Frozen geometry fine-mesh comparison
-
-Audit every completed native research policy on seeds 11 and 47 (four references and three LLM policies each), the original paired native guided and unguided geometry on both seeds, and the five conventional SIMP/random/energy results. The 23 archive selections come from the verified original Actions artifacts. The original source policies are audited using native_heldout.freeze. No models are invoked and no geometry is optimized. Archived best masks are validated and their coarse scores reproduced by independent binary FEM. Identical masks are cached by content SHA256, so solve counts represent actual unique geometry evaluations rather than duplicate selections.
-
-Each frozen binary mask is refined by subdividing each occupied coarse cell into 8 or 27 smaller cells with the original physical extent, end supports and forces. All geometries are evaluated at 1, 0.5 and 1/3 mm. Results include per-load compliance, total compliance, volume, stress P95, maximum displacement and actual tetrahedral fields. This is post-selection verification of coarse winners, not fine-grid reoptimization or a compute-matched competition across generation methods. The sample is small and three levels do not establish convergence. Report rankings and sensitivity without treating any tiny coarse advantage as a proven physical improvement. Historical artifacts may expire.
-
-Run: python -m automodsim.fine_mesh --development evidence/development --heldout evidence/heldout --simp evidence/simp --out runs/fine-mesh

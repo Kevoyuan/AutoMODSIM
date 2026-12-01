@@ -1,3 +1,0 @@
-# CR-002: CLI result status
-
-Generation, comparison and legacy validation now return nonzero when no feasible result or a required suite is incomplete. Generation preserves partial timeout evidence and writes summary.json; comparison and validation retain their existing JSON list and additionally write cli_status.json. Exit 0 means complete; exit 1 means partial or failed; argparse errors retain exit 2. Benchmark intentionally permits full solid reference results above the design volume cap. A previous CI comparison was incomplete at four proposals; use a 25-proposal cap to permit the two charged FEM solves on every case. Source hashes are unchanged for historical archives; replay legacy numerical archives on rc1 because cli.py is fingerprinted.

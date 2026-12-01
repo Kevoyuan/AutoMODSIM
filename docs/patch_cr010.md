@@ -1,3 +1,0 @@
-# CR-010: Native research and source-transfer timeouts
-
-Native episodes record charged attempts and timeout state, the controller stops and preserves the incumbent, and the CLI, freeze and unified live path reject deadline termination. Cross-problem source evaluation recovers partial observations from the trace without crediting a completed matched-budget episode. Tests inject both deadline types and verify an earlier completed live revision cannot mask a final timeout. Historical archive fingerprints change; reproduce prior native evidence at the release tag. The legacy implicit, neural-pool and sampler controllers require a separate follow-up audit for equivalent stop semantics.

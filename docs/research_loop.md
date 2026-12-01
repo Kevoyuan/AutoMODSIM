@@ -1,7 +1,0 @@
-# Experiment lifecycle
-
-A run has a UUID and a new output directory. A development episode has a fixed problem and seed. Each proposal starts a fresh strategy process. The request carries the best mask, parameters, objective and cell energies. The parent validates and scores the result and records the attempt. A failed proposal leaves the incumbent available for the next step.
-
-At the algorithm level, the heuristic chooses an untried search operator according to previous decisions. The included operator set is finite and hand-written. An external editor can instead propose arbitrary source changes. The controller scores the complete revision and stores its source, hypothesis, parent, SHA-256, observed runtime, per-case best and decision. Promotion updates accepted.py. Rejection leaves its predecessor active. results.tsv is a compact index, journal.md is a chronological narrative and the case folders contain metrics, fields and traces.
-
-Stop conditions include iteration cap, insufficient remaining calls for a fair full experiment, overall deadline, consecutive non-improvements, interrupt, missing feasible baseline or failed integrity check. A strategy deadline bounds the editor and workers, with the remaining time passed to FEM. The local program relies on POSIX process groups and main-thread timers. A forcibly killed controller can leave a partial output directory. Start a fresh run, preserving its evidence.

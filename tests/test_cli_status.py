@@ -85,3 +85,25 @@ class CLIStatusTests(unittest.TestCase):
                     code, row = self.invoke(command, "--out", Path(t)/"out")
                 self.assertEqual(code, 1)
                 self.assertEqual(row, result)
+
+    def test_dispatch_subcommands_and_replay(self):
+        from automodsim.cli import DISPATCH
+        from automodsim.problems import CASES
+        import numpy as np
+
+        self.assertEqual(set(DISPATCH), {"simp", "codex-editor"})
+        buf = io.StringIO()
+        with patch.object(sys, "argv", ["automodsim", "simp", "--help"]), contextlib.redirect_stdout(buf):
+            with self.assertRaises(SystemExit) as ctx:
+                main()
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("automodsim simp", buf.getvalue())
+
+        with tempfile.TemporaryDirectory() as t:
+            with patch("automodsim.codex_editor.Path.cwd", return_value=Path(t)), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main(["codex-editor"]), 2)
+            npz = Path(t) / "solid.npz"
+            np.savez_compressed(npz, mask=CASES["cantilever_2d"].domain())
+            code, metrics = self.invoke("replay", "cantilever_2d", npz)
+            self.assertEqual(code, 0)
+            self.assertGreater(metrics["compliance"], 0)
