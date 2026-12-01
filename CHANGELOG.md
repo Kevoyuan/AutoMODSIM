@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0.dev0 — TopoResearch minimal CPU core
+## 2.0.0 — TopoResearch minimal CPU core (2026-12-01)
 
 - Renamed project, Python package, and CLI from `AutoMODSIM` (`automodsim`) to `TopoResearch` (`toporesearch`); archived full v1 multi-backend preview at tag `archive/v1-multibackend`.
 - Consolidated codebase to a ~1,600-line CPU core (`problems`, `fem`, `strategies`, `worker`, `engine`, `simp`, `comparison`, `codex_editor`, `report`, `cli`) with a single CI workflow and focused protocol/limitations docs.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "toporesearch"
-version = "2.0.0.dev0"
+version = "2.0.0"
 description = "CPU experiments for autonomous physics-evaluated design algorithm research"
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.26,<3", "scipy>=1.12,<2"]
