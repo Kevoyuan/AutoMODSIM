@@ -29,13 +29,30 @@ toporesearch demo --out runs/demo
 toporesearch compare --research-run runs/demo --suite heldout --mode both --budget 5 --max-proposals 25 --out runs/compare
 ~~~
 
-To run an external coding agent (for example Codex CLI) against the autonomous research loop:
+To run an external LLM via any OpenAI-compatible API (OpenAI, DeepSeek, OpenRouter, etc.):
+
+~~~sh
+export LLM_API_KEY="sk-..."
+toporesearch research --agent coding --iterations 10 --budget 5 --fem-budget 240 \
+  --refinement 2 --out runs/api --agent-env LLM_API_KEY \
+  --agent-command toporesearch api-editor --base-url https://api.openai.com/v1 --model gpt-4.1-mini
+~~~
+
+Or with a local GPU LLM via Ollama / vLLM (no API key required):
+
+~~~sh
+toporesearch research --agent coding --iterations 10 --budget 5 --fem-budget 240 \
+  --refinement 2 --out runs/ollama \
+  --agent-command toporesearch api-editor --base-url http://localhost:11434/v1 --model qwen2.5-coder:14b
+~~~
+
+Or with Codex CLI:
 
 ~~~sh
 toporesearch research --agent coding --iterations 20 --budget 5 --fem-budget 420 \
-  --seconds 21600 --experiment-seconds 900 --patience 20 \
+  --seconds 21600 --experiment-seconds 900 --patience 20 --out runs/codex \
   --agent-env HOME --agent-env CODEX_HOME \
-  --agent-command toporesearch codex-editor --out runs/codex
+  --agent-command toporesearch codex-editor
 ~~~
 
 ## CLI commands
@@ -50,6 +67,7 @@ toporesearch research --agent coding --iterations 20 --budget 5 --fem-budget 420
 | `toporesearch simp` | Run the CPU filtered SIMP baseline and mesh-refinement check |
 | `toporesearch replay` | Independently replay a saved `.npz` binary mask in FEM |
 | `toporesearch report` | Render static figures from an existing research run |
+| `toporesearch api-editor` | Minimal OpenAI-compatible LLM API / Ollama editor adapter |
 | `toporesearch codex-editor` | Built-in Codex CLI workspace-write editor adapter |
 | `toporesearch exchange-editor` | Model-agnostic file-exchange editor adapter |
 

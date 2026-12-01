@@ -17,6 +17,7 @@ from .problems import CASES
 
 DISPATCH = {
     "simp": ("toporesearch.simp", "CPU SIMP baseline and mesh-refinement check"),
+    "api-editor": ("toporesearch.api_editor", "OpenAI-compatible LLM API / local Ollama editor adapter"),
     "codex-editor": ("toporesearch.codex_editor", "External Codex CLI editing adapter"),
     "exchange-editor": ("toporesearch.exchange_editor", "Model-agnostic file-exchange editor adapter"),
 }
