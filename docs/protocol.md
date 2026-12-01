@@ -19,4 +19,19 @@ Two protocols answer different questions:
 
 The comparison records actual calls, proposals, feasible candidate count, completion, timing, individual compliance, normalized compliance and other physical diagnostics. An aggregate score is only available when all episodes in a strategy/mode have completed and found a feasible design. Partial best results remain inspectable but are not comparable as complete suite scores. No historical artifacts are overwritten, and the final comparison does not update the accepted algorithm.
 
+### Freeze and replay a comparison
+
+Use `--freeze-only` to capture a comparison's inputs without running FEM. For example, freeze a short check of the archived Phase 6 strategy on the public held-out suite:
+
+```sh
+toporesearch compare --freeze-only --suite heldout --mode fem --budget 2 \
+  --max-proposals 8 --seeds 47 --refinement 1 --audit-refinement 2 \
+  --strategy-file results/phase6-load-aware/run1/accepted.py --out runs/phase6-check-inputs
+toporesearch compare --manifest runs/phase6-check-inputs/config.json --out runs/phase6-check
+```
+
+`--strategy-file` takes trusted local Python from an explicitly selected archive. `--research-run` instead verifies the accepted strategy against the original research ledger. Keep `config.json` with its sibling `sources/` directory. The manifest binds case definitions, seeds, budgets, both refinement settings, evaluator and strategy hashes, and the recorded Python, NumPy, SciPy, OS and architecture identifiers. Replay checks these inputs before creating a fresh result directory. Its manifest checksum detects accidental edits and provides an identifier for the frozen inputs.
+
+With `--audit-refinement`, search and winner selection still use `--refinement`. Each saved winning mask is re-solved once, with a separate charge and time limit, and the suite score uses audited compliance. Per-episode rows retain search and audit compliance, counts and timings. If any episode fails to finish its search budget or produces no usable audit, the corresponding fixed-budget suite score is empty. `status.json` links the run state to its manifest. An interruption can be replayed into a new output directory.
+
 The expanded suite is a small illustrative generalization test rather than proof of statistical superiority. Equal call counts do not guarantee equal wall-clock cost. Report actual resource use and do not treat a missing score as zero.

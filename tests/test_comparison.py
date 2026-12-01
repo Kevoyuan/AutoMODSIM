@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from toporesearch.comparison import compare, frozen_source, summarize
+from toporesearch.comparison import compare, frozen_source, replay_comparison, summarize
 from toporesearch.engine import episode, fingerprints, strategy_source
 from toporesearch.problems import CASES
 
@@ -39,6 +39,11 @@ class ComparisonTests(unittest.TestCase):
             s = summarize([row, incomplete], ("fem",), ("random",))[0]
             self.assertIsNone(s["score"])
         self.assertEqual(summarize([row], ("fem",), ("random",))[0]["score"], 1.0)
+        audited = dict(row, audit_normalized_compliance=1.5, audit_fem_calls=1, audit_status="complete")
+        failed_audit = dict(audited, audit_normalized_compliance=None, audit_status="failed")
+        self.assertIsNone(summarize([audited, failed_audit], ("fem",), ("random",), audit=True)[0]["score"])
+        self.assertIsNone(summarize([dict(audited, complete=False)], ("fem",), ("random",), audit=True)[0]["score"])
+        self.assertEqual(summarize([audited], ("fem",), ("random",), audit=True)[0]["score"], 1.5)
 
     def test_frozen_source_hash_guard(self):
         import hashlib
@@ -83,3 +88,55 @@ class ComparisonTests(unittest.TestCase):
                 with self.subTest(seeds=seeds), self.assertRaisesRegex(ValueError, "overlap"):
                     compare(out, suite="heldout", seeds=seeds)
                 self.assertFalse(out.exists())
+
+    def test_freeze_and_replay_verify_inputs_and_audit_the_winner(self):
+        with tempfile.TemporaryDirectory() as tmp, patch(
+            "toporesearch.comparison.suite_cases",
+            return_value={"tiny": CASES["cantilever_2d"]},
+        ):
+            root = Path(tmp)
+            source = root / "strategy.py"
+            source.write_bytes(strategy_source("numerical").encode())
+            frozen = root / "frozen"
+            with patch("toporesearch.comparison.episode", side_effect=AssertionError("freeze ran FEM")):
+                config = compare(frozen, suite="development", mode="fem", budget=1,
+                                 seeds=(11,), strategy_file=source, audit_refinement=2, freeze_only=True)
+            manifest = frozen / "config.json"
+            original_config = manifest.read_bytes()
+            self.assertEqual(json.loads((frozen / "status.json").read_text())["status"], "frozen")
+            self.assertFalse((frozen / "episodes.json").exists())
+            source.unlink()
+            copied_source = frozen / "sources" / "accepted.py"
+            original_source = copied_source.read_bytes()
+            out = root / "results"
+
+            save_config = json.loads(original_config)
+            manifest.write_text(json.dumps(dict(save_config, budget=2)))
+            with self.assertRaisesRegex(ValueError, "manifest checksum mismatch"):
+                replay_comparison(out, manifest)
+            manifest.write_bytes(original_config)
+
+            copied_source.write_bytes(original_source + b"# altered")
+            with self.assertRaisesRegex(ValueError, "strategy source changed"):
+                replay_comparison(out, manifest)
+            copied_source.write_bytes(original_source)
+            with patch("toporesearch.comparison.fingerprints", return_value={"fem.py": "changed"}):
+                with self.assertRaisesRegex(ValueError, "evaluator, or runtime differ"):
+                    replay_comparison(out, manifest)
+            self.assertFalse(out.exists())
+
+            results = replay_comparison(out, manifest)
+            self.assertEqual(json.loads((out / "config.json").read_text()), save_config)
+            self.assertEqual(json.loads((out / "status.json").read_text())["manifest_sha256"],
+                             config["manifest_sha256"])
+            rows = json.loads((out / "episodes.json").read_text())
+            row = next(row for row in rows if row["strategy"] == "accepted")
+            summary = next(row for row in results if row["strategy"] == "accepted")
+            self.assertEqual(row["audit_status"], "complete")
+            self.assertEqual(row["fem_calls"], 1)
+            self.assertEqual(row["audit_fem_calls"], 1)
+            self.assertEqual(row["audit_refinement"], 2)
+            self.assertEqual(len(row["winner_mask_sha256"]), 64)
+            self.assertEqual(summary["score"], row["audit_normalized_compliance"])
+            with self.assertRaises(FileExistsError):
+                replay_comparison(out, manifest)

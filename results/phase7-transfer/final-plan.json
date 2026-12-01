@@ -1,0 +1,86 @@
+{
+  "preregistration_sha256": "d01ad5f97e036540a3ad79211c829b1dc3dfe98b2346ffd68d5fafcc80966460",
+  "settings": {
+    "budget": 24,
+    "proposal_cap": 96,
+    "seconds_per_stage": 240,
+    "audit_refinement": 2,
+    "check_refinement": 3
+  },
+  "seeds": [
+    53,
+    83
+  ],
+  "cases": {
+    "rectangle_z": {
+      "name": "cantilever_3d",
+      "shape": [
+        11,
+        5,
+        4
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.75,
+      "load_axes": [
+        2
+      ]
+    },
+    "rectangle_yz": {
+      "name": "cantilever_3d",
+      "shape": [
+        11,
+        5,
+        4
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.75,
+      "load_axes": [
+        1,
+        2
+      ]
+    },
+    "bracket_z": {
+      "name": "bracket_3d",
+      "shape": [
+        10,
+        6,
+        3
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.75,
+      "load_axes": [
+        2
+      ]
+    },
+    "bracket_yz": {
+      "name": "bracket_3d",
+      "shape": [
+        10,
+        6,
+        3
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.75,
+      "load_axes": [
+        1,
+        2
+      ]
+    }
+  }
+}

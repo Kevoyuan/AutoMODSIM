@@ -4,14 +4,21 @@ from dataclasses import asdict, replace
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
+import platform
 import subprocess
 import time
 
-from .engine import HYPOTHESES, episode, fingerprints, normalize, save, strategy_source
+import numpy as np
+import scipy
+
+from .engine import HYPOTHESES, episode, fingerprints, normalize, save, strategy_source, time_limit
+from .fem import evaluate
 from .problems import CASES, DEV, SEEDS
 
 FINAL_SEEDS = (47, 53, 67, 71, 83)
+MANIFEST_VERSION = 1
 
 
 def suite_cases(suite):
@@ -49,7 +56,7 @@ def frozen_source(run_dir):
 
 
 def comparison_row(problem, case_id, seed, mode, strategy, source, target,
-                   proposal_cap, folder, seconds, *, refinement=1):
+                   proposal_cap, folder, seconds, *, refinement=1, audit_refinement=None):
     proposals = target if mode == "proposals" else proposal_cap
     fem_limit = target if mode == "fem" else None
     start = time.monotonic()
@@ -65,11 +72,17 @@ def comparison_row(problem, case_id, seed, mode, strategy, source, target,
         trace = json.loads(trace_path.read_text()) if trace_path.exists() else []
     calls = sum(r["fem_calls"] for r in trace)
     feasible = [r for r in trace if r["feasible"]]
-    best = min(feasible, key=lambda r: r["compliance"]) if feasible else None
+    best = None
+    if feasible:
+        # Use the selected winner, including the solver's improvement tolerance.
+        best_path = folder / "best.json"
+        best = json.loads(best_path.read_text()) if best_path.is_file() else min(
+            feasible, key=lambda row: row["compliance"],
+        )
     reached = (len(trace) == target if mode == "proposals" else calls == target)
     complete = reached and error is None
     # Incomplete episodes are not credited in a fixed-budget suite score.
-    return dict(
+    row = dict(
         case=case_id, seed=seed, mode=mode, strategy=strategy,
         target=target, proposal_cap=proposals, proposals=len(trace),
         fem_calls=calls, feasible_candidates=len(feasible),
@@ -81,70 +94,208 @@ def comparison_row(problem, case_id, seed, mode, strategy, source, target,
         stress_p95_mpa=best["stress_p95_mpa"] if best else None,
         runtime_seconds=time.monotonic() - start,
     )
+    if audit_refinement is not None:
+        row.update(audit_winner(problem, folder, best, audit_refinement, seconds))
+    return row
 
 
-def summarize(rows, modes, strategies):
+def audit_winner(problem, folder, best, refinement, seconds):
+    """Re-solve the selected binary mask once, outside the search budget."""
+    audit = dict(
+        audit_status="no_candidate", audit_refinement=refinement, audit_fem_calls=0,
+        audit_compliance=None, audit_normalized_compliance=None,
+        audit_runtime_seconds=0.0, audit_error=None, winner_mask_sha256=None,
+    )
+    if best is None:
+        return audit
+    start = time.monotonic()
+    try:
+        with time_limit(start + seconds):
+            with np.load(folder / "best.npz", allow_pickle=False) as archive:
+                mask = archive["mask"]
+            audit["winner_mask_sha256"] = hashlib.sha256(mask.tobytes()).hexdigest()
+            audit["audit_fem_calls"] = 1
+            metrics, _ = evaluate(problem, mask, refinement=refinement)
+            if not metrics["feasible"] or not np.isfinite(metrics["compliance"]):
+                raise ArithmeticError("audited winner is infeasible or has non-finite compliance")
+    except TimeoutError as exc:
+        audit.update(audit_status="timeout", audit_error=str(exc))
+    except (OSError, KeyError, ValueError, ArithmeticError, RuntimeError) as exc:
+        audit.update(audit_status="failed", audit_error=str(exc))
+    else:
+        audit.update(
+            audit_status="complete", audit_compliance=metrics["compliance"],
+            audit_normalized_compliance=normalize(problem, metrics["compliance"]),
+        )
+    audit["audit_runtime_seconds"] = time.monotonic() - start
+    return audit
+
+
+def summarize(rows, modes, strategies, *, audit=False):
+    score_key = "audit_normalized_compliance" if audit else "normalized_compliance"
     result = []
     for mode in modes:
         for strategy in strategies:
             group = [r for r in rows if r["mode"] == mode and r["strategy"] == strategy]
-            valid = [r for r in group if r["complete"] and r["normalized_compliance"] is not None]
-            result.append(dict(
+            valid = [r for r in group if r["complete"] and r[score_key] is not None]
+            summary = dict(
                 mode=mode, strategy=strategy, episodes=len(group),
                 completed=sum(r["complete"] for r in group),
                 feasible_episodes=len(valid),
                 proposals=sum(r["proposals"] for r in group),
                 fem_calls=sum(r["fem_calls"] for r in group),
                 feasible_candidates=sum(r["feasible_candidates"] for r in group),
-                score=(sum(r["normalized_compliance"] for r in valid) / len(group)
+                score=(sum(r[score_key] for r in valid) / len(group)
                        if group and len(valid) == len(group) else None),
-            ))
+            )
+            if audit:
+                summary.update(
+                    audited_episodes=sum(r["audit_status"] == "complete" for r in group),
+                    audit_fem_calls=sum(r["audit_fem_calls"] for r in group),
+                )
+            result.append(summary)
     return result
 
 
-def compare(out, *, suite="heldout", mode="both", budget=5, proposal_cap=25,
-            seeds=None, seconds=120, research_run=None, refinement=1):
-    """Run all fixed baselines and optionally a verified frozen research winner."""
-    if min(budget, proposal_cap, seconds) < 1 or proposal_cap < budget:
+def suite_status(rows):
+    if rows and all(r.get("score") is not None and r["completed"] == r["episodes"] for r in rows):
+        return "complete"
+    if any(r.get("score") is not None or r.get("feasible_episodes", 0) > 0 for r in rows):
+        return "partial"
+    if any("audited_episodes" in r and r["feasible_candidates"] > 0 for r in rows):
+        return "partial"
+    return "failed"
+
+
+def manifest_digest(config):
+    encoded = json.dumps(config, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def comparison_plan(suite, mode, budget, proposal_cap, seeds, seconds, refinement,
+                    audit_refinement, sources):
+    if (type(budget) is not int or type(proposal_cap) is not int or not 1 <= budget <= proposal_cap
+            or type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds < 1):
         raise ValueError("positive budgets required; proposal cap must be >= budget")
+    for level in (refinement,) if audit_refinement is None else (refinement, audit_refinement):
+        if type(level) is not int or level not in (1, 2, 3):
+            raise ValueError("search and audit refinement must be 1, 2, or 3")
     cases = suite_cases(suite)
     if mode not in ("proposals", "fem", "both"):
         raise ValueError("unknown budget mode")
     modes = ("proposals", "fem") if mode == "both" else (mode,)
     seeds = tuple(seeds if seeds is not None else (SEEDS if suite == "development" else FINAL_SEEDS))
-    if not seeds or len(set(seeds)) != len(seeds) or min(seeds) < 0:
+    if not seeds or any(type(seed) is not int or seed < 0 for seed in seeds) or len(set(seeds)) != len(seeds):
         raise ValueError("seeds must be distinct nonnegative integers")
     if suite == "heldout" and set(seeds) & set(SEEDS):
         raise ValueError("held-out seeds overlap development")
+    config = dict(
+        schema_version=MANIFEST_VERSION, suite=suite, modes=modes, budget=budget, proposal_cap=proposal_cap,
+        seconds_per_episode=seconds, seeds=seeds, refinement=refinement,
+        audit_refinement=audit_refinement,
+        cases={key: asdict(value) for key, value in cases.items()},
+        protected_sha256=fingerprints(),
+        strategy_sha256={k: hashlib.sha256(v.encode()).hexdigest() for k, v in sources.items()},
+        runtime=dict(
+            python=platform.python_version(), implementation=platform.python_implementation(),
+            system=platform.system(), machine=platform.machine(),
+            numpy=np.__version__, scipy=scipy.__version__,
+        ),
+    )
+    return cases, dict(config, manifest_sha256=manifest_digest(config))
+
+
+def compare(out, *, suite="heldout", mode="both", budget=5, proposal_cap=25,
+            seeds=None, seconds=120, research_run=None, refinement=1,
+            audit_refinement=None, strategy_file=None, freeze_only=False):
+    """Run a comparison or freeze its inputs without running any simulations."""
+    if research_run is not None and strategy_file is not None:
+        raise ValueError("choose either a research run or an explicit strategy file")
     sources = {method: strategy_source(method) for method in HYPOTHESES}
     if research_run is not None:
         sources["accepted"] = frozen_source(research_run)
-    protected = fingerprints()
-    out = Path(out)
+    if strategy_file is not None:
+        sources["accepted"] = Path(strategy_file).read_bytes().decode("utf-8")
+    cases, config = comparison_plan(
+        suite, mode, budget, proposal_cap, seeds, seconds, refinement, audit_refinement, sources,
+    )
+    return run_comparison(Path(out), config, cases, sources, freeze_only=freeze_only)
+
+
+def replay_comparison(out, manifest):
+    """Check all frozen inputs before running in a new directory."""
+    manifest = Path(manifest)
+    config = json.loads(manifest.read_text())
+    if not isinstance(config, dict) or config.get("schema_version") != MANIFEST_VERSION:
+        raise ValueError("unsupported comparison manifest schema")
+    digest = config.pop("manifest_sha256", None)
+    if digest != manifest_digest(config):
+        raise ValueError("comparison manifest checksum mismatch")
+    names = config["strategy_sha256"]
+    allowed = set(HYPOTHESES)
+    if not isinstance(names, dict) or set(names) not in (allowed, allowed | {"accepted"}):
+        raise ValueError("invalid strategy names in comparison manifest")
+    source_dir = manifest.parent / "sources"
+    sources = {
+        name: (source_dir / f"{name}.py").read_bytes().decode("utf-8")
+        for name in (*HYPOTHESES, "accepted") if name in names
+    }
+    modes = config["modes"]
+    if modes not in (["proposals"], ["fem"], ["proposals", "fem"]):
+        raise ValueError("invalid budget modes in comparison manifest")
+    cases, current = comparison_plan(
+        config["suite"], "both" if len(modes) == 2 else modes[0],
+        config["budget"], config["proposal_cap"], config["seeds"],
+        config["seconds_per_episode"], config["refinement"], config["audit_refinement"], sources,
+    )
+    if current["strategy_sha256"] != names:
+        raise ValueError("frozen strategy source changed")
+    if current["manifest_sha256"] != digest:
+        raise ValueError("frozen cases, evaluator, or runtime differ from the current environment")
+    return run_comparison(Path(out), current, cases, sources)
+
+
+def run_comparison(out, config, cases, sources, *, freeze_only=False):
     out.mkdir(parents=True, exist_ok=False)
-    save(out / "config.json", dict(
-        suite=suite, modes=modes, budget=budget, proposal_cap=proposal_cap,
-        seconds_per_episode=seconds, seeds=seeds, refinement=refinement,
-        cases={key: asdict(value) for key, value in cases.items()},
-        protected_sha256=protected,
-        strategy_sha256={k: hashlib.sha256(v.encode()).hexdigest() for k, v in sources.items()},
-    ))
     src_dir = out / "sources"
     src_dir.mkdir()
     for name, source in sources.items():
-        (src_dir / (name + ".py")).write_text(source)
+        (src_dir / f"{name}.py").write_bytes(source.encode("utf-8"))
+    save(out / "config.json", config)
+    status_path = out / "status.json"
+    digest = config["manifest_sha256"]
+    save(status_path, dict(status="frozen" if freeze_only else "running", manifest_sha256=digest))
+    if freeze_only:
+        return config
+    try:
+        result = run_episodes(out, config, cases, sources)
+    except KeyboardInterrupt:
+        save(status_path, dict(status="interrupted", manifest_sha256=digest))
+        raise
+    except Exception as exc:
+        save(status_path, dict(status="failed", manifest_sha256=digest, error=str(exc)))
+        raise
+    save(status_path, dict(status=suite_status(result), manifest_sha256=digest))
+    return result
+
+
+def run_episodes(out, config, cases, sources):
     rows = []
-    for budget_mode in modes:
+    audit_refinement = config["audit_refinement"]
+    protected = config["protected_sha256"]
+    for budget_mode in config["modes"]:
         for name, source in sources.items():
             parent = out / budget_mode / name
             parent.mkdir(parents=True)
             for case_id, problem in cases.items():
-                for seed in seeds:
+                for seed in config["seeds"]:
                     row = comparison_row(
-                        problem, case_id, seed, budget_mode, name, source, budget,
-                        proposal_cap, parent / f"{case_id}_{seed}", seconds,
-                        refinement=refinement,
+                        problem, case_id, seed, budget_mode, name, source, config["budget"],
+                        config["proposal_cap"], parent / f"{case_id}_{seed}", config["seconds_per_episode"],
+                        refinement=config["refinement"], audit_refinement=audit_refinement,
                     )
+                    if fingerprints() != protected:
+                        raise ValueError("protected evaluator changed during comparison")
                     rows.append(row)
                     save(out / "episodes.json", rows)
                     with (out / "episodes.tsv").open("a") as handle:
@@ -152,9 +303,7 @@ def compare(out, *, suite="heldout", mode="both", budget=5, proposal_cap=25,
                         if len(rows) == 1:
                             writer.writeheader()
                         writer.writerow(row)
-                    if fingerprints() != protected:
-                        raise ValueError("protected evaluator changed during comparison")
-    result = summarize(rows, modes, sources)
+    result = summarize(rows, config["modes"], sources, audit=audit_refinement is not None)
     save(out / "summary.json", result)
     with (out / "summary.tsv").open("w") as handle:
         writer = csv.DictWriter(handle, result[0].keys(), delimiter="\t")

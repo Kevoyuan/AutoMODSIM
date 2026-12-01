@@ -60,6 +60,13 @@ def traction(points, cells, force, axis):
 def evaluate(problem: Problem, candidate, *, refinement: int = 1) -> tuple:
     if type(refinement) is not int or not 1 <= refinement <= 3:
         raise ValueError("refinement must be 1, 2, or 3")
+    return evaluate_frozen_geometry(problem, candidate, refinement=refinement)
+
+
+def evaluate_frozen_geometry(problem, candidate, *, refinement=1, mesh_fields=False):
+    """Validate the design on its original grid, then solve its refined mesh."""
+    if type(refinement) is not int or refinement < 1:
+        raise ValueError("refinement must be a positive integer")
     mask = validate(problem, candidate)
     fraction = mask.sum() / problem.domain().sum()
     if refinement > 1:
@@ -81,7 +88,9 @@ def evaluate(problem: Problem, candidate, *, refinement: int = 1) -> tuple:
     fine_energy = np.bincount(
         owners, weights=energy.mean(axis=1), minlength=solve_mask.size
     ).reshape(solve_mask.shape)
-    if refinement > 1:
+    if mesh_fields:
+        mask, cell_energy = solve_mask, fine_energy
+    elif refinement > 1:
         split_shape = tuple(v for n in mask.shape for v in (n, refinement))
         cell_energy = fine_energy.reshape(split_shape).sum(
             axis=tuple(range(1, 2 * mask.ndim, 2))

@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from typing import Optional
 from urllib import error, parse, request
 
 WORKSPACE_FILES = ("program.md", "design.py", "history.json", "evidence.json")
@@ -102,8 +103,8 @@ def call_chat_api(
     messages: list[dict],
     *,
     timeout: float = 180.0,
-    temperature: float | None = None,
-    max_tokens: int | None = None,
+    temperature: Optional[float] = None,
+    max_tokens: Optional[int] = None,
 ) -> str:
     payload: dict = {"model": model, "messages": messages}
     if temperature is not None:

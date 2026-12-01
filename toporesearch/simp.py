@@ -14,7 +14,7 @@ from scipy.spatial.distance import cdist
 from scipy.ndimage import convolve
 
 from .engine import save
-from .fem import operators,traction,evaluate
+from .fem import evaluate, evaluate_frozen_geometry, operators, traction
 from .problems import CASES,mesh,validate
 
 PROBLEM=replace(CASES["multi_load"],fraction=0.65)
@@ -246,15 +246,11 @@ def convergence(problem,mask,out,levels=(1,2)):
     """Re-mesh exactly the frozen binary geometry; never re-optimize it."""
     out.mkdir();rows=[]
     for level in levels:
-        refined=mask
-        for axis in range(3):
-            refined=np.repeat(refined,level,axis=axis)
-        p=replace(problem,shape=tuple(n*level for n in problem.shape),spacing=problem.spacing/level)
-        m,f=evaluate(p,refined)
+        m,f=evaluate_frozen_geometry(problem,mask,refinement=level,mesh_fields=True)
         if not m["feasible"]:
             raise ArithmeticError("refined geometry failed")
         np.savez_compressed(out/f"level_{level}.npz",**f)
-        rows.append(dict(level=level,spacing=p.spacing,volume=m["volume_mm3"],
+        rows.append(dict(level=level,spacing=problem.spacing/level,volume=m["volume_mm3"],
                          compliance=m["compliance"],by_load=m["by_load"],
                          tetrahedra=len(f["cells"]),fem_calls=1))
         save(out/"summary.json",rows)

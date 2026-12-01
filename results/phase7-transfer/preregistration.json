@@ -1,0 +1,264 @@
+{
+  "frozen_at": "2026-12-01T19:38:50.895009+01:00",
+  "protocol_sha256": "f1d90b4d679f5a59410cb1d77eaaab3a4a5b425eed90cfb983c666d9588e5224",
+  "settings": {
+    "budget": 24,
+    "proposal_cap": 96,
+    "seconds_per_stage": 240,
+    "audit_refinement": 2,
+    "check_refinement": 3
+  },
+  "workers": 2,
+  "seeds": [
+    53,
+    83
+  ],
+  "primary_baselines": {
+    "rectangle": "simp",
+    "bracket": "hybrid"
+  },
+  "case_recipe": {
+    "rectangle_options": [
+      [
+        11,
+        5,
+        4
+      ],
+      [
+        12,
+        4,
+        4
+      ],
+      [
+        13,
+        4,
+        4
+      ]
+    ],
+    "bracket_options": [
+      [
+        10,
+        6,
+        3
+      ],
+      [
+        10,
+        7,
+        3
+      ],
+      [
+        11,
+        6,
+        3
+      ]
+    ],
+    "load_axes": [
+      [
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "selection": "hex digest digits 0-7 and 8-15, respectively, modulo 3"
+  },
+  "margin_percentage_points": 3,
+  "calibration": [
+    {
+      "case": "bracket_3d",
+      "baseline": "hybrid",
+      "source_directory": "public",
+      "manifest_sha256": "c73f09a2d13b1f0326e41e999ada346b2a75388ea1a7eaec7582bb11797770cf",
+      "comparison_rows": [
+        {
+          "case": "bracket_3d",
+          "seed": 47,
+          "mode": "fem",
+          "strategy": "phase6",
+          "target": 24,
+          "proposal_cap": 96,
+          "proposals": 24,
+          "fem_calls": 24,
+          "feasible_candidates": 24,
+          "budget_reached": true,
+          "complete": true,
+          "error": null,
+          "compliance": 0.021077369451305034,
+          "normalized_compliance": 4.3716025528632665,
+          "mass_kg": 0.0002916,
+          "max_displacement_mm": 0.0022022082261379822,
+          "stress_p95_mpa": 6.280431980086557,
+          "runtime_seconds": 109.37044187507126,
+          "audit_status": "complete",
+          "audit_refinement": 2,
+          "audit_fem_calls": 1,
+          "audit_compliance": 0.02672778453783706,
+          "audit_normalized_compliance": 5.543540496736576,
+          "audit_runtime_seconds": 0.5027732501039281,
+          "audit_error": null,
+          "winner_mask_sha256": "8c26872c9b4a1837e0b21b5d35db2024fc87140723822b46441d8cc0ee78c474",
+          "check_audit_status": "complete",
+          "check_audit_refinement": 3,
+          "check_audit_fem_calls": 1,
+          "check_audit_compliance": 0.029076613398694537,
+          "check_audit_normalized_compliance": 6.030705001210719,
+          "check_audit_runtime_seconds": 7.2393262080149725,
+          "check_audit_error": null,
+          "check_winner_mask_sha256": "8c26872c9b4a1837e0b21b5d35db2024fc87140723822b46441d8cc0ee78c474",
+          "search_checkpoints": {
+            "8": 0.02235945308519726,
+            "16": 0.02109316816437148,
+            "24": 0.021077369451305034
+          }
+        },
+        {
+          "case": "bracket_3d",
+          "seed": 47,
+          "mode": "fem",
+          "strategy": "hybrid",
+          "target": 24,
+          "proposal_cap": 96,
+          "proposals": 25,
+          "fem_calls": 24,
+          "feasible_candidates": 24,
+          "budget_reached": true,
+          "complete": true,
+          "error": null,
+          "compliance": 0.023646792646705935,
+          "normalized_compliance": 4.904519956353824,
+          "mass_kg": 0.0002916,
+          "max_displacement_mm": 0.0025874459347544495,
+          "stress_p95_mpa": 6.697704693887452,
+          "runtime_seconds": 110.66111191711389,
+          "audit_status": "complete",
+          "audit_refinement": 2,
+          "audit_fem_calls": 1,
+          "audit_compliance": 0.031642868294446,
+          "audit_normalized_compliance": 6.562965275885096,
+          "audit_runtime_seconds": 0.491807832964696,
+          "audit_error": null,
+          "winner_mask_sha256": "f7499688dc1c8e1cbe8c63a37d3ed39bd0cbe940806092077f26039ec0581f79",
+          "check_audit_status": "complete",
+          "check_audit_refinement": 3,
+          "check_audit_fem_calls": 1,
+          "check_audit_compliance": 0.03546919328940227,
+          "check_audit_normalized_compliance": 7.356573422987138,
+          "check_audit_runtime_seconds": 6.283106083981693,
+          "check_audit_error": null,
+          "check_winner_mask_sha256": "f7499688dc1c8e1cbe8c63a37d3ed39bd0cbe940806092077f26039ec0581f79",
+          "search_checkpoints": {
+            "8": 0.02792664556839081,
+            "16": 0.023646792646705935,
+            "24": 0.023646792646705935
+          }
+        }
+      ],
+      "paired_advantage_percent": [
+        15.53299059640444,
+        18.02290748072286
+      ],
+      "shift_percentage_points": 2.4899168843184203
+    },
+    {
+      "case": "cantilever_long_3d",
+      "baseline": "simp",
+      "source_directory": "public-rectangle-retry",
+      "manifest_sha256": "9e0814e478a354a2d75e79c4989cf22a088187c716bc9c773d61ca60fd66f458",
+      "comparison_rows": [
+        {
+          "case": "cantilever_long_3d",
+          "seed": 47,
+          "mode": "fem",
+          "strategy": "phase6",
+          "target": 24,
+          "proposal_cap": 96,
+          "proposals": 24,
+          "fem_calls": 24,
+          "feasible_candidates": 24,
+          "budget_reached": true,
+          "complete": true,
+          "error": null,
+          "compliance": 0.03351757956753494,
+          "normalized_compliance": 1.0688003688627215,
+          "mass_kg": 0.000567,
+          "max_displacement_mm": 0.0034984677410986376,
+          "stress_p95_mpa": 5.664004712368428,
+          "runtime_seconds": 42.82435687503312,
+          "audit_status": "complete",
+          "audit_refinement": 2,
+          "audit_fem_calls": 1,
+          "audit_compliance": 0.03784513963497142,
+          "audit_normalized_compliance": 1.206796544482507,
+          "audit_runtime_seconds": 2.929281458025798,
+          "audit_error": null,
+          "winner_mask_sha256": "e5ff801833a1d74147ad07dac8cd750eec786babe83ea4313f2e58f64f2f130b",
+          "check_audit_status": "complete",
+          "check_audit_refinement": 3,
+          "check_audit_fem_calls": 1,
+          "check_audit_compliance": 0.03906016004961595,
+          "check_audit_normalized_compliance": 1.2455408179086718,
+          "check_audit_runtime_seconds": 13.266488874913193,
+          "check_audit_error": null,
+          "check_winner_mask_sha256": "e5ff801833a1d74147ad07dac8cd750eec786babe83ea4313f2e58f64f2f130b",
+          "search_checkpoints": {
+            "8": 0.03353124605632739,
+            "16": 0.03351757956753494,
+            "24": 0.03351757956753494
+          }
+        },
+        {
+          "case": "cantilever_long_3d",
+          "strategy": "simp",
+          "seed": 47,
+          "complete": true,
+          "error": null,
+          "fem_calls": 24,
+          "compliance": 0.035291885176267454,
+          "runtime_seconds": 11.110277666943148,
+          "audit_status": "complete",
+          "audit_refinement": 2,
+          "audit_fem_calls": 1,
+          "audit_compliance": 0.04081151262489588,
+          "audit_normalized_compliance": 1.3013875199265268,
+          "audit_runtime_seconds": 2.5104790000477806,
+          "audit_error": null,
+          "winner_mask_sha256": "2b1136ffd5e5a92de5a1a57af49fa2181db485af453358525c1ebe3fa334f598",
+          "check_audit_status": "complete",
+          "check_audit_refinement": 3,
+          "check_audit_fem_calls": 1,
+          "check_audit_compliance": 0.04265022269741698,
+          "check_audit_normalized_compliance": 1.3600198564227353,
+          "check_audit_runtime_seconds": 20.370065749972127,
+          "check_audit_error": null,
+          "check_winner_mask_sha256": "2b1136ffd5e5a92de5a1a57af49fa2181db485af453358525c1ebe3fa334f598",
+          "search_checkpoints": {
+            "8": 0.05140532973913212,
+            "16": 0.03707324905263311,
+            "24": 0.035291885176267454
+          }
+        }
+      ],
+      "paired_advantage_percent": [
+        7.268471073808979,
+        8.417453463891192
+      ],
+      "shift_percentage_points": 1.148982390082213
+    }
+  ],
+  "evaluator_sha256": {
+    "problems.py": "381ae8a3069579833bbb33e9e16e43412a970adc5812c5728e6be6b0af4c09d9",
+    "fem.py": "c48cc09a23b6ac4b34f64a607da1e87f09b1ce4204732fd81e600e2ba36e8c10",
+    "engine.py": "98405f2401f13a77ae740c9df3ce2cc09754b8ffb317e9f8f2765b7ac8515bcb",
+    "strategies.py": "e71d26962b116e5bc413d3ba0be76ca4b8201ec779205f7191754a92bec7f558",
+    "cli.py": "648cd09258886b371dacdffbce7dfe5f4584946c97a81d10d7821fdc5cc10fc6",
+    "worker.py": "78d30dc0cbda7503b53e97445c9f430c2cc61f84fb71059a77785616f4b3eae8",
+    "comparison.py": "83773fb82f49d02ce3d54f899f76e3685cb2f3e6e90a67497f2d7ccec1775398",
+    "simp.py": "05de14f746cfb619b9c5d17dc10f91b0bf8b21cde382d2df92f1942a969b7ddc",
+    "phase7/evaluate.py": "9455ddb4bea2cf30135fb693e19e2e9aca89c72de749e3102134b77d3bd5fdf5"
+  },
+  "strategy_sha256": {
+    "phase6": "09bbe0ce5b5aa93671dec82df5bc1ed1893e7908372f18d05eeb61540bdd710d",
+    "hybrid": "8e6a515a10c47d874fb3185ba604957b470f934f6fa78643e0fdeea209a91870"
+  }
+}

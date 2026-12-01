@@ -44,12 +44,6 @@ def evaluate_episode(problem, seed, budget, source, folder, deadline, *, refinem
     )
 
 
-def suite_status(rows):
-    if rows and all(r.get("score") is not None and r["completed"] == r["episodes"] for r in rows):
-        return "complete"
-    return "partial" if any(r.get("score") is not None or r.get("feasible_episodes", 0) > 0 for r in rows) else "failed"
-
-
 def main(argv=None) -> int:
     raw_args = list(sys.argv[1:] if argv is None else argv)
     if raw_args and raw_args[0] in DISPATCH:
@@ -103,33 +97,46 @@ def main(argv=None) -> int:
             sub.add_argument("--agent-command", nargs=argparse.REMAINDER)
     comp = commands.add_parser("compare", help="Compare frozen algorithms under common budgets")
     comp.add_argument("--out", type=Path, default=Path("runs/compare"))
-    comp.add_argument("--suite", choices=("development", "heldout"), default="heldout")
-    comp.add_argument("--mode", choices=("proposals", "fem", "both"), default="both")
-    comp.add_argument("--budget", type=int, default=5)
-    comp.add_argument("--max-proposals", type=int, default=25)
+    comp.add_argument("--suite", choices=("development", "heldout"))
+    comp.add_argument("--mode", choices=("proposals", "fem", "both"))
+    comp.add_argument("--budget", type=int)
+    comp.add_argument("--max-proposals", type=int, dest="proposal_cap")
     comp.add_argument("--seeds", nargs="+", type=int)
-    comp.add_argument("--episode-seconds", type=int, default=120)
-    comp.add_argument("--refinement", type=int, choices=(1, 2, 3), default=1)
-    comp.add_argument("--research-run", type=Path)
+    comp.add_argument("--episode-seconds", type=int, dest="seconds",
+                      help="Wall-clock limit for each search and separately for each audit")
+    comp.add_argument("--refinement", type=int, choices=(1, 2, 3), help="Search mesh refinement")
+    comp.add_argument("--audit-refinement", type=int, choices=(1, 2, 3),
+                      help="Re-solve each winning mask once on this mesh and score it")
+    candidate = comp.add_mutually_exclusive_group()
+    candidate.add_argument("--research-run", type=Path)
+    candidate.add_argument("--strategy-file", type=Path, help="Local trusted Python strategy to freeze")
+    freeze = comp.add_mutually_exclusive_group()
+    freeze.add_argument("--freeze-only", action="store_true", help="Save inputs without running any simulations")
+    freeze.add_argument("--manifest", type=Path, help="Run a frozen config.json and its sibling sources directory")
     for name, (_, desc) in DISPATCH.items():
         commands.add_parser(name, help=desc, add_help=False)
     args = parser.parse_args(raw_args)
     exit_code = 0
     if args.command == "compare":
-        from .comparison import compare
+        from .comparison import compare, replay_comparison, suite_status
 
+        options = {
+            key: value for key, value in vars(args).items()
+            if key not in {"command", "out", "manifest", "freeze_only"} and value is not None
+        }
+        if args.manifest is not None and options:
+            parser.error("--manifest takes its comparison settings from the frozen config")
         try:
-            result = compare(
-                args.out, suite=args.suite, mode=args.mode, budget=args.budget,
-                proposal_cap=args.max_proposals, seeds=args.seeds,
-                seconds=args.episode_seconds, research_run=args.research_run,
-                refinement=args.refinement,
+            result = (
+                replay_comparison(args.out, args.manifest)
+                if args.manifest is not None
+                else compare(args.out, freeze_only=args.freeze_only, **options)
             )
-        except (ValueError, OSError, KeyError) as exc:
+        except (ValueError, OSError, KeyError, TypeError) as exc:
             parser.error(str(exc))
-        status = suite_status(result)
+        status = "frozen" if args.freeze_only else suite_status(result)
         save(args.out / "cli_status.json", dict(status=status))
-        exit_code = int(status != "complete")
+        exit_code = int(status not in {"complete", "frozen"})
     elif args.command == "prepare":
         result = [asdict(p) for p in CASES.values()]
     elif args.command == "replay":
