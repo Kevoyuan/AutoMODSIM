@@ -8,8 +8,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt -e '.[visualization]'
-      - run: python -m unittest discover -s tests -v
+      - run: python -m pip install -r requirements.txt -e '.[visualization,dev]'
+      - run: python -m pytest -v tests
       - run: automodsim demo --out runs/ci --iterations 2 --budget 3
       - run: automodsim compare --research-run runs/ci --suite heldout --mode both --budget 2 --max-proposals 25 --seeds 47 --out runs/ci-compare
       - run: cat runs/ci-compare/summary.tsv

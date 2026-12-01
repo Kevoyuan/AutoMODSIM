@@ -2,11 +2,12 @@
 
 import argparse
 from dataclasses import asdict
-import json
 import hashlib
+import importlib
+import json
 from pathlib import Path
-import sys
 import subprocess
+import sys
 import time
 
 import numpy as np
@@ -14,34 +15,56 @@ from .engine import HYPOTHESES, episode, run, save, strategy_source
 from .fem import evaluate
 from .problems import CASES
 
+DISPATCH = {
+    "simp": ("automodsim.simp", "CPU SIMP baseline and mesh-refinement check"),
+    "codex-editor": ("automodsim.codex_editor", "External Codex CLI editing adapter"),
+}
 
-def evaluate_episode(problem,seed,budget,source,folder,deadline):
+
+def evaluate_episode(problem, seed, budget, source, folder, deadline):
     """Preserve partial trace and return an explicit outcome on timeout."""
-    error=None
+    error = None
     try:
-        best,trace=episode(problem,seed,budget,source,folder,deadline)
-    except (TimeoutError,subprocess.TimeoutExpired) as exc:
-        error=f"{type(exc).__name__}: {exc}"
-        path=folder/"trace.json"
-        trace=json.loads(path.read_text()) if path.is_file() else []
-        path=folder/"best.json"
-        best={"score":json.loads(path.read_text())["compliance"]} if path.is_file() else None
-    status=("partial" if best else "failed") if error else ("complete" if best else "failed")
-    return dict(status=status,compliance=best["score"] if best else None,
-                fem_calls=sum(r["fem_calls"] for r in trace),error=error)
+        best, trace = episode(problem, seed, budget, source, folder, deadline)
+    except (TimeoutError, subprocess.TimeoutExpired) as exc:
+        error = f"{type(exc).__name__}: {exc}"
+        path = folder / "trace.json"
+        trace = json.loads(path.read_text()) if path.is_file() else []
+        path = folder / "best.json"
+        best = {"score": json.loads(path.read_text())["compliance"]} if path.is_file() else None
+    status = ("partial" if best else "failed") if error else ("complete" if best else "failed")
+    return dict(
+        status=status,
+        compliance=best["score"] if best else None,
+        fem_calls=sum(r["fem_calls"] for r in trace),
+        error=error,
+    )
 
 
 def suite_status(rows):
-    if rows and all(r.get("score") is not None and r["completed"]==r["episodes"] for r in rows):
+    if rows and all(r.get("score") is not None and r["completed"] == r["episodes"] for r in rows):
         return "complete"
-    return "partial" if any(r.get("score") is not None or r.get("feasible_episodes",0)>0 for r in rows) else "failed"
+    return "partial" if any(r.get("score") is not None or r.get("feasible_episodes", 0) > 0 for r in rows) else "failed"
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    raw_args = list(sys.argv[1:] if argv is None else argv)
+    if raw_args and raw_args[0] in DISPATCH:
+        cmd = raw_args[0]
+        module_name, _ = DISPATCH[cmd]
+        prev_argv = sys.argv
+        sys.argv = [f"automodsim {cmd}", *raw_args[1:]]
+        try:
+            res = importlib.import_module(module_name).main()
+            return 0 if res is None else int(res)
+        finally:
+            sys.argv = prev_argv
     parser = argparse.ArgumentParser(prog="automodsim")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("prepare")
-    commands.add_parser("check-integrations")
+    rep = commands.add_parser("replay", help="Independently replay a saved binary geometry (.npz)")
+    rep.add_argument("case", choices=CASES)
+    rep.add_argument("npz", type=Path)
     for name in ("benchmark", "optimize", "generate", "research", "demo", "report", "validate"):
         sub = commands.add_parser(name)
         sub.add_argument(
@@ -56,11 +79,7 @@ def main() -> int:
             sub.add_argument("--strategy", choices=HYPOTHESES, default="random")
             sub.add_argument("--budget", type=int, default=5)
             sub.add_argument("--seed", type=int, default=11)
-        if name == "report":
-            sub.add_argument("--html", type=Path, help="Export recorded evidence as offline HTML")
-            sub.add_argument("--run", type=Path, action="append", help="Additional evidence roots; requires --html")
         if name in ("research", "demo"):
-            sub.add_argument("--config", type=Path, help="Versioned unified research configuration (JSON)")
             sub.add_argument(
                 "--agent", choices=("heuristic", "coding"), default="heuristic"
             )
@@ -85,20 +104,10 @@ def main() -> int:
     comp.add_argument("--seeds", nargs="+", type=int)
     comp.add_argument("--episode-seconds", type=int, default=120)
     comp.add_argument("--research-run", type=Path)
-    args = parser.parse_args()
-    if args.command in ("research", "demo") and args.config:
-        from .pipeline import run_config
-        legacy_flags = {"--agent","--iterations","--budget","--fem-budget","--seconds",
-                        "--experiment-seconds","--patience","--design","--agent-env","--agent-command"}
-        if any(token.split("=",1)[0] in legacy_flags for token in sys.argv[1:]):
-            parser.error("--config cannot be combined with legacy research options")
-        try:
-            result = run_config(args.config,args.out)
-        except (ValueError,OSError) as exc:
-            parser.error(str(exc))
-        print(json.dumps(result,indent=2))
-        return 0 if result["status"]=="complete" else 1
-    exit_code=0
+    for name, (_, desc) in DISPATCH.items():
+        commands.add_parser(name, help=desc, add_help=False)
+    args = parser.parse_args(raw_args)
+    exit_code = 0
     if args.command == "compare":
         from .comparison import compare
 
@@ -110,15 +119,14 @@ def main() -> int:
             )
         except (ValueError, OSError, KeyError) as exc:
             parser.error(str(exc))
-        status=suite_status(result)
-        save(args.out/"cli_status.json",dict(status=status))
-        exit_code=int(status!="complete")
+        status = suite_status(result)
+        save(args.out / "cli_status.json", dict(status=status))
+        exit_code = int(status != "complete")
     elif args.command == "prepare":
         result = [asdict(p) for p in CASES.values()]
-    elif args.command == "check-integrations":
-        from .optional import probe
-
-        result = probe()
+    elif args.command == "replay":
+        with np.load(args.npz, allow_pickle=False) as data:
+            result, _ = evaluate(CASES[args.case], data["mask"])
     elif args.command == "benchmark":
         p = CASES[args.case]
         result, fields = evaluate(p, p.domain())
@@ -129,21 +137,16 @@ def main() -> int:
         if args.budget < 1:
             parser.error("--budget must be positive")
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        result=evaluate_episode(
-            CASES[args.case],args.seed,args.budget,strategy_source(args.strategy),
-            args.out,time.monotonic()+240)
-        save(args.out/"summary.json",result)
-        exit_code=int(result["status"]!="complete")
+        result = evaluate_episode(
+            CASES[args.case], args.seed, args.budget, strategy_source(args.strategy),
+            args.out, time.monotonic() + 240,
+        )
+        save(args.out / "summary.json", result)
+        exit_code = int(result["status"] != "complete")
     elif args.command == "report":
-        if args.html:
-            from .dashboard import payload, render
-            roots = args.run or [args.out]
-            result = str(render(payload(roots),args.html))
-        else:
-            if args.run:
-                parser.error("--run requires --html")
-            from .report import render
-            result = render(args.out)
+        from .report import render
+
+        result = render(args.out)
     elif args.command == "validate":
         # Explicit final assessment only. Winner is frozen and development memory stays separate.
         config = json.loads((args.out / "config.json").read_text())
@@ -165,14 +168,19 @@ def main() -> int:
         dest.mkdir()
         results = []
         for name in ("bracket_3d", "multi_load"):
-            row=evaluate_episode(CASES[name],47,config["candidates_per_case"],
-                                 source,dest/name,time.monotonic()+120)
-            results.append(dict(case=name,seed=47,**row))
+            row = evaluate_episode(
+                CASES[name], 47, config["candidates_per_case"],
+                source, dest / name, time.monotonic() + 120,
+            )
+            results.append(dict(case=name, seed=47, **row))
         save(dest / "summary.json", results)
-        status="complete" if all(r["status"]=="complete" for r in results) else (
-            "partial" if any(r["compliance"] is not None for r in results) else "failed")
-        save(dest/"cli_status.json",dict(status=status))
-        exit_code=int(status!="complete")
+        status = (
+            "complete"
+            if all(r["status"] == "complete" for r in results)
+            else ("partial" if any(r["compliance"] is not None for r in results) else "failed")
+        )
+        save(dest / "cli_status.json", dict(status=status))
+        exit_code = int(status != "complete")
         result = results
     else:
         if (args.agent == "coding") != bool(args.agent_command):

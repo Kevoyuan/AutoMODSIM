@@ -21,7 +21,7 @@ Install and authenticate the Codex CLI separately. Check that `codex exec --help
 automodsim research --agent coding --iterations 3 --budget 5 --fem-budget 60 \
   --seconds 900 --experiment-seconds 300 \
   --agent-env HOME --agent-env CODEX_HOME \
-  --agent-command automodsim-codex-editor
+  --agent-command automodsim codex-editor
 ```
 
 If an API-key-based Codex setup requires an environment credential, explicitly add the **name**, e.g. `--agent-env CODEX_API_KEY`, before `--agent-command`. Never place a key in command arguments, configuration, or the repository. Only the editor gets explicitly forwarded environment values; the proposal worker does not. This does not isolate files or credentials accessible to the same OS user.

@@ -1,6 +1,7 @@
 """CPU SIMP + density filter + optimality criteria, with independent binary FEM."""
 import argparse
 from dataclasses import asdict,replace
+import heapq
 import json
 from pathlib import Path
 import time
@@ -14,8 +15,74 @@ from scipy.ndimage import convolve
 
 from .engine import save
 from .fem import operators,traction,evaluate
-from .native_3d import PROBLEM,connected_projection_3d
-from .problems import mesh
+from .problems import CASES,mesh,validate
+
+PROBLEM=replace(CASES["multi_load"],fraction=0.65)
+
+
+def connected_projection_3d(problem,density):
+    """Deterministic 6-neighbor path and density-ranked growth at exact volume."""
+    density=np.asarray(density,dtype=float)
+    domain,pads=problem.domain(),problem.pads()
+    if (domain.ndim!=3 or density.shape!=domain.shape or
+            not np.isfinite(density).all() or not domain.all()):
+        raise ValueError("expected finite rectangular 3D density")
+    target=int(domain.sum()*problem.fraction)
+    if target<int(pads.sum())+max(0,domain.shape[0]-2) or target>domain.sum():
+        raise ValueError("infeasible discrete volume budget")
+    priority=(density-density.min())/max(float(np.ptp(density)),1e-12)
+
+    def neighbors(p):
+        for axis in range(3):
+            for delta in (-1,1):
+                q=list(p)
+                q[axis]+=delta
+                q=tuple(q)
+                if all(0<=v<n for v,n in zip(q,domain.shape)):
+                    yield q
+
+    starts=[tuple(p) for p in np.argwhere(pads) if p[0]==0]
+    dist={p:0.0 for p in starts}
+    parent={}
+    queue=[(0.0,p) for p in starts]
+    heapq.heapify(queue)
+    end=None
+    while queue:
+        cost,p=heapq.heappop(queue)
+        if cost!=dist[p]:
+            continue
+        if p[0]==domain.shape[0]-1:
+            end=p
+            break
+        for q in neighbors(p):
+            new=cost+1.01-priority[q]
+            if new<dist.get(q,float("inf")):
+                dist[q],parent[q]=new,p
+                heapq.heappush(queue,(new,q))
+    if end is None:
+        raise ValueError("no connected pad path")
+    mask=pads.copy()
+    while end in parent:
+        mask[end]=True
+        end=parent[end]
+    count=int(mask.sum())
+    if count>target:
+        yz=min(np.ndindex(domain.shape[1:]),
+               key=lambda p:(-float(priority[1:-1,p[0],p[1]].sum()),p))
+        mask=pads.copy()
+        mask[:,yz[0],yz[1]]=True
+        count=int(mask.sum())
+        if count>target:
+            raise ValueError("volume cap cannot connect end pads")
+    while count<target:
+        frontier={q for p in map(tuple,np.argwhere(mask))
+                  for q in neighbors(p) if not mask[q]}
+        if not frontier:
+            raise ValueError("no growth frontier")
+        chosen=min(frontier,key=lambda p:(-priority[p],p))
+        mask[chosen]=True
+        count+=1
+    return validate(problem,mask)
 
 
 class SIMP:

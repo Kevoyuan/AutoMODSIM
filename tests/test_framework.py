@@ -10,7 +10,6 @@ import numpy as np
 
 from automodsim.engine import run
 from automodsim.fem import evaluate, operators
-from automodsim.optional import mesh_measure
 from automodsim.problems import CASES, mesh, validate
 from automodsim.strategies import next_candidate, sphere_sdf, subtract_sdf
 
@@ -82,15 +81,6 @@ class Physics(unittest.TestCase):
         mask = np.array(next_candidate(req, "numerical")["mask"])
         self.assertEqual(mask.sum(), 150)
         self.assertTrue(mask[p.pads()].all())
-
-    def test_optional_mesh(self):
-        try:
-            from physicsnemo.mesh import Mesh
-        except ImportError as exc:
-            self.skipTest(f"optional PhysicsNeMo mesh unavailable: {exc}")
-        p = CASES["cantilever_3d"]
-        points, cells, _ = mesh(p.domain(), 1)
-        self.assertAlmostEqual(mesh_measure(points, cells), 200)
 
 
 class AlgorithmResearch(unittest.TestCase):

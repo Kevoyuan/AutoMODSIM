@@ -1,3 +1,0 @@
-# CR-001: Volume-constrained projection
-
-The unconstrained density-preferred route can exceed a feasible discrete cap. Preserve that route whenever it fits; otherwise choose the highest summed interior priority among minimum-length straight axial columns, with deterministic lexicographic ties. This is a feasible fallback for the supported full rectangular domains, not an optimal budget-constrained path solver. The regression uses a 5×3×2 domain, 12 mandatory pad cells, and a 15-cell cap. Truly infeasible caps remain rejected. No change to FEM or archived results. The native projection source fingerprint changes; replay pre-patch archives at `v1.0.0-rc.1` rather than editing their hashes.

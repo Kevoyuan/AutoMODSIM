@@ -2,8 +2,7 @@ import tempfile
 from pathlib import Path
 import unittest
 import numpy as np
-from automodsim.simp import SIMP,optimize,convergence
-from automodsim.native_3d import PROBLEM
+from automodsim.simp import PROBLEM,SIMP,optimize,convergence
 from automodsim.fem import evaluate
 
 class SIMPTests(unittest.TestCase):
