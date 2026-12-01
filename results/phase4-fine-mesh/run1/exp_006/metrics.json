@@ -1,0 +1,40 @@
+{
+  "id": "exp_006",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Single-cell exchange favoring loaded bridges\n\nAt 75% volume, exp_003's step-4 batch raised compliance from 0.16150134\nto 0.17071998 in both 2D seeds and from 0.01602079 to 0.01667461 in\n3D seed 11. It lowered compliance from 0.01621123 to 0.01596385 in\n3D seed 29. Exp_005's axial face-count penalty left the best aggregate\nscore unchanged and raised both 2D step-4 results to 0.18145305.\nThese observations motivate testing a smaller move targeted at a vacancy\nwith loaded material on both sides. The traces give batch outcomes, so\nthey cannot identify which individual swaps helped.\n\nKeep exp_003 through step 3. From step 4, limit each proposal to one\nsuccessful exchange. Add a bonus to each vacancy's existing rank equal\nto 0.65 times the largest, across coordinate axes, of the smaller\nnormalized incumbent energy on the two opposite faces. Missing or\nzero-energy neighbors contribute zero. This favors filling a gap between\nloaded cells over extending a feature based on one hot neighbor. Retain\nthe section-aware removal ranking and connectivity checks.\n\nPredict 20 feasible proposals across the two development cases and seeds\n11 and 29 under the same five-proposal limit, and a normalized mean below\n1.444872855971495 by more than 1e-9. As a secondary check, predict a worst\nstep-4 compliance increase below exp_003's 5.71% relative to the preceding\nincumbent. Compare best compliance against 0.16150134092585297 for both\n2D seeds, 0.0160207941086628 for 3D seed 11, and 0.015963847348486996\nfor 3D seed 29. This tests the combined ranking and move-size change.\nThe controller evaluates compliance and applies the existing acceptance rule.",
+  "score": 1.4451400864399224,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16150134092585297,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16150134092585297,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015984918976475193,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016011938730659866,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 135,
+  "runtime_seconds": 57.976023708004504,
+  "error": null,
+  "timestamp": "2026-12-01T10:28:41.800810+00:00",
+  "source_sha256": "621df276fd46f155f4bd5fd9d46360d9b199a2006ca4fc5e1fff189b0c5bef17"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "exp_004",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Reinforce gaps with opposing loaded faces\n\nAt 75% volume, exp_000 lost five of 20 proposals to disconnected solids.\nIts fourth proposal (step 3) failed to improve the incumbent in all four\ndevelopment runs. Its best designs occurred at steps 0, 1, 2 and 4 across\nthose runs. Exp_001 produced 20 feasible designs and improved 3D seed 29\nfrom 0.030323 to 0.016392, but its normalized mean rose to 1.690389.\nExp_002 reached 2.367319 despite full feasibility. Exp_003 made zero FEM\ncalls because proposal construction raised a TypeError when coercing sample\nparameters to a dictionary. It provides no compliance evidence.\n\nRetain feasible random layouts on the original sampling steps. Repair invalid\nsamples by pruning the pad-bearing domain component, prioritizing removal\noutside the sample and preserving face connectivity after each deletion. On\nstep 3, use the incumbent's strain energy to rank voids that touch solid on\nopposing faces. The geometric mean of the opposing cells' energies favors\ngaps with substantial energy on both sides. Test filling up to 6% of the\ntarget volume with these cells, protecting their supporting faces and paying\nfor additions by removing low-energy boundary material at the same volume.\nUse the sampled proposal when a budget-feasible exchange is unavailable.\nThe opposing-face score is a geometric heuristic for load transfer.\n\nWith five proposals per case and seeds 11 and 29, predict 20 feasible\nproposals and a normalized mean below exp_000's 1.6142991568812968 by more\nthan 1e-9. Predict at least one proposal marked `opposing_face_exchange`\nimproves on the best feasible compliance from steps 0 through 2 of its run.\nIf no exchange runs, the mechanism prediction fails. Compare final case bests\nwith 0.192503024 for both 2D seeds and 0.015950268 and 0.017240158 for 3D\nseeds 11 and 29 respectively.",
+  "score": 1.611633364325373,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015828403292369973,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01724015812871304,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 75,
+  "runtime_seconds": 92.37487191602122,
+  "error": null,
+  "timestamp": "2026-12-01T10:27:31.576123+00:00",
+  "source_sha256": "e2cbda676f2015c5cf93d17eed2025a9ff22eff4d8caafa5d8e8244801e58689"
+}

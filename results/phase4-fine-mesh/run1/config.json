@@ -1,0 +1,63 @@
+{
+  "run_id": "0a0525ef482144f4b53b2ec8b58aac37",
+  "iterations": 16,
+  "candidates_per_case": 5,
+  "total_fem_budget": 350,
+  "seconds": 3600,
+  "experiment_seconds": 300,
+  "patience": 16,
+  "refinement": 2,
+  "seeds": [
+    11,
+    29
+  ],
+  "cases": [
+    {
+      "name": "cantilever_2d",
+      "shape": [
+        16,
+        6
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.75
+    },
+    {
+      "name": "cantilever_3d",
+      "shape": [
+        10,
+        5,
+        4
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.75
+    }
+  ],
+  "protected_sha256": {
+    "problems.py": "8e8a27c0ae3a8f1ba59f45430be6f2ea11e3852c37e1bfd596ce1d7b5132e3b9",
+    "fem.py": "06fb2c32a0c8dc23f40aae60940f17599b9d87646248af44f83609f6bd5f811e",
+    "engine.py": "1e5b4dc8e63803814c4508f096a8be8654595624d0cba585af4064ca6d3d67f0",
+    "strategies.py": "e71d26962b116e5bc413d3ba0be76ca4b8201ec779205f7191754a92bec7f558",
+    "cli.py": "7a1374858473b27cb2c5da7c9869e285433fc7306741fabd4382aa625ff79cf3",
+    "worker.py": "78d30dc0cbda7503b53e97445c9f430c2cc61f84fb71059a77785616f4b3eae8",
+    "comparison.py": "4cac62a45087836816e1e56e28de8281745d224c879f35d9a5590c1480b35dfb"
+  },
+  "agent": [
+    "/Volumes/SSD/Projects/Code/AutoMODSIM/.venv/bin/automodsim",
+    "codex-editor"
+  ],
+  "agent_env": [
+    "HOME",
+    "CODEX_HOME"
+  ],
+  "python": "3.12.13 (main, May 10 2026, 19:20:41) [Clang 22.1.3 ]",
+  "numpy": "1.26.4",
+  "scipy": "1.13.1"
+}

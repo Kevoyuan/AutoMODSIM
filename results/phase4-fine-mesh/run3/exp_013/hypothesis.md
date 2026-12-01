@@ -1,0 +1,7 @@
+# Hypothesis
+
+A coordinated, volume-neutral two-cell exchange at step 4 will lower the final best compliance of at least one 2D development seed below its exp_012 baseline (0.15495611 for seed 11 and 0.15435074 for seed 29, rounded). Compare using the full-precision values in the development evidence. Under the existing five-proposal limit, the controller should find a feasible result for both cantilevers and both seeds, with normalized mean best compliance below 1.4066259236499093.
+
+In exp_012, the step-3 single-cell exchange improved both 2D incumbents. The step-4 wider energy exchange reached 0.15495611 for seed 11, a small improvement from 0.15543885, and 0.16167717 for seed 29, above its incumbent of 0.15435074. All these proposals were feasible at 75% volume. This suggests testing a smaller move that can reinforce two adjacent cells together without thinning a span cut below two existing axial faces, or below one where only one existed.
+
+The step-4 2D proposal jointly ranks adjacent additions and donor pairs using the incumbent's normalized strain energy and the existing geometric prior. Each addition must have a surviving incumbent face neighbor. Donor pairs must preserve the span-cut floor and face connectivity. If no eligible pair has positive surrogate gain, return the incumbent. Record whether the pair was proposed for each seed and compare its controller-measured compliance with the incoming incumbent and the exp_012 final best.

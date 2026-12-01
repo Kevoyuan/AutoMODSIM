@@ -1,0 +1,40 @@
+{
+  "id": "exp_002",
+  "parent": "exp_001",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nKeeping the initial section carving and replacing later proposals with smaller, section-aware energy exchanges will yield a feasible result for every development case and seed and a normalized mean best compliance below 1.4193887662397036 under the existing proposal limits.\n\nIn exp_001, all 20 proposals were feasible at 75% volume. Both 3D seeds had their best compliance at step 0 (about 0.015975). The eight subsequent 3D proposals ranged from 0.016282 to 0.018453. In 2D, energy exchanges improved the initial compliance of about 0.166570 to 0.154770 and 0.157515 for seeds 11 and 29. These traces motivate preserving the initializer and testing whether more conservative exchanges retain the 2D gains while improving the 3D baseline.\n\nThe new exchange ranks material using incumbent cell energies, a span-weighted bending term that protects outer fibers, and the number of solid face neighbors. It estimates the energy of a void cell from adjacent solid, giving twice the weight to neighbors in the same cross-section. It proposes up to roughly 1.3\u20135.3% of the target cell count in additions across steps 1\u20134, then removes lower-ranked material while preserving pads and connectivity. The controller will compare proposal feasibility and best compliance on both development cases and seeds 11 and 29 against exp_001. The 3D diagnostic is whether either seed improves on its step-0 compliance.",
+  "score": 1.460045480644134,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16495338302976018,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16495338302976018,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01597528848143186,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015974793543745657,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 55,
+  "runtime_seconds": 62.83815670909826,
+  "error": null,
+  "timestamp": "2026-12-01T10:24:19.909222+00:00",
+  "source_sha256": "6a8a9cf942cbd81d711da3be016862d4f991d59cebcd86118d84ea6d116113d5"
+}

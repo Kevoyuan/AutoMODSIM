@@ -1,0 +1,40 @@
+{
+  "id": "exp_014",
+  "parent": "exp_011",
+  "strategy": "external",
+  "hypothesis": "# Diversify removal sites in the final 3D exchange search\n\nAt 75% volume, exp_011's step-4 proposal reduced 3D compliance from\n0.01602079 to 0.01585562 for seed 11 and from 0.01621123 to 0.01590796\nfor seed 29. Stress p95 rose from 4.4476 to 4.4704 MPa and from 4.4288\nto 4.4552 MPa, respectively. Exp_012 and exp_013 changed the scoring terms\nand reproduced the recorded final metrics. These proposal measurements\nmotivate testing search coverage and cannot identify the effect of any\nindividual exchange.\n\nI hypothesize that including first exchanges with distinct removal sites\nwill improve final 3D compliance for at least one seed. Two first moves\ncan fill the same vacancy while leaving different axial faces and different\npaths available for the second exchange. Starting at step 4, take the\nunion of the eight highest-ranked connected first moves with distinct\naddition sites and the eight with distinct removal sites. Evaluate the\nbest connected second exchange from each intermediate layout and select\nthe pair with the lowest existing summed score. The added search uses\nonly the request's data and geometric proxies. The change applies to\n3D refinement from step 4 onward.\n\nTest against exp_011 under the same five proposals per run on both\ndevelopment cases and seeds 11 and 29. Predict 20 feasible proposals,\nat least one lower 3D step-4 compliance, and a normalized mean below\n1.438109222182716 by more than 1e-9. Compare step-4 compliance and stress\np95 by seed using the controller's full-precision values. The 2D reference\nbest is 0.16108351936156276 for both seeds.",
+  "score": 1.438109222182716,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16108351936156276,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16108351936156276,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015855616757696013,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015907964248184227,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 295,
+  "runtime_seconds": 56.062339834054,
+  "error": null,
+  "timestamp": "2026-12-01T10:36:56.474756+00:00",
+  "source_sha256": "f8abf2f7e7579455e1a93f4f33e78c2a6ed924989029402ccf51d2da727cf22d"
+}

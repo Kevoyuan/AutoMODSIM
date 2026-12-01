@@ -1,0 +1,40 @@
+{
+  "id": "exp_012",
+  "parent": "exp_008",
+  "strategy": "external",
+  "hypothesis": "# Protect locally connected load paths in the final 3D exchange\n\nAt 75% volume, exp_008's final 3D proposal reduced seed 11 compliance\nfrom 0.015828403 to 0.015828086 and seed 29 from 0.016473987 to\n0.016246359. The two-cell receiver patches in exp_010 improved seed 11\nto 0.015817956 but yielded a worse seed 29 run best of 0.016363305.\nThe receiver-side bypass bonus in exp_011 gave the same run bests as\nexp_008. Test whether donor selection limits further improvement.\n\nAt step 4 in 3D, double the existing removal cost if deleting a donor\nwould separate its current occupied face neighbors in the graph of\ntwo-face detours around it. Join two neighbors in this graph when they\nshare an occupied face neighbor other than the donor. Recheck occupancy\nafter each swap. A donor can pass the global connectivity check while\nits neighbors have to take a longer route around the deletion. The cost\npenalty tests whether preserving short local paths improves compliance.\nUse the existing receiver ranking, swap count and global feasibility\nchecks.\n\nWith five proposals per run on both development cases and seeds 11 and\n29, predict 20 feasible proposals, a final 3D proposal beating its\nexp_008 counterpart for at least one seed, and a normalized mean below\n1.5597641324075944 by more than 1e-9. Compare final 3D proposal scores and\nrun bests for both seeds to detect a tradeoff. The controller measures\ncompliance.",
+  "score": 1.5597641324075944,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17944656342997428,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01582808610610444,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016246359021734894,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 235,
+  "runtime_seconds": 66.67713983310387,
+  "error": null,
+  "timestamp": "2026-12-01T10:36:33.295328+00:00",
+  "source_sha256": "717556baeab1c6375ca7d523da5944de506f13323b71b775d8c8c6ed5d0cd68b"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "exp_003",
+  "parent": "exp_001",
+  "strategy": "external",
+  "hypothesis": "# Protect spanwise bending stiffness during energy-guided exchanges\n\nAt 75% volume, exp_001's step-2 2D proposal increased compliance from\n0.172625 to 0.248387 for seed 29. Exp_002's spatial filtering and smaller\nbatches pushed both 2D step-2 proposals from 0.186709 to 0.276127 and raised\n95th-percentile stress from 24.070 to 29.824 MPa. Exp_002 improved the 3D\nseed-29 best from 0.016236 to 0.015997, while its normalized mean rose from\n1.475043559 to 1.546827654. These measurements motivate testing whether\nprotecting section stiffness reduces the 2D regressions. The metrics alone\ndo not establish which cells caused them.\n\nPreserve the accepted initial carve and first refinement. From step 2,\nkeep the incumbent-energy addition ranking and exchange sizes. After each\ntentative addition, re-rank occupied removal candidates using the existing\nscore plus a penalty proportional to the increase in squared cantilever\nmoment divided by the section's centroidal second moment of area. Normalize\nthe increase by the mean section cost of the incumbent. Update section\nmoments after each accepted exchange, so an addition can offset the effect\nof a removal in the same section. This beam proxy uses unit cell geometry and takes\naxis 1 as the section depth for bending under the transverse load. The connectivity and mandatory-pad checks still govern\neach exchange.\n\nOn the same five proposals per run, predict 20 feasible proposals and a\nnormalized mean below 1.4750435591349589 by more than 1e-9. As a secondary\ntest, predict the worst 2D step-2 increase over the preceding incumbent\nwill be smaller than exp_001's 43.9%. Compare best compliance to\n0.16717878767410188 for both 2D seeds, 0.015930683080121435 for 3D seed 11\nand 0.016235604098185114 for 3D seed 29. The controller measures compliance\nand applies the existing acceptance rule.",
+  "score": 1.444872855971495,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16150134092585297,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16150134092585297,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.0160207941086628,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015963847348486996,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 75,
+  "runtime_seconds": 63.337740916991606,
+  "error": null,
+  "timestamp": "2026-12-01T10:25:17.335898+00:00",
+  "source_sha256": "c6de14b57332914639528387260560eb52a67d7d78c88584b244666e67ee0360"
+}

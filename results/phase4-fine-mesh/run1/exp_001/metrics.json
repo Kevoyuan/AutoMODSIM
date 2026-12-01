@@ -1,0 +1,40 @@
+{
+  "id": "exp_001",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Connectivity-preserving carving and energy-guided exchanges\n\nThe random baseline lost five of 20 proposals to disconnected solids, including two in each 2D run. At the same 0.75 volume fraction, feasible 2D proposals ranged from 0.192503 to 0.439896 in compliance, and feasible 3D proposals ranged from 0.015950 to 0.037099. These spreads motivate changing where material is placed as well as preventing lost proposals.\n\nCarve low-priority material from the pad-containing component while checking face connectivity after each deletion. The initial ranking retains material farther from the bending neutral axis, emphasizes the mounting end, and favors a central web in 3D or a diagonal link in 2D. Once the controller supplies positive incumbent cell energies, exchange a small fraction of low-ranked occupied cells for adjacent vacant cells ranked by neighboring energy and beam geometry. Neighboring energy is a heuristic for placing new material.\n\nUnder the same proposal limits on both development cases and seeds 11 and 29, predict zero disconnected proposals, a feasible best result in all four runs, and a normalized mean score below 1.6142991568812968 by more than 1e-9. Compare per-run best compliance against 0.1925030242 for both 2D seeds and 0.0159502681 and 0.0172401581 for 3D seeds 11 and 29, respectively. Leave compliance evaluation to the controller.",
+  "score": 1.4750435591349589,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16717878767410188,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16717878767410188,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015930683080121435,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016235604098185114,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 35,
+  "runtime_seconds": 70.25663937500212,
+  "error": null,
+  "timestamp": "2026-12-01T10:23:17.339374+00:00",
+  "source_sha256": "5e4147a6b4aeabd9af1558b9aa90c0c21f4f78664596efea8a5fb1f93cd6c62b"
+}

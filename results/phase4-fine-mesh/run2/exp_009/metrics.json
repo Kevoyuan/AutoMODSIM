@@ -1,0 +1,40 @@
+{
+  "id": "exp_009",
+  "parent": "exp_008",
+  "strategy": "external",
+  "hypothesis": "# Use failed third samples to test loaded corner reinforcement\n\nIn exp_008, the repaired third proposals for seed 29 used 75% volume and\nscored 0.575080755 in 2D and 0.069382166 in 3D. Their preceding incumbents\nscored 0.192503024 and 0.017240158, respectively. The fourth proposals\nthen improved both incumbents to 0.179446563 and 0.016473987. Those results\nmotivate using the third slot for a small incumbent refinement when its\nsample would need repair.\n\nAt step 2, replace an invalid sample when usable incumbent energies support\na positive-margin exchange. Fill one void at an inside corner, ranked by\nthe strongest perpendicular pair of occupied faces using median-scaled,\ncompressed energies. At the volume cap, remove a non-pad boundary cell\noutside the receiver's supports, charging for its own energy and the\nenergy of its occupied neighbors. Select the connected exchange with the\nlargest gain minus cost. This tests whether adding material across a loaded\ncorner can improve the incumbent with a one-cell change. Subsequent\nproposals use whichever incumbent the controller retains.\n\nWith the same five proposals per run on both cases and seeds 11 and 29,\npredict 20 feasible proposals, at least one seed-29 step-2 proposal marked\n`loaded_corner_fill` that beats its preceding incumbent, and a normalized\nmean below exp_008's 1.5597641324075944 by more than 1e-9. Compare the third\nproposals to their exp_008 counterparts and compare all four final bests\nto detect any downstream regression. The controller measures compliance.",
+  "score": 1.572323747002066,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.1821141115561789,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01582808610610444,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01653916986533223,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 175,
+  "runtime_seconds": 57.77213766600471,
+  "error": null,
+  "timestamp": "2026-12-01T10:33:01.800598+00:00",
+  "source_sha256": "8a5951e1405afb37e2b6e5e5940b92b3e8dd5c3300bc60f4942334f3ae0150eb"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "exp_005",
+  "parent": "exp_004",
+  "strategy": "external",
+  "hypothesis": "# Reconnect sampled components before trimming\n\nExp_004 produced 20 feasible proposals and a normalized mean of\n1.611633364325373. Its disconnected samples repaired by pruning the full\ndomain were weak. In 2D seed 11, repaired steps 0 and 1 scored 1.436503 and\n1.426524 versus the run's best of 0.192503. The repaired 3D seed 29 step 2\nscored 0.069382 versus the run's best of 0.017240, all at the same volume\nfraction of 0.75. Pad connectivity alone permits layouts with high compliance.\n\nTest whether joining sampled components with paths that minimize the number\nof added cells retains more of the sampled geometry and improves compliance.\nStart in the pad-bearing domain component and repeatedly connect the nearest\nremaining sampled or pad component, charging one for each unsampled cell on\nthe path. Trim the connected result to budget, protecting pads and checking\nconnectivity after each removal. Prefer sampled cells and locations with\nsampled neighbors. When room remains, grow from the solid boundary, favoring\nshared faces. Keep the existing feasible samples and step-3 energy exchange\nlogic. Any change in the best design may change the input to that exchange.\n\nWith the same five proposals per run on both cases and seeds 11 and 29,\npredict 20 feasible proposals and lower compliance on at least four of the\nfive steps repaired in exp_004. Compare those steps individually. Also predict\nthat at least one repair beats its exp_004 run best and that the normalized\nmean falls below 1.611633364325373 by more than 1e-9. Compare the four final\nbests against 0.1925030241771265 for both 2D seeds, 0.015828403292369973 for\n3D seed 11, and 0.01724015812871304 for 3D seed 29.",
+  "score": 1.611633364325373,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015828403292369973,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01724015812871304,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 95,
+  "runtime_seconds": 79.89462158293463,
+  "error": null,
+  "timestamp": "2026-12-01T10:28:51.478706+00:00",
+  "source_sha256": "5f7bc32720296af692e9bfab4a95891bd37796c92863501c7ac52da2d4f25d11"
+}

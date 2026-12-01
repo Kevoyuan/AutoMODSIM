@@ -1,0 +1,40 @@
+{
+  "id": "exp_012",
+  "parent": "exp_011",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nAt step 4, extending one axial fiber with two consecutive cells supported by\nthe surrounding solid will lower compliance below the incoming incumbent for\nat least one of the two 3D development seeds. Under the existing proposal\nlimits, both cantilevers and seeds 11 and 29 must yield feasible best results,\nand normalized mean best compliance must improve by more than 1e-9 from\nexp_011's 1.4071363701307722.\n\nIn exp_011, all 20 proposals were feasible at 75% volume. The 3D step-3\nsingle-gap bridges lowered compliance from 0.015975288 and 0.015974794 to\n0.015847990 and 0.015856038 for seeds 11 and 29. The broad step-4 exchanges\nthen scored 0.019446355 and 0.020507406. The single-cell axial-contact and\nshared-face stiffness trials in exp_007 and exp_009 reproduced both incoming\nincumbent scores. A two-cell addition can create a spanwise face between two\nnew cells that is unavailable to a single-cell exchange.\n\nConsider consecutive axial void pairs with at least one occupied axial end\nand an incumbent face contact at each new cell. Rank pairs by the number and\nincumbent strain energy of their axial ends plus the geometric prior. Fund\none pair from low-energy donors, penalizing lost axial faces and protecting\nthe new pair's existing contacts. Check face connectivity after each removal\nand use the incumbent if no pair can be funded within the target. Compare\nstep-4 compliance with the incoming 3D best scores and use the returned\nmethod to distinguish an exercised exchange from an incumbent fallback.",
+  "score": 1.4066259246499093,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1549561081930137,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15435073831059948,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.0158405316670108,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015840161278378527,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 255,
+  "runtime_seconds": 51.75293562503066,
+  "error": null,
+  "timestamp": "2026-12-01T10:34:38.714227+00:00",
+  "source_sha256": "8f4d53c39e516c57b941a4b34c637e7dc21b99f3c19bf4985bc27fcbaf28d5cd"
+}

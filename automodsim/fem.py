@@ -1,5 +1,6 @@
 """P1 simplex elasticity with eliminated void, exact element stiffness and face tractions."""
 
+from dataclasses import replace
 from itertools import combinations
 from math import factorial
 import warnings
@@ -56,17 +57,38 @@ def traction(points, cells, force, axis):
     return (rhs * force / area).ravel()
 
 
-def evaluate(problem: Problem, candidate) -> tuple:
+def evaluate(problem: Problem, candidate, *, refinement: int = 1) -> tuple:
+    if type(refinement) is not int or not 1 <= refinement <= 3:
+        raise ValueError("refinement must be 1, 2, or 3")
     mask = validate(problem, candidate)
-    points, cells, owners = mesh(mask, problem.spacing)
     fraction = mask.sum() / problem.domain().sum()
-    metrics, fields, energy = solve_mesh(problem, points, cells, fraction=fraction)
-    fields.update(
-        owners=owners, mask=mask,
-        cell_energy=np.bincount(
-            owners, weights=energy.mean(axis=1), minlength=mask.size
-        ).reshape(mask.shape),
+    if refinement > 1:
+        solve_mask = mask
+        for axis in range(mask.ndim):
+            solve_mask = np.repeat(solve_mask, refinement, axis=axis)
+        solve_problem = replace(
+            problem,
+            shape=tuple(n * refinement for n in problem.shape),
+            spacing=problem.spacing / refinement,
+        )
+    else:
+        solve_mask, solve_problem = mask, problem
+    points, cells, owners = mesh(solve_mask, solve_problem.spacing)
+    metrics, fields, energy = solve_mesh(
+        solve_problem, points, cells, fraction=fraction
     )
+    metrics["refinement"] = refinement
+    fine_energy = np.bincount(
+        owners, weights=energy.mean(axis=1), minlength=solve_mask.size
+    ).reshape(solve_mask.shape)
+    if refinement > 1:
+        split_shape = tuple(v for n in mask.shape for v in (n, refinement))
+        cell_energy = fine_energy.reshape(split_shape).sum(
+            axis=tuple(range(1, 2 * mask.ndim, 2))
+        )
+    else:
+        cell_energy = fine_energy
+    fields.update(owners=owners, mask=mask, cell_energy=cell_energy)
     return metrics, fields
 
 

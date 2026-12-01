@@ -1,0 +1,40 @@
+{
+  "id": "exp_014",
+  "parent": "exp_012",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nReplacing the step-2 broad exchange in 3D with a donor-priced repair of a\none- or two-cell axial gap will reduce step-2 compliance below its incoming\nincumbent for at least one development seed. Under the existing five-proposal\nlimit, the normalized mean best compliance should improve by more than\n1e-9 from exp_012's 1.4066259246499093, with a feasible best result for each\ndevelopment cantilever and seed (11 and 29).\n\nIn exp_012, the 3D step-2 proposals scored 0.017319521 and 0.016947412 at\n75% volume against incoming best scores of 0.015975288 and 0.015974794.\nThe step-3 axial gap fills reduced these best scores to 0.015847990 and\n0.015856037. Step 4 then reached 0.015840532 and 0.015840161. This suggests\nusing the step-2 slot to test a complete local load path with its removal\ncost accounted for. The final comparison captures any downstream effect on\nthe step-3 bridge and step-4 pair extension.\n\nEnumerate gaps of one or two consecutive void cells bracketed by occupied\ncells on the span axis. Estimate the benefit from the number of restored\naxial faces, the weaker endpoint's normalized energy and the added cells'\ngeometric priorities. Fund each repair with low-cost donors, charging for\nenergy, geometric priority and lost axial faces. Protect the endpoints and\npads, and check connectivity after each removal. Propose the repair with the\nhighest positive net gain, or return the incumbent if none qualifies.\nRecord whether a repair was proposed and compare its step-2 compliance with\nthe incoming incumbent. Use the controller's existing feasibility and\nnormalized mean criteria for the final comparison.",
+  "score": 1.4066340269012403,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1549561081930137,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15435073831059948,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.0158405316670108,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.0158405316670108,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 295,
+  "runtime_seconds": 65.4630905840313,
+  "error": null,
+  "timestamp": "2026-12-01T10:36:47.735983+00:00",
+  "source_sha256": "f75adedad71d47a01eb37f725c0d2e3a7608070fc370b4f03fa7808417826d77"
+}

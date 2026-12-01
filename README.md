@@ -63,6 +63,7 @@ A 20-round unattended Codex study started from the `random` heuristic under the 
 - **Development loop**: Codex completed all 20 revisions; 7 edits were retained and the development score fell by 6.89%.
 - **Fine-mesh transfer**: On the 3D fine-mesh benchmark, the frozen policy's advantage over SIMP narrowed from 37.16% at 10 allowed solves to 0.09% at 100, and the original `random` heuristic achieved lower fine-mesh compliance at all four budgets. See [results/autonomous-study/README.md](results/autonomous-study/README.md).
 - **Phase 3 replication**: Three independent Codex trajectories achieved 8.10%–10.38% development gains, yet on blind half-spacing fine-mesh evaluation all three trailed the initial heuristic on Case A (+0.52% to +0.80%) and varied on Case B (-5.97% to +1.67%). See [results/phase3-replication/README.md](results/phase3-replication/README.md).
+- **Phase 4 fine-mesh evaluator (`--refinement 2`) & converged SIMP**: Switching development evaluation to 0.5 mm fixed the coarse-grid ranking inversion and eliminated the Case A degradation for two of three runs (`-0.00%`, `-0.04%`, `+0.26%` vs `initial`), with all three improving Case B (`-0.40%` to `-5.75%`); however, converged SIMP (`simp-100`) still reached `-11.60%` on Case B (`+11.83%` on Case A). See [results/phase4-fine-mesh/README.md](results/phase4-fine-mesh/README.md).
 
 ## Scope and archive
 

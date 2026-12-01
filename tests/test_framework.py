@@ -60,6 +60,28 @@ class Physics(unittest.TestCase):
             self.assertGreater(values[1], values[0])
             self.assertTrue(0 < values[2] - values[1] < values[1] - values[0])
 
+    def test_refined_evaluate_preserves_shape_and_energy(self):
+        p = CASES["cantilever_3d"]
+        mask = np.array(
+            next_candidate(
+                dict(step=0, seed=11, domain=p.domain(), pads=p.pads(), target=150, best=None),
+                "numerical",
+            )["mask"]
+        )
+        refined = replace(p, shape=tuple(n * 2 for n in p.shape), spacing=p.spacing / 2)
+        expected, _ = evaluate(refined, np.repeat(np.repeat(np.repeat(mask, 2, 0), 2, 1), 2, 2))
+        metrics, fields = evaluate(p, mask, refinement=2)
+        self.assertAlmostEqual(metrics["compliance"], expected["compliance"], places=10)
+        self.assertAlmostEqual(metrics["volume_mm3"], expected["volume_mm3"], places=10)
+        self.assertEqual(metrics["refinement"], 2)
+        self.assertEqual(fields["mask"].shape, p.shape)
+        self.assertEqual(fields["cell_energy"].shape, p.shape)
+        self.assertAlmostEqual(
+            float(fields["cell_energy"].sum()),
+            float(np.mean(metrics["strain_energy_Nmm"])),
+            places=8,
+        )
+
     def test_invalid(self):
         p = CASES["cantilever_3d"]
         for index in (0, 3):

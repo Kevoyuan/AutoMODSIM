@@ -21,11 +21,12 @@ DISPATCH = {
 }
 
 
-def evaluate_episode(problem, seed, budget, source, folder, deadline):
+def evaluate_episode(problem, seed, budget, source, folder, deadline, *, refinement=1):
     """Preserve partial trace and return an explicit outcome on timeout."""
     error = None
     try:
-        best, trace = episode(problem, seed, budget, source, folder, deadline)
+        kwargs = {"refinement": refinement} if refinement != 1 else {}
+        best, trace = episode(problem, seed, budget, source, folder, deadline, **kwargs)
     except (TimeoutError, subprocess.TimeoutExpired) as exc:
         error = f"{type(exc).__name__}: {exc}"
         path = folder / "trace.json"
@@ -65,6 +66,7 @@ def main(argv=None) -> int:
     rep = commands.add_parser("replay", help="Independently replay a saved binary geometry (.npz)")
     rep.add_argument("case", choices=CASES)
     rep.add_argument("npz", type=Path)
+    rep.add_argument("--refinement", type=int, choices=(1, 2, 3), default=1)
     for name in ("benchmark", "optimize", "generate", "research", "demo", "report", "validate"):
         sub = commands.add_parser(name)
         sub.add_argument(
@@ -79,6 +81,7 @@ def main(argv=None) -> int:
             sub.add_argument("--strategy", choices=HYPOTHESES, default="random")
             sub.add_argument("--budget", type=int, default=5)
             sub.add_argument("--seed", type=int, default=11)
+            sub.add_argument("--refinement", type=int, choices=(1, 2, 3), default=1)
         if name in ("research", "demo"):
             sub.add_argument(
                 "--agent", choices=("heuristic", "coding"), default="heuristic"
@@ -89,6 +92,7 @@ def main(argv=None) -> int:
             sub.add_argument("--seconds", type=int, default=240)
             sub.add_argument("--experiment-seconds", type=int, default=90)
             sub.add_argument("--patience", type=int, default=5)
+            sub.add_argument("--refinement", type=int, choices=(1, 2, 3), default=1)
             sub.add_argument("--design", type=Path)
             sub.add_argument(
                 "--agent-env", action="append", default=[], metavar="NAME",
@@ -103,6 +107,7 @@ def main(argv=None) -> int:
     comp.add_argument("--max-proposals", type=int, default=25)
     comp.add_argument("--seeds", nargs="+", type=int)
     comp.add_argument("--episode-seconds", type=int, default=120)
+    comp.add_argument("--refinement", type=int, choices=(1, 2, 3), default=1)
     comp.add_argument("--research-run", type=Path)
     for name, (_, desc) in DISPATCH.items():
         commands.add_parser(name, help=desc, add_help=False)
@@ -116,6 +121,7 @@ def main(argv=None) -> int:
                 args.out, suite=args.suite, mode=args.mode, budget=args.budget,
                 proposal_cap=args.max_proposals, seeds=args.seeds,
                 seconds=args.episode_seconds, research_run=args.research_run,
+                refinement=args.refinement,
             )
         except (ValueError, OSError, KeyError) as exc:
             parser.error(str(exc))
@@ -126,7 +132,7 @@ def main(argv=None) -> int:
         result = [asdict(p) for p in CASES.values()]
     elif args.command == "replay":
         with np.load(args.npz, allow_pickle=False) as data:
-            result, _ = evaluate(CASES[args.case], data["mask"])
+            result, _ = evaluate(CASES[args.case], data["mask"], refinement=args.refinement)
     elif args.command == "benchmark":
         p = CASES[args.case]
         result, fields = evaluate(p, p.domain())
@@ -139,7 +145,7 @@ def main(argv=None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         result = evaluate_episode(
             CASES[args.case], args.seed, args.budget, strategy_source(args.strategy),
-            args.out, time.monotonic() + 240,
+            args.out, time.monotonic() + 240, refinement=args.refinement,
         )
         save(args.out / "summary.json", result)
         exit_code = int(result["status"] != "complete")
@@ -171,6 +177,7 @@ def main(argv=None) -> int:
             row = evaluate_episode(
                 CASES[name], 47, config["candidates_per_case"],
                 source, dest / name, time.monotonic() + 120,
+                refinement=config.get("refinement", 1),
             )
             results.append(dict(case=name, seed=47, **row))
         save(dest / "summary.json", results)
@@ -202,6 +209,7 @@ def main(argv=None) -> int:
             initial,
             args.experiment_seconds,
             agent_env=args.agent_env,
+            refinement=args.refinement,
         )
         if args.command == "demo" and result["status"] == "complete":
             try:

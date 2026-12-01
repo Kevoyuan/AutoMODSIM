@@ -1,0 +1,40 @@
+{
+  "id": "exp_002",
+  "parent": "exp_001",
+  "strategy": "external",
+  "hypothesis": "# Spatially filtered energy exchanges\n\nThe accepted experiment (exp_001) produced 20 feasible proposals at 75% volume. Both 2D seeds reached a best compliance of 0.167179, but their step-2 proposals regressed from 0.172625 to 0.182341 (seed 11) and 0.248387 (seed 29). The 3D runs also regressed on individual proposals, from 0.015931 to 0.016349 at step 4 for seed 11 and from 0.016550 to 0.017479 at step 2 for seed 29.\n\nThe accepted exchange ranks each vacancy using its hottest occupied neighbor. I hypothesize that a shared spatial filter with energies clipped at the incumbent's 90th percentile will favor vacancies supported by several energetic neighbors and preserve highly loaded regions during removal. The filter weights face neighbors by inverse cell spacing and assigns zero sensitivity to void cells. This is a placement heuristic. Exchanging 1.5\u20134% of the target volume per proposal, with a smaller move after the largest batch, should reduce the size of disruptive updates. The initial carve is retained.\n\nWith the same five proposals per run on both development cases and seeds 11 and 29, predict 20 feasible proposals, a normalized mean below 1.4750435591349589 by more than 1e-9, and a smaller worst 2D compliance increase relative to the preceding incumbent than the observed 43.9% across refinement proposals. Compare best compliance against 0.16717878767410188 for both 2D seeds, 0.015930683080121435 for 3D seed 11 and 0.016235604098185114 for 3D seed 29. The controller measures compliance and applies the existing acceptance rule.",
+  "score": 1.5468276540049206,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1838145375513317,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.1838145375513317,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01594203967504724,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01599670263615796,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 55,
+  "runtime_seconds": 56.646827832912095,
+  "error": null,
+  "timestamp": "2026-12-01T10:24:13.992521+00:00",
+  "source_sha256": "ec9f6375766f9f21e2f2fe67cddd6a787ddd180c2a3d1ae0bf3e9b34a01e0b95"
+}

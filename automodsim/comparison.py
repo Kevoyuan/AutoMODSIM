@@ -49,7 +49,7 @@ def frozen_source(run_dir):
 
 
 def comparison_row(problem, case_id, seed, mode, strategy, source, target,
-                   proposal_cap, folder, seconds):
+                   proposal_cap, folder, seconds, *, refinement=1):
     proposals = target if mode == "proposals" else proposal_cap
     fem_limit = target if mode == "fem" else None
     start = time.monotonic()
@@ -57,7 +57,7 @@ def comparison_row(problem, case_id, seed, mode, strategy, source, target,
     try:
         _, trace = episode(
             problem, seed, proposals, source, folder, start + seconds,
-            fem_limit=fem_limit,
+            fem_limit=fem_limit, refinement=refinement,
         )
     except (TimeoutError, subprocess.TimeoutExpired) as exc:
         error = type(exc).__name__ + ": " + str(exc)
@@ -103,7 +103,7 @@ def summarize(rows, modes, strategies):
 
 
 def compare(out, *, suite="heldout", mode="both", budget=5, proposal_cap=25,
-            seeds=None, seconds=120, research_run=None):
+            seeds=None, seconds=120, research_run=None, refinement=1):
     """Run all fixed baselines and optionally a verified frozen research winner."""
     if min(budget, proposal_cap, seconds) < 1 or proposal_cap < budget:
         raise ValueError("positive budgets required; proposal cap must be >= budget")
@@ -124,7 +124,7 @@ def compare(out, *, suite="heldout", mode="both", budget=5, proposal_cap=25,
     out.mkdir(parents=True, exist_ok=False)
     save(out / "config.json", dict(
         suite=suite, modes=modes, budget=budget, proposal_cap=proposal_cap,
-        seconds_per_episode=seconds, seeds=seeds,
+        seconds_per_episode=seconds, seeds=seeds, refinement=refinement,
         cases={key: asdict(value) for key, value in cases.items()},
         protected_sha256=protected,
         strategy_sha256={k: hashlib.sha256(v.encode()).hexdigest() for k, v in sources.items()},
@@ -143,6 +143,7 @@ def compare(out, *, suite="heldout", mode="both", budget=5, proposal_cap=25,
                     row = comparison_row(
                         problem, case_id, seed, budget_mode, name, source, budget,
                         proposal_cap, parent / f"{case_id}_{seed}", seconds,
+                        refinement=refinement,
                     )
                     rows.append(row)
                     save(out / "episodes.json", rows)

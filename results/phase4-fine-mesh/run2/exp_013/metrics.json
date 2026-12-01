@@ -1,0 +1,40 @@
+{
+  "id": "exp_013",
+  "parent": "exp_008",
+  "strategy": "external",
+  "hypothesis": "# Extend supported reinforcement across successive swaps\n\nIn accepted exp_008, the fifth 3D proposal at 75% volume lowered compliance\nfrom 0.015828403 to 0.015828086 for seed 11 and from 0.016473987 to\n0.016246359 for seed 29. Exp_010's mandatory two-cell receiver patches\nimproved seed 11 to 0.015817956, while seed 29's final best rose to\n0.016363305. Its normalized mean increased to 1.56210073005311.\nThese results motivate testing adjacent additions when each cell earns\nits own reinforcement score from the incumbent.\n\nIn the fifth 3D proposal, keep the first swap ranking from exp_008. After\neach addition, record its base reinforcement score from the smoothed\nenergies on its occupied incumbent faces. Give later eligible receivers\na bonus equal to half the smaller of their own base score and the\nstrongest face-adjacent addition's base score. Each receiver still needs\ntwo surviving incumbent faces and must pass the existing donor and\nconnectivity checks. The bonus lets a supported patch emerge over\nsuccessive swaps.\n\nTest against exp_008 on both development cases and seeds 11 and 29 with\nthe same controller budgets. Predict a normalized mean improvement\ngreater than 1e-9 from 1.5597641324075944, with feasible results in all\nfour runs. Compare the final 3D compliance for each seed against its\nexp_008 value and the final masks against the accepted proposals to\ncheck whether the bonus changed the exchange sequence.",
+  "score": 1.5597710708571528,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17944656342997428,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015828403292369973,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016246359021734894,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 255,
+  "runtime_seconds": 56.39814891596325,
+  "error": null,
+  "timestamp": "2026-12-01T10:37:29.698397+00:00",
+  "source_sha256": "68393759821e4385bd54b05078fe4bc03961a2569144f46c510b42f2901b4218"
+}

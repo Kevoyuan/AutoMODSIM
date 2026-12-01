@@ -1,0 +1,40 @@
+{
+  "id": "exp_005",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Protect axial face overlap in late exchanges\n\nAt 75% volume, exp_003's step-4 proposal raised compliance from 0.16150134\nto 0.17071998 in both 2D runs and from 0.01602079 to 0.01667461 in 3D seed\n11. It improved 3D seed 29 from 0.01621123 to 0.01596385. Exp_004's joint\nranking by section inertia reproduced the three regressions and reached\n0.01604085 in 3D seed 29. Section inertia measures material within each\nstation. A narrow overlap between adjacent stations can still concentrate\nload transfer even when both stations have high inertia. The recorded\nmetrics motivate testing this mechanism.\n\nStarting at step 4, add a removal penalty based on the increase in\n`1 / (1 + n)` across the axial cuts affected by a deletion, where `n` is\nthe occupied face count across a cut. Normalize by the mean cost across\noccupied cuts in the incumbent and weight the penalty by 0.35. Apply it\nafter each tentative addition and update the counts as exchanges proceed.\nThis favors preserving material at narrow cuts and lets an addition across\nthe same cut compensate for a removal. Keep the earlier proposals, addition\nranking and batch sizes from exp_003.\n\nWith the same five proposals per run on both development cases and seeds\n11 and 29, predict 20 feasible proposals and a normalized mean below\n1.444872855971495 by more than 1e-9. As a secondary check, predict that the\nworst step-4 regression relative to its preceding incumbent falls below\nexp_003's 5.71%. Compare the four best compliances against 0.16150134 for\nboth 2D seeds, 0.01602079 for 3D seed 11, and 0.01596385 for 3D seed 29.\nThe controller measures compliance and applies the existing acceptance rule.",
+  "score": 1.444872855971495,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16150134092585297,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16150134092585297,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.0160207941086628,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015963847348486996,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 115,
+  "runtime_seconds": 80.06778775004204,
+  "error": null,
+  "timestamp": "2026-12-01T10:27:43.818903+00:00",
+  "source_sha256": "6a3c2e1cc46dacb01c3c077fe2d4ff364c3f2b2052ce7619e41b69467475daaa"
+}

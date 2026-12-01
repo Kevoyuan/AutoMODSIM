@@ -1,0 +1,40 @@
+{
+  "id": "exp_012",
+  "parent": "exp_011",
+  "strategy": "external",
+  "hypothesis": "# Account for bending transfer across 3D axial cuts\n\nAt 75% volume, exp_011's shear-weighted overlap ranking lowered final 3D\ncompliance from 0.01590796 to 0.01585562 for seed 11 relative to exp_010.\nSeed 29 again reached 0.01590796, and both 2D seeds reached 0.16108352.\nThe seed-11 improvement coincided with a rise in stress p95 from 4.455 to\n4.470 MPa. These are whole-proposal measurements.\n\nI hypothesize that including axial face leverage in the final 3D exchange\nranking will improve compliance. Neighboring sections can each have high\nsection inertia while sharing few axial faces far from the overlap centroid.\nPenalizing this geometry should favor restoring flange continuity where the\nbending moment is high, while the shear term continues to reward web overlap.\n\nFrom step 4 in 3D, add a cut bending proxy equal to squared cantilever\nmoment divided by the centroidal second moment of the occupied axial\nfaces. Include each face's own second moment and use half a face's own\nsecond moment as a finite denominator for an empty cut. Normalize the\nchange by the mean cut bending cost of the current search layout and\nweight it by 0.175 in the exchange score, alongside the 0.35 shear\nterm. Score removals after tentative additions so exchanges sharing a\ncut use the net change. The earlier steps and 2D search use the accepted\nalgorithm.\n\nUnder the same five proposals per run on both cases and seeds 11 and 29,\npredict a feasible best in all four runs, at least one 3D step-4 compliance\nbelow its exp_011 counterpart, and a normalized mean improvement greater\nthan 1e-9 from 1.438109222182716. Compare the step-4 compliance and stress\np95 by seed. The controller measures these outcomes.",
+  "score": 1.438109222182716,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16108351936156276,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16108351936156276,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015855616757696013,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015907964248184227,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 255,
+  "runtime_seconds": 58.4734328329796,
+  "error": null,
+  "timestamp": "2026-12-01T10:35:00.528314+00:00",
+  "source_sha256": "3449240a11a84c186dcc2461a145501fb33d1b036e0b4d106566c08441b14db9"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "exp_010",
+  "parent": "exp_008",
+  "strategy": "external",
+  "hypothesis": "# Test a two-cell reinforcement patch in the final 3D proposal\n\nIn accepted exp_008, the final single-cell interface exchange reduced 3D\ncompliance from 0.015828403 to 0.015828086 for seed 11 and from 0.016473987\nto 0.016246359 for seed 29. Both final proposals occupied 75% of the domain.\nExp_009 improved the third proposal over its preceding incumbent for seed\n29 in both cases, yet its normalized mean rose from 1.5597641324 to\n1.5723237470. Testing a change in the final slot avoids changing the\nincumbent used by any later proposal.\n\nAt step 4 in 3D, try filling two face-adjacent void cells as a unit.\nRank pairs by the strongest geometric mean of compressed strain energies\nacross distinct occupied anchors, one per added cell. This permits a short\nreinforcement whose individual cells each have only one occupied face.\nFund it with low-energy boundary removals, using the larger of each donor's\nown and neighboring mean energy as its cost. Preserve all pads and patch\nanchors, reject disconnecting removals, and avoid adjacent donors to limit\nlocal thinning. Fall back to the existing interface exchange if no pair\ncan be funded.\n\nUnder the same five proposals per run on both cases and seeds 11 and 29,\npredict that all 20 proposals remain feasible, at least one final 3D\nproposal uses the patch and beats the corresponding exp_008 final best,\nand normalized mean compliance improves on 1.5597641324075944 by more\nthan 1e-9. Compare each final best and its preceding incumbent to exp_008\nto detect any lost improvement. Compliance is measured by the controller.",
+  "score": 1.56210073005311,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17944656342997428,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015817955858251347,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016363305161954424,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 195,
+  "runtime_seconds": 84.19258324999828,
+  "error": null,
+  "timestamp": "2026-12-01T10:34:25.999551+00:00",
+  "source_sha256": "ad1a1b44e7930d042ebf55bef8f02bc6b672590a52284a43d4f15dc13c6c50c9"
+}

@@ -1,0 +1,7 @@
+# Spatially filtered energy exchanges
+
+The accepted experiment (exp_001) produced 20 feasible proposals at 75% volume. Both 2D seeds reached a best compliance of 0.167179, but their step-2 proposals regressed from 0.172625 to 0.182341 (seed 11) and 0.248387 (seed 29). The 3D runs also regressed on individual proposals, from 0.015931 to 0.016349 at step 4 for seed 11 and from 0.016550 to 0.017479 at step 2 for seed 29.
+
+The accepted exchange ranks each vacancy using its hottest occupied neighbor. I hypothesize that a shared spatial filter with energies clipped at the incumbent's 90th percentile will favor vacancies supported by several energetic neighbors and preserve highly loaded regions during removal. The filter weights face neighbors by inverse cell spacing and assigns zero sensitivity to void cells. This is a placement heuristic. Exchanging 1.5–4% of the target volume per proposal, with a smaller move after the largest batch, should reduce the size of disruptive updates. The initial carve is retained.
+
+With the same five proposals per run on both development cases and seeds 11 and 29, predict 20 feasible proposals, a normalized mean below 1.4750435591349589 by more than 1e-9, and a smaller worst 2D compliance increase relative to the preceding incumbent than the observed 43.9% across refinement proposals. Compare best compliance against 0.16717878767410188 for both 2D seeds, 0.015930683080121435 for 3D seed 11 and 0.016235604098185114 for 3D seed 29. The controller measures compliance and applies the existing acceptance rule.

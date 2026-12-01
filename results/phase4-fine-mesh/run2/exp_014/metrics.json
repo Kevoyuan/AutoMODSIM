@@ -1,0 +1,40 @@
+{
+  "id": "exp_014",
+  "parent": "exp_008",
+  "strategy": "external",
+  "hypothesis": "# Look ahead across final 3D interface swaps\n\nIn accepted exp_008, the fifth proposal used 75% volume and reduced 3D\ncompliance from 0.015828403 to 0.015828086 for seed 11 and from 0.016473987\nto 0.016246359 for seed 29. Exp_010's two-cell patch reached 0.015817956\nfor seed 11, while seed 29 finished at 0.016363305 and the normalized mean\nrose to 1.56210073005311. Exp_013's adjacency bonus also raised the seed-11\nfifth proposal to 0.015843437. These results suggest testing the ordering\nof swaps without changing which local geometries receive a bonus.\n\nOn the final 3D proposal, keep the incumbent energy proxy and the existing\nswap limit. Search up to six alternatives at each depth, maximizing the\nsum of positive receiver-minus-donor margins across a connected swap\nsequence. The greedy first swap can protect anchors or spend a low-cost\ndonor that a later exchange needs. A slightly weaker first swap could\ntherefore allow a better overall sequence. Each intermediate mask obeys\nthe volume limit, retains every pad, and stays face-connected. The search\nuses the energies already supplied by the controller. Cumulative margin\nis a ranking proxy, and the controller measures compliance.\n\nUnder the existing five-proposal budget on both cases and seeds 11 and 29,\npredict 20 feasible proposals, a fifth 3D proposal below the exp_008\ncounterpart for at least one seed, and a normalized mean below\n1.5597641324075944 by more than 1e-9. Compare each final 3D mask and proposal\ncompliance with exp_008 to distinguish a changed sequence from a changed\nevaluated design and to detect a tradeoff between seeds.",
+  "score": 1.5597641324075944,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17944656342997428,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01582808610610444,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016246359021734894,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 275,
+  "runtime_seconds": 76.89421466703061,
+  "error": null,
+  "timestamp": "2026-12-01T10:38:46.597574+00:00",
+  "source_sha256": "58a6bca1f9e2a3e34b580d83e0c5e06c65a0248fb29f7935e0d80cf39e5144eb"
+}

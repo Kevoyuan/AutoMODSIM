@@ -132,7 +132,7 @@ def time_limit(deadline):
         signal.signal(signal.SIGALRM, previous)
 
 
-def episode(problem, seed, budget, source, folder, deadline, *, fem_limit=None):
+def episode(problem, seed, budget, source, folder, deadline, *, fem_limit=None, refinement=1):
     """Run at most budget proposals, optionally stopping at a charged FEM-call cap."""
     if budget < 1 or (fem_limit is not None and fem_limit < 1):
         raise ValueError("episode budgets must be positive")
@@ -171,7 +171,7 @@ def episode(problem, seed, budget, source, folder, deadline, *, fem_limit=None):
                     # including a numerical failure, consumes one charged call.
                     charged += 1
                     row["fem_calls"] = 1
-                    metrics, fields = evaluate(problem, mask)
+                    metrics, fields = evaluate(problem, mask, refinement=refinement)
                 row.update(metrics)
                 if metrics["feasible"] and (
                     best is None or metrics["compliance"] < best["score"] - 1e-12
@@ -223,6 +223,7 @@ def run(
     initial=None,
     experiment_seconds=90,
     agent_env=(),
+    refinement=1,
 ):
     if min(iterations, budget, total, seconds, patience, experiment_seconds) < 1:
         raise ValueError("budgets must be positive")
@@ -245,6 +246,7 @@ def run(
         seconds=seconds,
         experiment_seconds=experiment_seconds,
         patience=patience,
+        refinement=refinement,
         seeds=SEEDS,
         cases=[asdict(CASES[c]) for c in DEV],
         protected_sha256=protected,
@@ -300,7 +302,16 @@ def run(
                             p.parent.name: json.loads(p.read_text())
                             for p in sorted(previous_dir.glob("*/trace.json"))
                         }
-                        evidence.append({"experiment": previous["id"], "traces": traces})
+                        evidence.append(
+                            {
+                                "experiment": previous["id"],
+                                "decision": previous["decision"],
+                                "score": previous["score"],
+                                "refinement": refinement,
+                                "cases": previous["cases"],
+                                "traces": traces,
+                            }
+                        )
                     save(work / "evidence.json", evidence)
                     hypothesis = (
                         "External proposal failed before declaring a hypothesis."
@@ -326,8 +337,10 @@ def run(
             for name in DEV:
                 for seed in SEEDS:
                     folder = exp / f"{name}_{seed}"
+                    kwargs = {"refinement": refinement} if refinement != 1 else {}
                     best, trace = episode(
-                        CASES[name], seed, budget, source, folder, deadline
+                        CASES[name], seed, budget, source, folder, deadline,
+                        **kwargs,
                     )
                     cases.append(
                         dict(

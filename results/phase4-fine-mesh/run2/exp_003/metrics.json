@@ -1,0 +1,40 @@
+{
+  "id": "exp_003",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Repair sampled layouts and reinforce loaded seams\n\nExp_000 lost five of 20 proposals to disconnected solids. Its feasible 2D\nseed-11 proposals ranged from 0.192503 to 0.439896 at the same 0.75 volume\nfraction. Exp_001 reached 20 feasible proposals, and its 3D seed-29 compliance\nfell from 0.030323 on the first proposal to 0.016392 on the fifth. Even with\nthat improvement, its normalized mean was 1.690389. Exp_002 also reached\n20 feasible proposals, with a higher normalized mean of 2.367319 and several\nrepeated compliance values within individual runs.\n\nThe hypothesis is that repairing sampled layouts preserves useful geometric\ndiversity, and that adding a contiguous patch along a seam with high-energy\nsolid neighbors can improve an incumbent within one proposal. Keep the\nsampled layout unchanged when it already fills the budget and is feasible.\nOtherwise retain the main pad-bearing component, reconnect missing pads and\nprefer the original sampled cells during refill. Use the fourth proposal for\nthe patch exchange when usable incumbent energies are available. Pay for the\npatch by removing low-energy boundary cells while checking face connectivity\nafter each removal. Neighbor energy ranks void candidates heuristically.\n\nWith the same five proposals per case and seeds 11 and 29, predict 20 feasible\nproposals and a controller-normalized mean below 1.6142991568812968 by more\nthan 1e-9. Also predict that at least one patch proposal lowers compliance\nrelative to the best feasible proposal from the first three steps of its run.\nCheck the returned method to distinguish an actual exchange from a seed\nproposal. Report each run's best compliance alongside the aggregate result.",
+  "score": null,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": null,
+      "feasible_rate": 0.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": null,
+      "feasible_rate": 0.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": null,
+      "feasible_rate": 0.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": null,
+      "feasible_rate": 0.0
+    }
+  ],
+  "fem_calls": 0,
+  "cumulative_fem": 55,
+  "runtime_seconds": 79.09423133404925,
+  "error": null,
+  "timestamp": "2026-12-01T10:25:59.194178+00:00",
+  "source_sha256": "4f1f8fbf45fe09d54654933939a0357a80dc2f9c150e53288b8c8e72241a19df"
+}

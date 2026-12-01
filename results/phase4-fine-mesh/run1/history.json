@@ -1,0 +1,642 @@
+[
+  {
+    "id": "exp_000",
+    "parent": null,
+    "strategy": "random",
+    "hypothesis": "Uniformly sampling flange, web and taper weights can find a feasible low-compliance layout.",
+    "score": 1.6142991568812968,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.1925030241771265,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.1925030241771265,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.01595026809492648,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01724015812871304,
+        "feasible_rate": 0.8
+      }
+    ],
+    "fem_calls": 15,
+    "cumulative_fem": 15,
+    "runtime_seconds": 5.055631999974139,
+    "error": null,
+    "timestamp": "2026-12-01T10:22:07.077740+00:00",
+    "source_sha256": "bb40681ab2049b189c98bd25e583fe15b8cbbab3f7e95937c93e001fe2ea9aee"
+  },
+  {
+    "id": "exp_001",
+    "parent": "exp_000",
+    "strategy": "external",
+    "hypothesis": "# Connectivity-preserving carving and energy-guided exchanges\n\nThe random baseline lost five of 20 proposals to disconnected solids, including two in each 2D run. At the same 0.75 volume fraction, feasible 2D proposals ranged from 0.192503 to 0.439896 in compliance, and feasible 3D proposals ranged from 0.015950 to 0.037099. These spreads motivate changing where material is placed as well as preventing lost proposals.\n\nCarve low-priority material from the pad-containing component while checking face connectivity after each deletion. The initial ranking retains material farther from the bending neutral axis, emphasizes the mounting end, and favors a central web in 3D or a diagonal link in 2D. Once the controller supplies positive incumbent cell energies, exchange a small fraction of low-ranked occupied cells for adjacent vacant cells ranked by neighboring energy and beam geometry. Neighboring energy is a heuristic for placing new material.\n\nUnder the same proposal limits on both development cases and seeds 11 and 29, predict zero disconnected proposals, a feasible best result in all four runs, and a normalized mean score below 1.6142991568812968 by more than 1e-9. Compare per-run best compliance against 0.1925030242 for both 2D seeds and 0.0159502681 and 0.0172401581 for 3D seeds 11 and 29, respectively. Leave compliance evaluation to the controller.",
+    "score": 1.4750435591349589,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16717878767410188,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16717878767410188,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.015930683080121435,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.016235604098185114,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 35,
+    "runtime_seconds": 70.25663937500212,
+    "error": null,
+    "timestamp": "2026-12-01T10:23:17.339374+00:00",
+    "source_sha256": "5e4147a6b4aeabd9af1558b9aa90c0c21f4f78664596efea8a5fb1f93cd6c62b"
+  },
+  {
+    "id": "exp_002",
+    "parent": "exp_001",
+    "strategy": "external",
+    "hypothesis": "# Spatially filtered energy exchanges\n\nThe accepted experiment (exp_001) produced 20 feasible proposals at 75% volume. Both 2D seeds reached a best compliance of 0.167179, but their step-2 proposals regressed from 0.172625 to 0.182341 (seed 11) and 0.248387 (seed 29). The 3D runs also regressed on individual proposals, from 0.015931 to 0.016349 at step 4 for seed 11 and from 0.016550 to 0.017479 at step 2 for seed 29.\n\nThe accepted exchange ranks each vacancy using its hottest occupied neighbor. I hypothesize that a shared spatial filter with energies clipped at the incumbent's 90th percentile will favor vacancies supported by several energetic neighbors and preserve highly loaded regions during removal. The filter weights face neighbors by inverse cell spacing and assigns zero sensitivity to void cells. This is a placement heuristic. Exchanging 1.5\u20134% of the target volume per proposal, with a smaller move after the largest batch, should reduce the size of disruptive updates. The initial carve is retained.\n\nWith the same five proposals per run on both development cases and seeds 11 and 29, predict 20 feasible proposals, a normalized mean below 1.4750435591349589 by more than 1e-9, and a smaller worst 2D compliance increase relative to the preceding incumbent than the observed 43.9% across refinement proposals. Compare best compliance against 0.16717878767410188 for both 2D seeds, 0.015930683080121435 for 3D seed 11 and 0.016235604098185114 for 3D seed 29. The controller measures compliance and applies the existing acceptance rule.",
+    "score": 1.5468276540049206,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.1838145375513317,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.1838145375513317,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.01594203967504724,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01599670263615796,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 55,
+    "runtime_seconds": 56.646827832912095,
+    "error": null,
+    "timestamp": "2026-12-01T10:24:13.992521+00:00",
+    "source_sha256": "ec9f6375766f9f21e2f2fe67cddd6a787ddd180c2a3d1ae0bf3e9b34a01e0b95"
+  },
+  {
+    "id": "exp_003",
+    "parent": "exp_001",
+    "strategy": "external",
+    "hypothesis": "# Protect spanwise bending stiffness during energy-guided exchanges\n\nAt 75% volume, exp_001's step-2 2D proposal increased compliance from\n0.172625 to 0.248387 for seed 29. Exp_002's spatial filtering and smaller\nbatches pushed both 2D step-2 proposals from 0.186709 to 0.276127 and raised\n95th-percentile stress from 24.070 to 29.824 MPa. Exp_002 improved the 3D\nseed-29 best from 0.016236 to 0.015997, while its normalized mean rose from\n1.475043559 to 1.546827654. These measurements motivate testing whether\nprotecting section stiffness reduces the 2D regressions. The metrics alone\ndo not establish which cells caused them.\n\nPreserve the accepted initial carve and first refinement. From step 2,\nkeep the incumbent-energy addition ranking and exchange sizes. After each\ntentative addition, re-rank occupied removal candidates using the existing\nscore plus a penalty proportional to the increase in squared cantilever\nmoment divided by the section's centroidal second moment of area. Normalize\nthe increase by the mean section cost of the incumbent. Update section\nmoments after each accepted exchange, so an addition can offset the effect\nof a removal in the same section. This beam proxy uses unit cell geometry and takes\naxis 1 as the section depth for bending under the transverse load. The connectivity and mandatory-pad checks still govern\neach exchange.\n\nOn the same five proposals per run, predict 20 feasible proposals and a\nnormalized mean below 1.4750435591349589 by more than 1e-9. As a secondary\ntest, predict the worst 2D step-2 increase over the preceding incumbent\nwill be smaller than exp_001's 43.9%. Compare best compliance to\n0.16717878767410188 for both 2D seeds, 0.015930683080121435 for 3D seed 11\nand 0.016235604098185114 for 3D seed 29. The controller measures compliance\nand applies the existing acceptance rule.",
+    "score": 1.444872855971495,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.0160207941086628,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015963847348486996,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 75,
+    "runtime_seconds": 63.337740916991606,
+    "error": null,
+    "timestamp": "2026-12-01T10:25:17.335898+00:00",
+    "source_sha256": "c6de14b57332914639528387260560eb52a67d7d78c88584b244666e67ee0360"
+  },
+  {
+    "id": "exp_004",
+    "parent": "exp_003",
+    "strategy": "external",
+    "hypothesis": "# Rank exchanges by net section stiffness\n\nThe accepted exp_003 achieved 20 feasible proposals and a normalized mean\nof 1.444872855971495. Its step-4 proposal increased compliance from\n0.1615013 to 0.1707200 in both 2D runs and from 0.0160208 to 0.0166746\nin 3D seed 11. The same step improved 3D seed 29 from 0.0162112 to\n0.0159638. These results motivate changing the choice of exchange pairs\nwhile retaining the batch sizes.\n\nI hypothesize that joint ranking from step 2 will improve the normalized\nmean by accounting for the stiffness gained at the addition site as well\nas the stiffness lost at the removal site. At each exchange, shortlist\neight incumbent-boundary vacancies by the existing energy and geometry\nrank plus their marginal bending benefit. Try pairs in order of combined\nenergy and geometry score plus the normalized net change in squared\ncantilever moment divided by section inertia. Compute the removal change\nafter the tentative addition so same-section pairs use the correct net\nchange. Commit the highest-ranked connected pair and update section\nmoments before ranking again. Preserve the initial carve and first\nrefinement.\n\nWith five proposals per run on both development cases and seeds 11 and\n29, predict 20 feasible proposals and a normalized mean below\n1.444872855971495 by more than 1e-9. As a secondary check, predict the\nworst 2D step-4 increase relative to the preceding incumbent will be\nbelow exp_003's roughly 5.7%. Report best compliance for each run against\n0.16150134092585297 for both 2D seeds, 0.0160207941086628 for 3D seed 11,\nand 0.015963847348486996 for 3D seed 29. The controller measures compliance\nand applies the existing acceptance rule.",
+    "score": 1.4465572874405501,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.0160207941086628,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01604084992992952,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 95,
+    "runtime_seconds": 66.40112125000451,
+    "error": null,
+    "timestamp": "2026-12-01T10:26:23.742295+00:00",
+    "source_sha256": "05e6fea8b13339c24dbe436d206ebe2954f9d43df6454deeeda8db72abdb8b3d"
+  },
+  {
+    "id": "exp_005",
+    "parent": "exp_003",
+    "strategy": "external",
+    "hypothesis": "# Protect axial face overlap in late exchanges\n\nAt 75% volume, exp_003's step-4 proposal raised compliance from 0.16150134\nto 0.17071998 in both 2D runs and from 0.01602079 to 0.01667461 in 3D seed\n11. It improved 3D seed 29 from 0.01621123 to 0.01596385. Exp_004's joint\nranking by section inertia reproduced the three regressions and reached\n0.01604085 in 3D seed 29. Section inertia measures material within each\nstation. A narrow overlap between adjacent stations can still concentrate\nload transfer even when both stations have high inertia. The recorded\nmetrics motivate testing this mechanism.\n\nStarting at step 4, add a removal penalty based on the increase in\n`1 / (1 + n)` across the axial cuts affected by a deletion, where `n` is\nthe occupied face count across a cut. Normalize by the mean cost across\noccupied cuts in the incumbent and weight the penalty by 0.35. Apply it\nafter each tentative addition and update the counts as exchanges proceed.\nThis favors preserving material at narrow cuts and lets an addition across\nthe same cut compensate for a removal. Keep the earlier proposals, addition\nranking and batch sizes from exp_003.\n\nWith the same five proposals per run on both development cases and seeds\n11 and 29, predict 20 feasible proposals and a normalized mean below\n1.444872855971495 by more than 1e-9. As a secondary check, predict that the\nworst step-4 regression relative to its preceding incumbent falls below\nexp_003's 5.71%. Compare the four best compliances against 0.16150134 for\nboth 2D seeds, 0.01602079 for 3D seed 11, and 0.01596385 for 3D seed 29.\nThe controller measures compliance and applies the existing acceptance rule.",
+    "score": 1.444872855971495,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.0160207941086628,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015963847348486996,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 115,
+    "runtime_seconds": 80.06778775004204,
+    "error": null,
+    "timestamp": "2026-12-01T10:27:43.818903+00:00",
+    "source_sha256": "6a3c2e1cc46dacb01c3c077fe2d4ff364c3f2b2052ce7619e41b69467475daaa"
+  },
+  {
+    "id": "exp_006",
+    "parent": "exp_003",
+    "strategy": "external",
+    "hypothesis": "# Single-cell exchange favoring loaded bridges\n\nAt 75% volume, exp_003's step-4 batch raised compliance from 0.16150134\nto 0.17071998 in both 2D seeds and from 0.01602079 to 0.01667461 in\n3D seed 11. It lowered compliance from 0.01621123 to 0.01596385 in\n3D seed 29. Exp_005's axial face-count penalty left the best aggregate\nscore unchanged and raised both 2D step-4 results to 0.18145305.\nThese observations motivate testing a smaller move targeted at a vacancy\nwith loaded material on both sides. The traces give batch outcomes, so\nthey cannot identify which individual swaps helped.\n\nKeep exp_003 through step 3. From step 4, limit each proposal to one\nsuccessful exchange. Add a bonus to each vacancy's existing rank equal\nto 0.65 times the largest, across coordinate axes, of the smaller\nnormalized incumbent energy on the two opposite faces. Missing or\nzero-energy neighbors contribute zero. This favors filling a gap between\nloaded cells over extending a feature based on one hot neighbor. Retain\nthe section-aware removal ranking and connectivity checks.\n\nPredict 20 feasible proposals across the two development cases and seeds\n11 and 29 under the same five-proposal limit, and a normalized mean below\n1.444872855971495 by more than 1e-9. As a secondary check, predict a worst\nstep-4 compliance increase below exp_003's 5.71% relative to the preceding\nincumbent. Compare best compliance against 0.16150134092585297 for both\n2D seeds, 0.0160207941086628 for 3D seed 11, and 0.015963847348486996\nfor 3D seed 29. This tests the combined ranking and move-size change.\nThe controller evaluates compliance and applies the existing acceptance rule.",
+    "score": 1.4451400864399224,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.015984918976475193,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.016011938730659866,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 135,
+    "runtime_seconds": 57.976023708004504,
+    "error": null,
+    "timestamp": "2026-12-01T10:28:41.800810+00:00",
+    "source_sha256": "621df276fd46f155f4bd5fd9d46360d9b199a2006ca4fc5e1fff189b0c5bef17"
+  },
+  {
+    "id": "exp_007",
+    "parent": "exp_003",
+    "strategy": "external",
+    "hypothesis": "# Local material relocation in the final refinement\n\nIn exp_003, step 4 raised compliance from 0.16150134 to 0.17071998\nin both 2D runs and from 0.01602079 to 0.01667461 in 3D seed 11.\nIt improved 3D seed 29 from 0.01621123 to 0.01596385. The single-cell\nbridge move in exp_006 brought the 2D step-4 result to 0.16187951 and\nimproved the 3D seed-11 incumbent to 0.01598492, but reached only\n0.01601194 in 3D seed 29. These outcomes suggest testing a small move\nthat keeps material close to its original load path. The traces show\nthe effect of whole proposals.\n\nKeep exp_003 through step 3. At step 4, enumerate relocations from an\noccupied non-pad cell to a boundary vacancy within two face steps\nthrough the design domain. Rank pairs by the existing incumbent-energy\nand geometric scores plus 0.35 times the normalized net bending cost\nchange. Evaluate removal after tentative addition so the pair accounts\nfor compensation within a section. Submit the highest-ranked connected\nrelocation. The two-step radius limits material transfer between\ndistant sections while allowing a cell to move around a local corner.\n\nOn both development cases and seeds 11 and 29 with five proposals per\nrun, predict 20 feasible proposals and a normalized mean below\n1.444872855971495 by more than 1e-9. Compare the four best compliances\nagainst 0.16150134092585297 for each 2D seed, 0.0160207941086628 for\n3D seed 11 and 0.015963847348486996 for 3D seed 29. Also test whether\nthe worst step-4 regression relative to its incumbent falls below\nexp_003's 5.71%. The controller measures compliance and applies the\nexisting acceptance rule.",
+    "score": 1.4502842864705776,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.0160207941086628,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01621122702844506,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 155,
+    "runtime_seconds": 75.01135841710493,
+    "error": null,
+    "timestamp": "2026-12-01T10:29:56.818130+00:00",
+    "source_sha256": "a6d1f4bddac02c9315eff4f566523545f952c325712561df271153d77d60e6ad"
+  },
+  {
+    "id": "exp_008",
+    "parent": "exp_003",
+    "strategy": "external",
+    "hypothesis": "# Rank final 2D swaps by axial face bending leverage\n\nIn exp_003 the final proposal raised compliance from 0.16150134 to\n0.17071998 in both 2D runs at 75% volume. Exp_005's penalty based on the\nnumber of occupied axial faces raised final compliance to 0.18145305 and\n95th-percentile stress from 22.74 to 24.55 MPa compared with exp_003.\nExp_006's single loaded-bridge swap came closer to the 2D incumbent at\n0.16187951. In 3D seed 29 the accepted final batch improved compliance\nfrom 0.01621123 to 0.01596385, while exp_006 reached 0.01601194.\n\nI hypothesize that a single final 2D swap that maintains face overlap\nfarther from each cut's centroid will improve compliance. Material can\nhave bending leverage within a section while lacking a matching axial\nface in the adjacent section. For steps 4 and later in 2D, rank all\nboundary additions paired with non-pad removals using the incumbent\nenergy and geometry scores plus 0.35 times the normalized net change\nin axial cut cost. Each cut cost is the squared cantilever moment divided\nby the centroidal second moment of the occupied face overlap, with one\ncell's intrinsic inertia added to regularize the denominator. Normalize\nby the mean incumbent cut cost. Apply both edits before scoring each\naffected cut and choose the first face-connected candidate in rank order.\nUse exp_003 for the first four proposals and for 3D.\n\nWith the same five proposals per run on both development cases and seeds\n11 and 29, predict 20 feasible proposals and a normalized mean below\n1.444872855971495 by more than 1e-9. Predict that at least one final 2D\nproposal beats 0.16150134092585297 and that the worst final 2D compliance\nincrease relative to its incumbent is below 5.71%. Compare the two 3D\nrun bests against 0.0160207941086628 and 0.015963847348486996 respectively.\nThis tests the combined ranking and move-size change. The controller\nmeasures compliance and applies the existing acceptance rule.",
+    "score": 1.444872855971495,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16150134092585297,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.0160207941086628,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015963847348486996,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 175,
+    "runtime_seconds": 68.91644200007431,
+    "error": null,
+    "timestamp": "2026-12-01T10:31:05.741620+00:00",
+    "source_sha256": "37bb6019619d368b7f42da9b0ee6d1e687500b50e1b3a724a8ecb1ac542d4b00"
+  },
+  {
+    "id": "exp_009",
+    "parent": "exp_003",
+    "strategy": "external",
+    "hypothesis": "# Two-exchange lookahead for final 2D refinement\n\nAt 75% volume, exp_003's step-4 proposal increased compliance from\n0.16150134 to 0.17071998 in both 2D runs. The single loaded-bridge\nexchange in exp_006 and the axial face leverage exchange in exp_008\nboth reached 0.16187951, within 0.24% of the incumbent. I hypothesize\nthat two coordinated exchanges can improve on the incumbent by allowing\nthe first addition to expose an adjacent placement for the second\nexchange, with bending costs recomputed on the intermediate geometry.\n\nAt step 4 and later in 2D, retain the eight highest-ranked feasible\nfirst exchanges and find the best feasible second exchange from each\nintermediate layout. Rank exchanges by incumbent energy, geometric\npriority, opposite-face bridge support, and net normalized section\nbending cost. Recompute vacancy adjacency and section costs after the\nfirst move and exclude its two cells from the second move. Submit the\npair with the lowest summed cost, using the best single exchange if\nno pair is feasible. Retain the accepted path for earlier steps and 3D,\nwhere exp_003's final batch improved seed 29 from 0.01621123 to 0.01596385.\n\nWith the same five proposals per run for both development cases and\nseeds 11 and 29, predict 20 feasible proposals, at least one final 2D\ncompliance below 0.16150134092585297, and a normalized mean below\n1.444872855971495 by more than 1e-9. The controller measures compliance\nand applies the existing acceptance rule.",
+    "score": 1.4429449195542379,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.0160207941086628,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015963847348486996,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 195,
+    "runtime_seconds": 58.359991000033915,
+    "error": null,
+    "timestamp": "2026-12-01T10:32:04.108647+00:00",
+    "source_sha256": "df8d09fd227b4337e2497be3a9b50f3d3321942aaf340b2068ad3a05a60bfb58"
+  },
+  {
+    "id": "exp_010",
+    "parent": "exp_009",
+    "strategy": "external",
+    "hypothesis": "# Preserve spanwise face area in final 3D refinement\n\nIn accepted exp_009, the 3D seed 11 final batch increased compliance\nfrom 0.01602079 to 0.01667461 and stress p95 from 4.45 to 4.55 MPa at\n75% volume. The same stage improved seed 29 from 0.01621123 to\n0.01596385 even as stress p95 rose from 4.43 to 4.50 MPa. In 2D the\naccepted paired exchange improved both final proposals from 0.16150134\nto 0.16108352. These whole-proposal measurements motivate testing a\nsmaller, coordinated 3D move with an explicit load-transfer proxy.\n\nFor the final 3D proposal, rank connected two-exchange sequences using\nincumbent cell energy, geometric priority, section bending cost, and\nthe net change in a shear flexibility proxy. The proxy sums the\nreciprocal occupied axial face count over cuts within the current\noccupied span. Weight each exchange's change by 0.35 after scaling by\nthe mean current cut cost. Each cut gives equal area to every axial\nface. Account for faces shared by the added and removed cells by\nscoring removal after addition. Search up to eight first exchanges\nwith distinct addition sites and recompute geometry for the second\nexchange. Keep steps 0\u20133 and the 2D path as in exp_009.\n\nWith five proposals per run on both cases and seeds 11 and 29,\npredict 20 feasible proposals, a final 3D seed 11 compliance below\n0.0160207941086628, and a normalized mean below 1.4429449195542379\nby more than 1e-9. Compare the seed 29 run best against\n0.015963847348486996 to quantify any loss from replacing its final\nbatch. The controller measures compliance and applies the existing\nacceptance rule.",
+    "score": 1.4392543235371458,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.015907964248184227,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015907964248184227,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 215,
+    "runtime_seconds": 65.56835716590285,
+    "error": null,
+    "timestamp": "2026-12-01T10:33:09.690636+00:00",
+    "source_sha256": "8950738e010ee7aaf241b0bf907cb5928cf72c1e2ab01df0c64b0910e9876e07"
+  },
+  {
+    "id": "exp_011",
+    "parent": "exp_010",
+    "strategy": "external",
+    "hypothesis": "# Weight spanwise face overlap by transverse shear\n\nIn exp_010, adding an axial face-overlap penalty to the final 3D two-exchange search produced compliance of 0.01590796 for both seeds. The corresponding final proposals in exp_009 scored 0.01667461 and 0.01596385 for seeds 11 and 29. The accepted search counts every overlapping face equally, even though transverse shear in a rectangular beam is concentrated near mid-depth.\n\nReplace the uniform face count with a weighted overlap area. A face at normalized row depth (y) contributes (1 - 0.75y^2), with (y=0) at mid-depth. The inverse-area penalty then favors maintaining links through the shear web, while the existing section inertia term rewards flange material. This is a geometric proxy for the perforated section. The change applies to the final 3D search.\n\nWith the same proposal limits on both development cases and seeds 11 and 29, predict that at least one final 3D proposal improves on its exp_010 compliance, with a feasible best in all four runs and a normalized mean score below 1.4392543235371458 by more than 1e-9. Compare each final proposal and each run's best against exp_010. The 2D reference best is 0.16108352 for both seeds. Use the controller's full-precision values for the comparison.",
+    "score": 1.438109222182716,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.015855616757696013,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015907964248184227,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 235,
+    "runtime_seconds": 52.3499549170956,
+    "error": null,
+    "timestamp": "2026-12-01T10:34:02.049419+00:00",
+    "source_sha256": "bee25947656a2ffd22407c599f73b6736110b0cb052a000ced9d4a38426c34d7"
+  },
+  {
+    "id": "exp_012",
+    "parent": "exp_011",
+    "strategy": "external",
+    "hypothesis": "# Account for bending transfer across 3D axial cuts\n\nAt 75% volume, exp_011's shear-weighted overlap ranking lowered final 3D\ncompliance from 0.01590796 to 0.01585562 for seed 11 relative to exp_010.\nSeed 29 again reached 0.01590796, and both 2D seeds reached 0.16108352.\nThe seed-11 improvement coincided with a rise in stress p95 from 4.455 to\n4.470 MPa. These are whole-proposal measurements.\n\nI hypothesize that including axial face leverage in the final 3D exchange\nranking will improve compliance. Neighboring sections can each have high\nsection inertia while sharing few axial faces far from the overlap centroid.\nPenalizing this geometry should favor restoring flange continuity where the\nbending moment is high, while the shear term continues to reward web overlap.\n\nFrom step 4 in 3D, add a cut bending proxy equal to squared cantilever\nmoment divided by the centroidal second moment of the occupied axial\nfaces. Include each face's own second moment and use half a face's own\nsecond moment as a finite denominator for an empty cut. Normalize the\nchange by the mean cut bending cost of the current search layout and\nweight it by 0.175 in the exchange score, alongside the 0.35 shear\nterm. Score removals after tentative additions so exchanges sharing a\ncut use the net change. The earlier steps and 2D search use the accepted\nalgorithm.\n\nUnder the same five proposals per run on both cases and seeds 11 and 29,\npredict a feasible best in all four runs, at least one 3D step-4 compliance\nbelow its exp_011 counterpart, and a normalized mean improvement greater\nthan 1e-9 from 1.438109222182716. Compare the step-4 compliance and stress\np95 by seed. The controller measures these outcomes.",
+    "score": 1.438109222182716,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.015855616757696013,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015907964248184227,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 255,
+    "runtime_seconds": 58.4734328329796,
+    "error": null,
+    "timestamp": "2026-12-01T10:35:00.528314+00:00",
+    "source_sha256": "3449240a11a84c186dcc2461a145501fb33d1b036e0b4d106566c08441b14db9"
+  },
+  {
+    "id": "exp_013",
+    "parent": "exp_011",
+    "strategy": "external",
+    "hypothesis": "# Rank 3D exchanges by surviving incumbent support\n\nIn exp_011 at 75% volume, the final 3D proposal lowered compliance from\n0.01602079 to 0.01585562 for seed 11 and from 0.01621123 to 0.01590796\nfor seed 29. Both final proposals slightly increased stress p95. Exp_012\nadded a cut bending proxy and reproduced those final compliance values.\nThese whole-proposal metrics motivate testing the energy-based placement\nranking directly. They do not identify which exchanges caused the changes.\n\nThe accepted score credits an addition for its hottest neighbor and its\nstrongest opposite-face bridge before either supporting cell can be removed.\nI hypothesize that scoring each addition using only incumbent neighbors\nthat survive the exchange will favor material placements supported by the\nresulting layout and lower final 3D compliance. Apply this correction in\nthe step-4-and-later 3D paired search. When ranking the second exchange,\nalso debit any reward lost by the first addition when the second removal\ndeletes one of its supporting neighbors. Retain the section and shear\nproxies, search width, earlier steps, and 2D scoring.\n\nWith five proposals per run on both cases and seeds 11 and 29, predict\n20 feasible proposals, a final 3D compliance improvement in at least one\nseed over its exp_011 result, and a normalized mean below\n1.438109222182716 by more than 1e-9. Compare final compliance and stress\np95 by seed using the controller's measurements.",
+    "score": 1.438109222182716,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.015855616757696013,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015907964248184227,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 275,
+    "runtime_seconds": 59.87173529097345,
+    "error": null,
+    "timestamp": "2026-12-01T10:36:00.406426+00:00",
+    "source_sha256": "b47da32ee35c2e4f03b5f77e00464cd63e33e79071d4b12f730d8cc333962815"
+  },
+  {
+    "id": "exp_014",
+    "parent": "exp_011",
+    "strategy": "external",
+    "hypothesis": "# Diversify removal sites in the final 3D exchange search\n\nAt 75% volume, exp_011's step-4 proposal reduced 3D compliance from\n0.01602079 to 0.01585562 for seed 11 and from 0.01621123 to 0.01590796\nfor seed 29. Stress p95 rose from 4.4476 to 4.4704 MPa and from 4.4288\nto 4.4552 MPa, respectively. Exp_012 and exp_013 changed the scoring terms\nand reproduced the recorded final metrics. These proposal measurements\nmotivate testing search coverage and cannot identify the effect of any\nindividual exchange.\n\nI hypothesize that including first exchanges with distinct removal sites\nwill improve final 3D compliance for at least one seed. Two first moves\ncan fill the same vacancy while leaving different axial faces and different\npaths available for the second exchange. Starting at step 4, take the\nunion of the eight highest-ranked connected first moves with distinct\naddition sites and the eight with distinct removal sites. Evaluate the\nbest connected second exchange from each intermediate layout and select\nthe pair with the lowest existing summed score. The added search uses\nonly the request's data and geometric proxies. The change applies to\n3D refinement from step 4 onward.\n\nTest against exp_011 under the same five proposals per run on both\ndevelopment cases and seeds 11 and 29. Predict 20 feasible proposals,\nat least one lower 3D step-4 compliance, and a normalized mean below\n1.438109222182716 by more than 1e-9. Compare step-4 compliance and stress\np95 by seed using the controller's full-precision values. The 2D reference\nbest is 0.16108351936156276 for both seeds.",
+    "score": 1.438109222182716,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.015855616757696013,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015907964248184227,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 295,
+    "runtime_seconds": 56.062339834054,
+    "error": null,
+    "timestamp": "2026-12-01T10:36:56.474756+00:00",
+    "source_sha256": "f8abf2f7e7579455e1a93f4f33e78c2a6ed924989029402ccf51d2da727cf22d"
+  },
+  {
+    "id": "exp_015",
+    "parent": "exp_011",
+    "strategy": "external",
+    "hypothesis": "# Face-adjacent additions in final 3D refinement\n\nIn exp_011, the 3D step-4 exchanges reduced compliance from 0.01602079 to 0.01585562 for seed 11 and from 0.01621123 to 0.01590796 for seed 29. Both proposals were feasible at 75% volume. Exp_012 through exp_014 reproduced those compliance values while changing exchange scoring or first-move coverage. The observed gains motivate testing a different arrangement of added material.\n\nI hypothesize that extending the first addition with a face-adjacent second cell will reduce final 3D compliance for at least one seed. The two added cells share a face, so they can extend the web or flange together and reach a vacancy beyond the incumbent frontier. From step 4 onward, the 3D search ranks connected first exchanges at distinct addition sites with a vacant face neighbor. It then restricts each second exchange to that neighborhood and ranks the pair using the existing energy, section inertia, and weighted axial face scores. Each intermediate layout must satisfy face connectivity.\n\nCompare with exp_011 at five proposals per run on both development cases and seeds 11 and 29. Predict 20 feasible proposals, a lower step-4 3D compliance for at least one seed, and a normalized mean below 1.438109222182716 by more than 1e-9. The 2D reference best is 0.16108351936156276 for both seeds.",
+    "score": 1.440997211843217,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16108351936156276,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.015988384367301923,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015907219023058354,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 315,
+    "runtime_seconds": 52.84778445807751,
+    "error": null,
+    "timestamp": "2026-12-01T10:37:49.327970+00:00",
+    "source_sha256": "43ae26f67bd53a73d9e0420855bd0cfa1d3681c62cc57c0160149bcb190e216e"
+  }
+]

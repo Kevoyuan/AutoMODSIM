@@ -1,0 +1,40 @@
+{
+  "id": "exp_015",
+  "parent": "exp_008",
+  "strategy": "external",
+  "hypothesis": "# Balance section flexibility when repairing early 2D proposals\n\nIn accepted exp_008, seed 11's first two 2D repairs scored 1.436503 and\n1.426524 at 75% volume. Its subsequent proposals scored 0.262488,\n0.224050 and 0.192503. Seed 29's first proposal also scored 1.436503,\nand its run best was 0.179447. The existing repair prioritizes sampled\ncells and their immediate neighbors. This can leave flexible sections\neven when every pad is connected. Recent experiments exp_011 through\nexp_014 altered the final 3D exchange without lowering the accepted\nnormalized mean of 1.5597641324075944.\n\nFor an infeasible sample at step 0 or 1 in 2D, start from the pad-bearing\ndomain component and use the longer grid axis as the span direction.\nEstimate section stiffness by summing a squared transverse distance\nfrom the domain component's centerline, normalized by the half-width,\nplus a floor of 0.25 per cell. At each deletion, choose the smallest\nincrease in reciprocal section stiffness among deletions that preserve\npads and face connectivity. Recompute the section sum after every\ndeletion and retain sampled cells when costs tie. This proxy favors\nmaterial farther from the centerline and raises the cost of further\nerosion in an already thin section.\n\nUnder the existing five-proposal budget on both development cases and\nseeds 11 and 29, predict that at least one early 2D repair will beat its\nexp_008 counterpart by 50% or more and that the normalized mean will\nfall below 1.5597641324075944 by more than 1e-9, with all 20 proposals\nfeasible. Compare early repair compliance and each run best. An early\ngain alone does not satisfy the hypothesis because the changed incumbent\ncan affect the fourth proposal. The controller measures compliance.",
+  "score": 1.5597641324075944,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17944656342997428,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01582808610610444,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016246359021734894,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 295,
+  "runtime_seconds": 69.08070291695185,
+  "error": null,
+  "timestamp": "2026-12-01T10:39:55.685948+00:00",
+  "source_sha256": "7a8c48a34c6853a9f52ec99eaff7a6846d599d8b2c3056a18da376e7d2cd1835"
+}

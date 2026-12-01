@@ -1,0 +1,40 @@
+{
+  "id": "exp_002",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Allocate volume by marginal section compliance\n\nAt 75% volume, exp_000 lost five proposals to disconnected solids. Its\nfeasible seed-11 proposals ranged from 0.192503 to 0.439896 in 2D and\nfrom 0.015950 to 0.037099 in 3D. Exp_001 made all 20 proposals feasible,\nbut its 2D seed-11 compliance improved from 0.313833 to 0.201729 over five\nproposals and still missed the accepted 0.192503. This motivates improving\nthe initial volume allocation as well as refining the incumbent.\n\nRank removals by their marginal increase in a cantilever section cost,\nusing squared bending moment divided by the occupied section's centroidal\nsecond moment and a shear term inversely proportional to occupied area.\nRecompute the cost after each removal and penalize severing longitudinal\ncell adjacencies. Preserve connectivity and all pads throughout pruning.\nFor feedback proposals, regrow a one-cell band around the best mask and\nreprune, using measured cell energy to discourage removal of loaded\nincumbent material. This tests whether allocating material according to\nthe current section stiffness improves on fixed flange and web priorities.\n\nWith the same five proposals per case and seed (11 and 29), predict 20\nfeasible proposals, a 2D best below 0.1925030241771265 for at least one\nseed, and a controller-normalized mean below 1.6142991568812968 by more\nthan 1e-9. Compare the 3D bests against 0.01595026809492648 and\n0.01724015812871304 for seeds 11 and 29 respectively to quantify any\ntradeoff.",
+  "score": 2.367319109993531,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.3016498004946836,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.2990558468057951,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.023493803397106956,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.021370825035303524,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 55,
+  "runtime_seconds": 77.4893292079214,
+  "error": null,
+  "timestamp": "2026-12-01T10:24:40.095856+00:00",
+  "source_sha256": "8eb5f18ea6d4b797cf6ab79f1e478099f856b532c9c4ce537a5d34a016a2ea42"
+}

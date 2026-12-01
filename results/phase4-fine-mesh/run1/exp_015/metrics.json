@@ -1,0 +1,40 @@
+{
+  "id": "exp_015",
+  "parent": "exp_011",
+  "strategy": "external",
+  "hypothesis": "# Face-adjacent additions in final 3D refinement\n\nIn exp_011, the 3D step-4 exchanges reduced compliance from 0.01602079 to 0.01585562 for seed 11 and from 0.01621123 to 0.01590796 for seed 29. Both proposals were feasible at 75% volume. Exp_012 through exp_014 reproduced those compliance values while changing exchange scoring or first-move coverage. The observed gains motivate testing a different arrangement of added material.\n\nI hypothesize that extending the first addition with a face-adjacent second cell will reduce final 3D compliance for at least one seed. The two added cells share a face, so they can extend the web or flange together and reach a vacancy beyond the incumbent frontier. From step 4 onward, the 3D search ranks connected first exchanges at distinct addition sites with a vacant face neighbor. It then restricts each second exchange to that neighborhood and ranks the pair using the existing energy, section inertia, and weighted axial face scores. Each intermediate layout must satisfy face connectivity.\n\nCompare with exp_011 at five proposals per run on both development cases and seeds 11 and 29. Predict 20 feasible proposals, a lower step-4 3D compliance for at least one seed, and a normalized mean below 1.438109222182716 by more than 1e-9. The 2D reference best is 0.16108351936156276 for both seeds.",
+  "score": 1.440997211843217,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16108351936156276,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16108351936156276,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015988384367301923,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015907219023058354,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 315,
+  "runtime_seconds": 52.84778445807751,
+  "error": null,
+  "timestamp": "2026-12-01T10:37:49.327970+00:00",
+  "source_sha256": "43ae26f67bd53a73d9e0420855bd0cfa1d3681c62cc57c0160149bcb190e216e"
+}

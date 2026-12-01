@@ -1,0 +1,11 @@
+{
+  "seed": 53,
+  "cap": 25,
+  "calls": 25,
+  "attempts": 25,
+  "feasible": 25,
+  "coarse": 0.021193475166013016,
+  "fine": 0.024826534286727348,
+  "seconds": 4.254816291970201,
+  "sha256": "bb40681ab2049b189c98bd25e583fe15b8cbbab3f7e95937c93e001fe2ea9aee"
+}

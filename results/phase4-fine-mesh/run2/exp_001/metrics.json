@@ -1,0 +1,40 @@
+{
+  "id": "exp_001",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Connectivity-preserving pruning and strain-energy exchanges\n\nExp_000 lost five of 20 proposals to disconnected solids, including two per\n2D seed and one for 3D seed 29. Feasible proposals at the same 0.75 volume\nfraction also varied substantially in compliance. For example, 2D seed 11\nranged from 0.192503 to 0.439896, and 3D seed 11 ranged from 0.015950 to\n0.037099.\n\nStarting from connected material, prune cells with low bending leverage while\npreserving pad connectivity and favoring a central web in 3D. Use two web\nweights across the five proposals. Once the controller supplies a best mask and\ncell energies, try exchanging low-priority, low-energy solid cells for adjacent\nvoid cells near higher-energy material. The exchanges test whether reinforcing\nthe neighborhood of a loaded path lowers compliance at fixed volume. Neighbor\nenergy is a ranking heuristic for void cells.\n\nUnder the same five proposals per case and seed, predict 20 feasible proposals\nand a controller-normalized mean below 1.6142991568812968 by more than 1e-9.\nCompare each run's best compliance against exp_000 (0.192503024 for both 2D\nseeds, 0.015950268 for 3D seed 11, and 0.017240158 for 3D seed 29). A\nfeasibility gain alone does not meet the compliance prediction.",
+  "score": 1.6903887628043894,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.20172932641381314,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.2211680033790258,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01628007986936184,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016392382250107484,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 35,
+  "runtime_seconds": 75.52107641694602,
+  "error": null,
+  "timestamp": "2026-12-01T10:23:22.603509+00:00",
+  "source_sha256": "ede2641a758c2b452bf125584fd6114a0103552fc5806d4889282f1336ec77a9"
+}

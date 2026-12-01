@@ -1,0 +1,40 @@
+{
+  "id": "exp_004",
+  "parent": "exp_001",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nReplacing the step-3 restart with incumbent-based, within-section swaps that reward spanwise continuity will improve the best compliance of at least one 3D seed and lower normalized mean best compliance below 1.4193887662397036. Test both development cases with seeds 11 and 29 under the existing proposal limits. Require a feasible best result for all four runs.\n\nIn exp_001, all 20 proposals were feasible at 75% volume. Both 3D incumbents came from step 0 at about 0.015975 compliance, and the step-3 restarts scored 0.017052 and 0.018027. The 2D step-3 restarts also scored worse than their incumbents. Smaller independent exchanges in exp_002 produced the same 3D best scores and raised the normalized mean to 1.460045480644134. Cross-section stiffness carving in exp_003 raised 3D step-3 compliance to 0.022370 and 0.024902. These results motivate preserving the incumbent's material count along the span while testing whether individual slices can better align with their neighbors.\n\nEach move trades face-adjacent solid and void cells within one spanwise slice. The ranking uses the incumbent strain-energy signal, the existing section prior, and the gain in occupied spanwise face contacts. A connectivity check gates each swap, and swaps use disjoint edited cells with no shared faces between moves. Compare the step-3 proposal against its incoming incumbent and the original step-3 result. Report feasibility and final best compliance for each run, since a step-3 improvement can also change the incumbent used at step 4.",
+  "score": 1.4193887672397036,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15476988944424722,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15751466517563853,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01597528848143186,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015974793543745657,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 95,
+  "runtime_seconds": 54.34646995807998,
+  "error": null,
+  "timestamp": "2026-12-01T10:26:21.487982+00:00",
+  "source_sha256": "0d5658cbaded36615c2fd183460ec8d54930e87e7ab0723e8ee7198780116c5f"
+}

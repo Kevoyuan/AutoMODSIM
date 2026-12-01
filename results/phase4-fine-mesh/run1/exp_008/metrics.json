@@ -1,0 +1,40 @@
+{
+  "id": "exp_008",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Rank final 2D swaps by axial face bending leverage\n\nIn exp_003 the final proposal raised compliance from 0.16150134 to\n0.17071998 in both 2D runs at 75% volume. Exp_005's penalty based on the\nnumber of occupied axial faces raised final compliance to 0.18145305 and\n95th-percentile stress from 22.74 to 24.55 MPa compared with exp_003.\nExp_006's single loaded-bridge swap came closer to the 2D incumbent at\n0.16187951. In 3D seed 29 the accepted final batch improved compliance\nfrom 0.01621123 to 0.01596385, while exp_006 reached 0.01601194.\n\nI hypothesize that a single final 2D swap that maintains face overlap\nfarther from each cut's centroid will improve compliance. Material can\nhave bending leverage within a section while lacking a matching axial\nface in the adjacent section. For steps 4 and later in 2D, rank all\nboundary additions paired with non-pad removals using the incumbent\nenergy and geometry scores plus 0.35 times the normalized net change\nin axial cut cost. Each cut cost is the squared cantilever moment divided\nby the centroidal second moment of the occupied face overlap, with one\ncell's intrinsic inertia added to regularize the denominator. Normalize\nby the mean incumbent cut cost. Apply both edits before scoring each\naffected cut and choose the first face-connected candidate in rank order.\nUse exp_003 for the first four proposals and for 3D.\n\nWith the same five proposals per run on both development cases and seeds\n11 and 29, predict 20 feasible proposals and a normalized mean below\n1.444872855971495 by more than 1e-9. Predict that at least one final 2D\nproposal beats 0.16150134092585297 and that the worst final 2D compliance\nincrease relative to its incumbent is below 5.71%. Compare the two 3D\nrun bests against 0.0160207941086628 and 0.015963847348486996 respectively.\nThis tests the combined ranking and move-size change. The controller\nmeasures compliance and applies the existing acceptance rule.",
+  "score": 1.444872855971495,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16150134092585297,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16150134092585297,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.0160207941086628,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015963847348486996,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 175,
+  "runtime_seconds": 68.91644200007431,
+  "error": null,
+  "timestamp": "2026-12-01T10:31:05.741620+00:00",
+  "source_sha256": "37bb6019619d368b7f42da9b0ee6d1e687500b50e1b3a724a8ecb1ac542d4b00"
+}

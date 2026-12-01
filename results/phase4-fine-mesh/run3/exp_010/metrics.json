@@ -1,0 +1,40 @@
+{
+  "id": "exp_010",
+  "parent": "exp_005",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nAt step 4, adding a two-face transverse shortcut between loaded branches of\nthe 3D incumbent will lower compliance below the incoming incumbent for at\nleast one of seeds 11 and 29. Run both development cantilevers and both seeds\nunder the existing proposal limits. Require a feasible best result in all four\nruns and normalized mean best compliance below 1.4140063256001999.\n\nIn exp_005, all 20 proposals were feasible at 75% volume. The step-3 axial gap\nfills improved 3D compliance from 0.01597529 and 0.01597479 to 0.01584799 and\n0.01585604. At the same volume, the broad step-4 exchanges scored 0.01944635 and\n0.02050741. The step-4 axial-contact and shared-face stiffness trials in exp_007\nand exp_009 reproduced the incoming compliance for both seeds. The within-slice\ninertia trial in exp_008 made both worse, at 0.01596678 and 0.01597546.\n\nThe new step-4 proposal tests whether shortening a transverse detour between\ntwo loaded branches improves load transfer. It adds a cell that joins two\nsame-slice neighbors whose shortest face-connected path in the incumbent\nexceeds four edges. It ranks candidates by the lower of the two normalized\nenergy signals and, at the volume cap, funds one addition from a low-energy\ndonor with a penalty for breaking axial contacts. Each accepted exchange keeps\nboth endpoints, all pads, and one connected component. If no exchange qualifies,\nthe proposal returns the incumbent. The step-4 method and compliance will show\nwhether the shortcut was exercised and whether the predicted improvement occurred.",
+  "score": 1.4140063266001999,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15476988944424722,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15751466517563853,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015847990071717027,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015856037524226037,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 215,
+  "runtime_seconds": 50.3830981249921,
+  "error": null,
+  "timestamp": "2026-12-01T10:32:48.475030+00:00",
+  "source_sha256": "2764dc8084c7dde020f5c5a5b438495a2c74896a3676206c5982b2c981df2352"
+}

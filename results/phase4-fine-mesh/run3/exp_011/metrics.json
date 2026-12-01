@@ -1,0 +1,40 @@
+{
+  "id": "exp_011",
+  "parent": "exp_005",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nReplacing the step-3 restart on the 2D development cantilever with one\nstrain-energy-ranked cell swap will improve final best compliance for at least\none 2D seed and lower normalized mean best compliance by more than 1e-9 from\nexp_005's 1.4140063266001999. Test both development cases with seeds 11 and 29\nusing the existing proposal limits. Require a feasible best result in all four\nruns. Compare step 3 directly with its incoming incumbent as a diagnostic and\ninclude any downstream change to step 4 in the final comparison.\n\nIn exp_005, all 20 proposals were feasible at 75% volume. The 2D restart scored\n0.170267434 and 0.163973693 against incoming best scores of 0.158682145 and\n0.157514665 for seeds 11 and 29, respectively. Energy exchanges had already\nimproved the initial 0.166570250 in both runs. The 3D step-3 bridge produced\nboth 3D best scores, and the step-4 changes in exp_006 through exp_010 did not\nimprove either 3D incumbent.\n\nRank pairs by the mean normalized energy of the addition's surviving occupied\nneighbors, less donor energy, plus the change in the existing geometric prior.\nUse the highest positive-gain pair that preserves pads, face connectivity and\nthe last occupied axial face across each span cut. A single swap limits the\nvolume of material moved on the strength of the local energy estimate. The cut\nconstraint protects a spanwise connection even when a donor has low energy.",
+  "score": 1.4071363701307722,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1549561081930137,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15435073831059948,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015847990071717027,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015856037524226037,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 235,
+  "runtime_seconds": 58.47445620794315,
+  "error": null,
+  "timestamp": "2026-12-01T10:33:46.956586+00:00",
+  "source_sha256": "019ef17decb2fb41d0bf3c53b19b26c892c49e47970505abf595058503ba9a7a"
+}

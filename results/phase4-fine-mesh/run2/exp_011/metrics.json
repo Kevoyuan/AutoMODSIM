@@ -1,0 +1,40 @@
+{
+  "id": "exp_011",
+  "parent": "exp_008",
+  "strategy": "external",
+  "hypothesis": "# Prioritize new local connections in the final 3D exchange\n\nIn accepted exp_008, the final 3D proposal at 75% volume lowered compliance\nfrom 0.015828403 to 0.015828086 for seed 11 and from 0.016473987 to\n0.016246359 for seed 29. Exp_010's two-cell patches improved seed 11 to\n0.015817956 but raised seed 29's final best to 0.016363305. Its normalized\nmean increased from 1.5597641324075944 to 1.56210073005311. Earlier\nintervention also changed downstream outcomes in exp_009.\n\nTest whether distinguishing newly connected anchor pairs from pairs with\nan existing local bypass improves the final 3D proposal. For each candidate\nvoid, weight each pair of remaining original face anchors by the geometric\nmean of their smoothed energies. For perpendicular anchors, check for an\noccupied diagonal cell that already connects both by faces. Opposing\nanchors have no such bypass. Boost the existing receiver gain by up to\n25% in proportion to the energy-weighted share of pairs without a bypass.\nRecompute the bypass against the current mask after each swap. Keep the\naccepted donor costs, swap limit, and pad and connectivity checks.\n\nUse both development cases and seeds 11 and 29 with the same five proposals\nper run. Predict 20 feasible proposals, at least one final 3D proposal\nbeating its exp_008 counterpart, and a normalized mean below\n1.5597641324075944 by more than 1e-9. Compare each final 3D proposal and each\nrun best with exp_008 to identify any tradeoff between seeds. The controller\nmeasures compliance.",
+  "score": 1.5597641324075944,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1925030241771265,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17944656342997428,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01582808610610444,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016246359021734894,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 215,
+  "runtime_seconds": 60.60459724999964,
+  "error": null,
+  "timestamp": "2026-12-01T10:35:26.612759+00:00",
+  "source_sha256": "bbc6354ffedccf8ffea62eb1fb7c53b293721be6a825cb3e3c5a723abfeec48a"
+}
