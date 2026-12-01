@@ -1,8 +1,10 @@
-# AutoMODSIM
+# TopoResearch
+
+> Formerly **AutoMODSIM**.
 
 **Minimal CPU Framework for Autonomous Engineering Algorithm Research**
 
-Inspired by [Karpathy's autoresearch](https://github.com/karpathy/autoresearch), AutoMODSIM studies whether an AI agent can autonomously discover better *algorithms for generating structural designs*, rather than merely generating one structure. Everything runs on CPU using NumPy and SciPy, with zero model training, no GPU, and no hidden test server.
+Inspired by [Karpathy's autoresearch](https://github.com/karpathy/autoresearch), TopoResearch studies whether an AI agent can autonomously discover better *algorithms for generating structural designs*, rather than merely generating one structure. Everything runs on CPU using NumPy and SciPy, with zero model training, no GPU, and no hidden test server.
 
 [Evaluation protocol](docs/protocol.md) · [Coding-agent contract](docs/agent_interface.md) · [Limitations](docs/limitations.md) · [Autonomous Codex study](results/autonomous-study/README.md)
 
@@ -29,32 +31,32 @@ Use Python 3.9–3.12 (tested on 3.12) in a fresh environment:
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt -e '.[visualization]'
-automodsim demo --out runs/demo
-automodsim compare --research-run runs/demo --suite heldout --mode both --budget 5 --max-proposals 25 --out runs/compare
+toporesearch demo --out runs/demo
+toporesearch compare --research-run runs/demo --suite heldout --mode both --budget 5 --max-proposals 25 --out runs/compare
 ~~~
 
 To run an external coding agent (for example Codex CLI) against the autonomous research loop:
 
 ~~~sh
-automodsim research --agent coding --iterations 20 --budget 5 --fem-budget 420 \
+toporesearch research --agent coding --iterations 20 --budget 5 --fem-budget 420 \
   --seconds 21600 --experiment-seconds 900 --patience 20 \
   --agent-env HOME --agent-env CODEX_HOME \
-  --agent-command automodsim codex-editor --out runs/codex
+  --agent-command toporesearch codex-editor --out runs/codex
 ~~~
 
 ## CLI commands
 
 | Command | Role |
 | --- | --- |
-| `automodsim research` | Run the outer keep/discard algorithm research loop |
-| `automodsim demo` | Run a short deterministic heuristic research loop + static report |
-| `automodsim compare` | Evaluate frozen accepted strategies on development or held-out suites |
-| `automodsim validate` | Re-evaluate a frozen winner on the held-out `bracket_3d` and `multi_load` cases |
-| `automodsim generate` | Run a single strategy episode (`random`, `numerical`, `hybrid`, `procedural`) |
-| `automodsim simp` | Run the CPU filtered SIMP baseline and mesh-refinement check |
-| `automodsim replay` | Independently replay a saved `.npz` binary mask in FEM |
-| `automodsim report` | Render static figures from an existing research run |
-| `automodsim codex-editor` | Built-in Codex CLI workspace-write editor adapter |
+| `toporesearch research` | Run the outer keep/discard algorithm research loop |
+| `toporesearch demo` | Run a short deterministic heuristic research loop + static report |
+| `toporesearch compare` | Evaluate frozen accepted strategies on development or held-out suites |
+| `toporesearch validate` | Re-evaluate a frozen winner on the held-out `bracket_3d` and `multi_load` cases |
+| `toporesearch generate` | Run a single strategy episode (`random`, `numerical`, `hybrid`, `procedural`) |
+| `toporesearch simp` | Run the CPU filtered SIMP baseline and mesh-refinement check |
+| `toporesearch replay` | Independently replay a saved `.npz` binary mask in FEM |
+| `toporesearch report` | Render static figures from an existing research run |
+| `toporesearch codex-editor` | Built-in Codex CLI workspace-write editor adapter |
 
 ## Autonomous coding-agent study
 
@@ -67,6 +69,6 @@ A 20-round unattended Codex study started from the `random` heuristic under the 
 
 ## Scope and archive
 
-AutoMODSIM is research software for small linear-elastic voxel domains (`cantilever_2d`, `cantilever_3d`, `bracket_3d`, `multi_load`, etc.) and does not certify engineering safety or manufacturability. See [docs/limitations.md](docs/limitations.md).
+TopoResearch is research software for small linear-elastic voxel domains (`cantilever_2d`, `cantilever_3d`, `bracket_3d`, `multi_load`, etc.) and does not certify engineering safety or manufacturability. See [docs/limitations.md](docs/limitations.md).
 
 Earlier multi-backend explorations (OAT, Point-E, PhysicsNeMo implicit geometry, OAT3D preflight, local Qwen formula discovery, and 22 CI workflows) are preserved on git tag `archive/v1-multibackend` so `main` stays focused on the core CPU research loop. Original code is [MIT-licensed](LICENSE).

@@ -22,7 +22,7 @@ from .problems import CASES, DEV, SEEDS
 PACKAGE = Path(__file__).resolve().parent
 from importlib.resources import files
 
-ASSETS = files("automodsim").joinpath("assets")
+ASSETS = files("toporesearch").joinpath("assets")
 HYPOTHESES = {
     "random": "Uniformly sampling flange, web and taper weights can find a feasible low-compliance layout.",
     "numerical": "Polling coordinate directions around the best feasible parameters reduces compliance.",
@@ -52,7 +52,7 @@ def save(path: Path, obj) -> None:
 
 def strategy_source(method: str) -> str:
     return (
-        "from automodsim.strategies import next_candidate\n\n"
+        "from toporesearch.strategies import next_candidate\n\n"
         f'def propose_design(request):\n    return next_candidate(request, "{method}")\n'
     )
 

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from automodsim.engine import save
+from toporesearch.engine import save
 
 
 class AtomicLedgerTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class AtomicLedgerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "history.json"
             save(path, {"calls": 1})
-            for target in ("automodsim.engine.os.replace", "automodsim.engine.os.fsync"):
+            for target in ("toporesearch.engine.os.replace", "toporesearch.engine.os.fsync"):
                 with self.subTest(target=target), patch(target, side_effect=OSError("disk failure")):
                     with self.assertRaises(OSError):
                         save(path, {"calls": 2})

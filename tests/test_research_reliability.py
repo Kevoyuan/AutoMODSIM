@@ -12,23 +12,23 @@ from unittest.mock import patch
 
 from scipy.sparse.linalg import MatrixRankWarning
 
-from automodsim.codex_editor import main
-from automodsim.engine import episode, invoke, run, strategy_source
-from automodsim.fem import evaluate
-from automodsim.problems import CASES
+from toporesearch.codex_editor import main
+from toporesearch.engine import episode, invoke, run, strategy_source
+from toporesearch.fem import evaluate
+from toporesearch.problems import CASES
 
 
 class ReliabilityTests(unittest.TestCase):
     def test_singular_system_is_a_candidate_failure(self):
         p = CASES["cantilever_3d"]
-        with patch("automodsim.fem.spsolve", side_effect=MatrixRankWarning("singular")):
+        with patch("toporesearch.fem.spsolve", side_effect=MatrixRankWarning("singular")):
             with self.assertRaisesRegex(ArithmeticError, "singular stiffness"):
                 evaluate(p, p.domain())
 
     def test_failed_solver_preserves_trace_and_budget(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "episode"
-            with patch("automodsim.engine.evaluate", side_effect=ArithmeticError("singular")):
+            with patch("toporesearch.engine.evaluate", side_effect=ArithmeticError("singular")):
                 best, trace = episode(
                     CASES["cantilever_3d"], 11, 1, strategy_source("numerical"),
                     out, time.monotonic() + 30,
@@ -41,7 +41,7 @@ class ReliabilityTests(unittest.TestCase):
     def test_timeout_preserves_trace(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "episode"
-            with patch("automodsim.engine.evaluate", side_effect=TimeoutError("deadline")):
+            with patch("toporesearch.engine.evaluate", side_effect=TimeoutError("deadline")):
                 with self.assertRaises(TimeoutError):
                     episode(
                         CASES["cantilever_3d"], 11, 1, strategy_source("numerical"),
@@ -52,13 +52,13 @@ class ReliabilityTests(unittest.TestCase):
             self.assertIn("deadline", row["error"])
 
     def test_explicit_environment_forwarding(self):
-        cmd = [sys.executable, "-c", "import os; print(os.getenv('AUTOMODSIM_TEST_KEY'))"]
+        cmd = [sys.executable, "-c", "import os; print(os.getenv('TOPORESEARCH_TEST_KEY'))"]
         with tempfile.TemporaryDirectory() as tmp, patch.dict(
-            os.environ, {"AUTOMODSIM_TEST_KEY": "test-only"}
+            os.environ, {"TOPORESEARCH_TEST_KEY": "test-only"}
         ):
             self.assertEqual(invoke(cmd, tmp, time.monotonic() + 10).strip(), b"None")
             self.assertEqual(
-                invoke(cmd, tmp, time.monotonic() + 10, extra_env=("AUTOMODSIM_TEST_KEY",)).strip(),
+                invoke(cmd, tmp, time.monotonic() + 10, extra_env=("TOPORESEARCH_TEST_KEY",)).strip(),
                 b"test-only",
             )
 
@@ -73,9 +73,9 @@ class ReliabilityTests(unittest.TestCase):
                 self.assertIn("propose_design(request)", command[-1])
                 (workspace / "hypothesis.md").write_text("New hypothesis")
                 return subprocess.CompletedProcess(command, 0)
-            with patch("automodsim.codex_editor.Path.cwd", return_value=workspace), patch(
-                "automodsim.codex_editor.shutil.which", return_value="/mock/codex"
-            ), patch("automodsim.codex_editor.subprocess.run", side_effect=editor):
+            with patch("toporesearch.codex_editor.Path.cwd", return_value=workspace), patch(
+                "toporesearch.codex_editor.shutil.which", return_value="/mock/codex"
+            ), patch("toporesearch.codex_editor.subprocess.run", side_effect=editor):
                 self.assertEqual(main(), 0)
 
     def test_external_editor_gets_proposal_evidence_and_can_fail(self):
@@ -119,7 +119,7 @@ class ReliabilityTests(unittest.TestCase):
                         raise exception
                     return {"score": 0.1}, trace
 
-                with patch("automodsim.engine.episode", side_effect=measured):
+                with patch("toporesearch.engine.episode", side_effect=measured):
                     result = run(out, iterations=3, budget=1, total=12, initial=initial)
                 self.assertEqual(calls, 5)
                 self.assertEqual(result["winner"], "exp_000")
@@ -141,8 +141,8 @@ class ReliabilityTests(unittest.TestCase):
                 (folder / "trace.json").write_text(json.dumps(trace))
                 return {"score": 0.1}, trace
 
-            with patch("automodsim.engine.episode", side_effect=measured), patch(
-                "automodsim.engine.fingerprints", side_effect=[{"a":"1"}, {"a":"1"}, {"a":"2"}]
+            with patch("toporesearch.engine.episode", side_effect=measured), patch(
+                "toporesearch.engine.fingerprints", side_effect=[{"a":"1"}, {"a":"1"}, {"a":"2"}]
             ):
                 result = run(out, iterations=3, budget=1, total=12)
             self.assertEqual(result["winner"], "exp_000")

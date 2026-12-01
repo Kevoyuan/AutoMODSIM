@@ -8,13 +8,13 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from automodsim.cli import main
-from automodsim.engine import fingerprints,save
+from toporesearch.cli import main
+from toporesearch.engine import fingerprints,save
 
 class CLIStatusTests(unittest.TestCase):
     def invoke(self,*args):
         buf=io.StringIO()
-        with patch.object(sys,"argv",["automodsim",*map(str,args)]),contextlib.redirect_stdout(buf):
+        with patch.object(sys,"argv",["toporesearch",*map(str,args)]),contextlib.redirect_stdout(buf):
             code=main()
         return code,json.loads(buf.getvalue())
 
@@ -25,7 +25,7 @@ class CLIStatusTests(unittest.TestCase):
                 def proposal(*args):
                     args[4].mkdir()
                     return best,[{"fem_calls":1}]
-                with patch("automodsim.cli.episode",side_effect=proposal):
+                with patch("toporesearch.cli.episode",side_effect=proposal):
                     code,row=self.invoke("generate","--out",out)
                 self.assertEqual(code,expected)
                 self.assertEqual(row["status"],"failed" if expected else "complete")
@@ -39,7 +39,7 @@ class CLIStatusTests(unittest.TestCase):
                 save(folder/"trace.json",[{"fem_calls":1},{"fem_calls":0,"error":"timeout"}])
                 save(folder/"best.json",{"compliance":.5})
                 raise subprocess.TimeoutExpired("worker",1)
-            with patch("automodsim.cli.episode",side_effect=proposal):
+            with patch("toporesearch.cli.episode",side_effect=proposal):
                 code,row=self.invoke("generate","--out",out)
             self.assertEqual(code,1)
             self.assertEqual(row["status"],"partial")
@@ -53,7 +53,7 @@ class CLIStatusTests(unittest.TestCase):
             out.mkdir()
             rows=[dict(score=1.,completed=1,episodes=1,feasible_episodes=1),
                   dict(score=None,completed=0,episodes=1,feasible_episodes=0)]
-            with patch("automodsim.comparison.compare",return_value=rows):
+            with patch("toporesearch.comparison.compare",return_value=rows):
                 code,result=self.invoke("compare","--out",out)
             self.assertEqual(code,1)
             self.assertEqual(result,rows)
@@ -71,7 +71,7 @@ class CLIStatusTests(unittest.TestCase):
             def proposal(*args):
                 args[4].mkdir()
                 return None,[{"fem_calls":0}]
-            with patch("automodsim.cli.episode",side_effect=proposal):
+            with patch("toporesearch.cli.episode",side_effect=proposal):
                 code,rows=self.invoke("validate","--out",out)
             self.assertEqual(code,1)
             self.assertTrue(all(r["status"]=="failed" for r in rows))
@@ -81,26 +81,26 @@ class CLIStatusTests(unittest.TestCase):
         for command in ("research", "demo"):
             with self.subTest(command=command), tempfile.TemporaryDirectory() as t:
                 result = dict(winner="exp_000", fem_calls=5, stop="TimeoutError deadline", status="partial")
-                with patch("automodsim.cli.run", return_value=result):
+                with patch("toporesearch.cli.run", return_value=result):
                     code, row = self.invoke(command, "--out", Path(t)/"out")
                 self.assertEqual(code, 1)
                 self.assertEqual(row, result)
 
     def test_dispatch_subcommands_and_replay(self):
-        from automodsim.cli import DISPATCH
-        from automodsim.problems import CASES
+        from toporesearch.cli import DISPATCH
+        from toporesearch.problems import CASES
         import numpy as np
 
         self.assertEqual(set(DISPATCH), {"simp", "codex-editor"})
         buf = io.StringIO()
-        with patch.object(sys, "argv", ["automodsim", "simp", "--help"]), contextlib.redirect_stdout(buf):
+        with patch.object(sys, "argv", ["toporesearch", "simp", "--help"]), contextlib.redirect_stdout(buf):
             with self.assertRaises(SystemExit) as ctx:
                 main()
         self.assertEqual(ctx.exception.code, 0)
-        self.assertIn("automodsim simp", buf.getvalue())
+        self.assertIn("toporesearch simp", buf.getvalue())
 
         with tempfile.TemporaryDirectory() as t:
-            with patch("automodsim.codex_editor.Path.cwd", return_value=Path(t)), contextlib.redirect_stderr(io.StringIO()):
+            with patch("toporesearch.codex_editor.Path.cwd", return_value=Path(t)), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(main(["codex-editor"]), 2)
             npz = Path(t) / "solid.npz"
             np.savez_compressed(npz, mask=CASES["cantilever_2d"].domain())

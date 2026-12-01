@@ -1,4 +1,4 @@
-# AutoMODSIM research program
+# TopoResearch research program
 
 Minimize mean load compliance with at most 75% of the design-domain volume.
 Keep the complete mounting and loaded pads and a face-connected solid. Compare

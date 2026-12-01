@@ -16,8 +16,8 @@ from .fem import evaluate
 from .problems import CASES
 
 DISPATCH = {
-    "simp": ("automodsim.simp", "CPU SIMP baseline and mesh-refinement check"),
-    "codex-editor": ("automodsim.codex_editor", "External Codex CLI editing adapter"),
+    "simp": ("toporesearch.simp", "CPU SIMP baseline and mesh-refinement check"),
+    "codex-editor": ("toporesearch.codex_editor", "External Codex CLI editing adapter"),
 }
 
 
@@ -54,13 +54,13 @@ def main(argv=None) -> int:
         cmd = raw_args[0]
         module_name, _ = DISPATCH[cmd]
         prev_argv = sys.argv
-        sys.argv = [f"automodsim {cmd}", *raw_args[1:]]
+        sys.argv = [f"toporesearch {cmd}", *raw_args[1:]]
         try:
             res = importlib.import_module(module_name).main()
             return 0 if res is None else int(res)
         finally:
             sys.argv = prev_argv
-    parser = argparse.ArgumentParser(prog="automodsim")
+    parser = argparse.ArgumentParser(prog="toporesearch")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("prepare")
     rep = commands.add_parser("replay", help="Independently replay a saved binary geometry (.npz)")

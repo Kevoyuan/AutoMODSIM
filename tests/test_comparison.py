@@ -7,9 +7,9 @@ import time
 import unittest
 from unittest.mock import patch
 
-from automodsim.comparison import compare, frozen_source, summarize
-from automodsim.engine import episode, fingerprints, strategy_source
-from automodsim.problems import CASES
+from toporesearch.comparison import compare, frozen_source, summarize
+from toporesearch.engine import episode, fingerprints, strategy_source
+from toporesearch.problems import CASES
 
 
 class ComparisonTests(unittest.TestCase):
@@ -63,7 +63,7 @@ class ComparisonTests(unittest.TestCase):
 
     def test_actual_comparison_small_suite(self):
         with tempfile.TemporaryDirectory() as tmp, patch(
-            "automodsim.comparison.suite_cases",
+            "toporesearch.comparison.suite_cases",
             return_value={"tiny": CASES["cantilever_2d"]},
         ):
             out = Path(tmp) / "compare"

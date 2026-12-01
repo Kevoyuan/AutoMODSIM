@@ -10,6 +10,6 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt -e '.[visualization,dev]'
       - run: python -m pytest -v tests
-      - run: automodsim demo --out runs/ci --iterations 2 --budget 3
-      - run: automodsim compare --research-run runs/ci --suite heldout --mode both --budget 2 --max-proposals 25 --seeds 47 --out runs/ci-compare
+      - run: toporesearch demo --out runs/ci --iterations 2 --budget 3
+      - run: toporesearch compare --research-run runs/ci --suite heldout --mode both --budget 2 --max-proposals 25 --seeds 47 --out runs/ci-compare
       - run: cat runs/ci-compare/summary.tsv

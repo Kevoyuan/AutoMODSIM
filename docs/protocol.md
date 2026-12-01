@@ -8,7 +8,7 @@ The final evaluation command verifies the evaluator hashes and winning source be
 
 ## Independent comparison (expanded held-out suite)
 
-Run `automodsim compare` after research is finished. It always includes random, coordinate (numerical), energy-guided hybrid and procedural baselines. With `--research-run`, the accepted source and original evaluator hashes are verified before adding the frozen winner as a separate strategy. An old experiment from a different evaluator revision is intentionally rejected; reproduce it from the correct checkout or rerun development at the current revision.
+Run `toporesearch compare` after research is finished. It always includes random, coordinate (numerical), energy-guided hybrid and procedural baselines. With `--research-run`, the accepted source and original evaluator hashes are verified before adding the frozen winner as a separate strategy. An old experiment from a different evaluator revision is intentionally rejected; reproduce it from the correct checkout or rerun development at the current revision.
 
 The expanded held-out suite includes the original bracket and independent-load cases plus a longer cantilever and wider independent-load domain, with seeds 47 and 83 by default. These definitions are public, not a secret test server. Treat them as final evaluation cases, and do not feed their results to the development agent. The development suite is also available for controlled debugging.
 

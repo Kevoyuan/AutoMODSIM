@@ -2,8 +2,8 @@ import tempfile
 from pathlib import Path
 import unittest
 import numpy as np
-from automodsim.simp import PROBLEM,SIMP,optimize,convergence
-from automodsim.fem import evaluate
+from toporesearch.simp import PROBLEM,SIMP,optimize,convergence
+from toporesearch.fem import evaluate
 
 class SIMPTests(unittest.TestCase):
     def test_solid_reference_and_gradient(self):

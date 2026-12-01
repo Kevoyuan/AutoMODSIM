@@ -3,7 +3,7 @@
 Use an executable wrapper for a trusted local editor. The command is passed as an argument vector. An example invocation is:
 
 ```sh
-automodsim research --agent coding --budget 5 --iterations 3 --fem-budget 60 \
+toporesearch research --agent coding --budget 5 --iterations 3 --fem-budget 60 \
   --out runs/editor --agent-command /absolute/path/to/editor-wrapper
 ```
 
@@ -15,13 +15,13 @@ Only PATH, SYSTEMROOT, TMPDIR and LANG are copied into child environments, plus 
 
 ## Built-in Codex CLI editor
 
-Install and authenticate the Codex CLI separately. Check that `codex exec --help` is available. From a fresh checkout with AutoMODSIM installed, run:
+Install and authenticate the Codex CLI separately. Check that `codex exec --help` is available. From a fresh checkout with TopoResearch installed, run:
 
 ```sh
-automodsim research --agent coding --iterations 3 --budget 5 --fem-budget 60 \
+toporesearch research --agent coding --iterations 3 --budget 5 --fem-budget 60 \
   --seconds 900 --experiment-seconds 300 \
   --agent-env HOME --agent-env CODEX_HOME \
-  --agent-command automodsim codex-editor
+  --agent-command toporesearch codex-editor
 ```
 
 If an API-key-based Codex setup requires an environment credential, explicitly add the **name**, e.g. `--agent-env CODEX_API_KEY`, before `--agent-command`. Never place a key in command arguments, configuration, or the repository. Only the editor gets explicitly forwarded environment values; the proposal worker does not. This does not isolate files or credentials accessible to the same OS user.

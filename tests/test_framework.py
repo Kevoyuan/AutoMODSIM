@@ -8,10 +8,10 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 
-from automodsim.engine import run
-from automodsim.fem import evaluate, operators
-from automodsim.problems import CASES, mesh, validate
-from automodsim.strategies import next_candidate, sphere_sdf, subtract_sdf
+from toporesearch.engine import run
+from toporesearch.fem import evaluate, operators
+from toporesearch.problems import CASES, mesh, validate
+from toporesearch.strategies import next_candidate, sphere_sdf, subtract_sdf
 
 
 class Physics(unittest.TestCase):
@@ -125,7 +125,7 @@ class AlgorithmResearch(unittest.TestCase):
             )
             init = Path(tmp) / "start.py"
             init.write_text(
-                'from automodsim.strategies import next_candidate\ndef propose_design(r): return next_candidate(r,"numerical")'
+                'from toporesearch.strategies import next_candidate\ndef propose_design(r): return next_candidate(r,"numerical")'
             )
             result = run(
                 dest,
@@ -146,7 +146,7 @@ class AlgorithmResearch(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch(
-                "automodsim.engine.fingerprints", side_effect=[{"a": "1"}, {"a": "2"}]
+                "toporesearch.engine.fingerprints", side_effect=[{"a": "1"}, {"a": "2"}]
             ),
         ):
             result = run(Path(tmp) / "run", iterations=1, budget=1, total=4)
