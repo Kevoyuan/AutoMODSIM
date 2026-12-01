@@ -6,7 +6,7 @@
 - Consolidated codebase to a ~1,600-line CPU core (`problems`, `fem`, `strategies`, `worker`, `engine`, `simp`, `comparison`, `codex_editor`, `report`, `cli`) with a single CI workflow and focused protocol/limitations docs.
 - Added `--refinement` (1/2/3x mesh refinement with aggregated design-grid `cell_energy`) and enriched `evidence.json` per-case feedback to prevent coarse-grid ranking inversion.
 - Expanded `DEV` with `multi_load_dev` `(8, 5, 4)` alongside `cantilever_2d` and `cantilever_3d`, and expanded default held-out `FINAL_SEEDS` to five independent seeds `(47, 53, 67, 71, 83)`.
-- Published Phase 3, Phase 4 (`--refinement 2` + converged SIMP), and Phase 5 (`multi_load_dev` + matched-budget random control + 5-seed blind evaluation) autonomous Codex CLI studies.
+- Added `Problem.load_axes`, model-agnostic `toporesearch exchange-editor`, Karpathy-style README teaser (`docs/teaser.png`), and Phase 3–6 autonomous studies.
 
 ## 1.0.0rc2 — Research Preview candidate (not yet released)
 

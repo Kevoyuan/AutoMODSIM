@@ -1,0 +1,52 @@
+{
+  "id": "exp_004",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Round 4 Hypothesis: Bending-Moment-Squared Tapered Prior (`(1 - c*x)^2 * r^2 + shear_web`) + Smaller Step-1 BESO Trust Region\n\n## Diagnosis of Round 3 (`exp_003`, score `1.5843`)\n1. **Suboptimal axial material distribution in Step 0**:\n   - Round 3's linear taper `1 - 0.30*x` kept nearly full cross-sections near the low-moment free tip (`x \u2248 nx-2`) while hollowing out high-moment inner flange layers near the clamped root (`x = 1, 2`).\n   - By beam theory, bending strain energy scales as $M(x)^2 y^2 \\propto (1 - \\hat{x})^2 r_\\perp^2$, whereas shear stress is constant along $x$ and requires a continuous shear web into the loaded pad.\n2. **Wasted Step 1 on all three cases**:\n   - Now that Step 0 is already a strong shear-connected structure (`0.1630`, `0.01597`, `0.01140`), Step 1's `swap_frac = 0.060` overshot on every single case (`0.163 -> 0.242`, `0.0160 -> 0.0175`, `0.0114 -> 0.0123`), while every improvement occurred at `swap_frac = 0.010\u20130.025`.\n\n## Hypothesis\n1. **Physics-based `u_bending + u_shear` Step 0 prior**:\n   - Model bending priority with quadratic axial decay `(1 - 0.78*x_hat)^2 * r_perp^2` (thick flanges/walls at the clamped root tapering naturally toward the free tip), combined with a span-persistent shear web (`u_shear`, nearly constant along `x`) so top and bottom flanges remain rigidly linked all the way to the loaded pad without wasting volume at unloaded tip corners.\n   - For 3D uniaxial `[1]`, also use a leaner central/box shear web weighted so root secondary flanges (`y=1, ny-2` at `x=1..3`) beat low-moment tip side walls.\n2. **Smaller initial BESO trust region (`0.032 -> 0.022 -> 0.015 -> 0.010`)**:\n   - Eliminates the Step 1 overshoot so all 4 BESO steps productively refine the already-strong Step 0 layout.",
+  "score": 1.6014348241060254,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15748432204916663,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15748432204916663,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.016358062851857383,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016358062851857383,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011232562884358081,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011232562884358081,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 144,
+  "runtime_seconds": 118.32064058305696,
+  "error": null,
+  "timestamp": "2026-12-01T13:53:54.776862+00:00",
+  "source_sha256": "62256489614ca3f2defdffbe5caf7b180c173e596bad4d6d77052a5909a175c5"
+}

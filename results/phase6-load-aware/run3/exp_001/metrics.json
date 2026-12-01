@@ -1,0 +1,52 @@
+{
+  "id": "exp_001",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis - Round 001\n\n## Diagnosis of Baseline (`exp_000`: `random`)\n- The baseline `random` strategy suffers from disconnected proposals (`feasible_rate = 0.6` on `cantilever_2d`, `0.8` on `cantilever_3d` and `multi_load_dev` seed 29), wasting up to 2 out of 5 evaluation steps per episode.\n- It ignores `request[\"problem\"][\"load_axes\"]`, `domain` geometry, and the strain-energy field `request[\"best\"][\"energy\"]` returned after feasible evaluations.\n\n## Hypothesis\nReplacing random sampling with a two-stage **Load-Axis-Aware Analytical Initializer + Filtered Strain-Energy BESO Refinement** will:\n1. Achieve **100% feasibility** (`feasible_rate = 1.0`) across all cases and seeds by bridging all `pads` components via positive-cost Dijkstra shortest paths inside `domain` and growing to `target` via Best-First Connected Frontier Growth.\n2. Substantially reduce initial (`step=0`) compliance by prioritizing cells with large bending lever arm $|x_a - c_a|^2$ along active `load_axes` (`[1]` -> I/flange layout; `[1, 2]` -> hollow box/closed-section layout), longitudinal moment taper $(1 - x/L)$, and direct geodesic load paths (`d_clamp + d_load`).\n3. Monotonically refine topology over `steps 1..4` by computing a domain-normalized spatial filter of `best[\"energy\"]`, removing the lowest-sensitivity movable solid cells (excluding them from immediate re-selection), and regrowing to `target` along the highest-sensitivity connected frontier with step-size decay on rejected moves.",
+  "score": 1.8048883175778319,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.20631029541234228,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.20631029541234228,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01785089757786623,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01785089757786623,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011403109697003717,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011403109697003717,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 54,
+  "runtime_seconds": 126.84444975003134,
+  "error": null,
+  "timestamp": "2026-12-01T14:14:30.124008+00:00",
+  "source_sha256": "ecc4d260c25e8ec3c7e157a816a05bf0b59174cd9e793541577c7b2fe19d0d62"
+}

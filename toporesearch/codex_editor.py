@@ -20,7 +20,8 @@ Implement a new or improved algorithm in propose_design(request). Do not just
 select a different predefined method. Keep the callable JSON-compatible.
 Request fields: step, seed, domain (binary designable cells), pads (mandatory
 cells), target (maximum occupied-cell count), problem (name, shape, spacing,
-material and load properties), best (null or score, mask, energy, params).
+load_axes, material and load properties), best (null or score, mask, energy,
+params).
 Return a dictionary with mask (same shape, 0/1) and optional JSON-compatible
 params. The mask must be face-connected, include all pads and stay in the
 domain. The controller runs all FEM calls. Do not run private FEM, alter

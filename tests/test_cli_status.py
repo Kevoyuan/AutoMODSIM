@@ -91,7 +91,7 @@ class CLIStatusTests(unittest.TestCase):
         from toporesearch.problems import CASES
         import numpy as np
 
-        self.assertEqual(set(DISPATCH), {"simp", "codex-editor"})
+        self.assertEqual(set(DISPATCH), {"simp", "codex-editor", "exchange-editor"})
         buf = io.StringIO()
         with patch.object(sys, "argv", ["toporesearch", "simp", "--help"]), contextlib.redirect_stdout(buf):
             with self.assertRaises(SystemExit) as ctx:

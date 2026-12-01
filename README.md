@@ -8,20 +8,16 @@ Inspired by [Karpathy's autoresearch](https://github.com/karpathy/autoresearch),
 
 [Evaluation protocol](docs/protocol.md) · [Coding-agent contract](docs/agent_interface.md) · [Limitations](docs/limitations.md) · [Autonomous Codex study](results/autonomous-study/README.md)
 
-## Closed loop
+## How it works
 
-~~~mermaid
-flowchart TD
-    P[program.md and development history] --> A[Coding agent edits design.py]
-    A --> G[propose_design generates binary masks]
-    G --> V[Protected FEM evaluator checks constraints and compliance]
-    V --> K{Feasible and improved on all dev cases/seeds?}
-    K -->|yes: keep| A
-    K -->|no: discard| A
-    K -->|freeze winner| T[Independent held-out comparison and fine-mesh check]
-~~~
+![TopoResearch autonomous ratchet progress and 3D von Mises stress evolution](docs/teaser.png)
 
-The controller owns constraints, FEM evaluation, budgets, and keep/discard decisions. Candidate strategies in `design.py` only return binary masks and optional JSON parameters; protected core files are fingerprinted on every revision.
+Following `autoresearch`, the entire loop separates into four responsibilities:
+
+- **`toporesearch/problems.py` & `fem.py` (Protected, read-only)** — defines 2D/3D domains (`cantilever_2d`, `cantilever_3d`, `multi_load_dev`), `load_axes`, face-connectivity/volume checks, and 0.5 mm P1 simplex FEM (`--refinement 2`). SHA-256 fingerprinted on every revision.
+- **`design.py` (Mutable)** — the *only* code the agent edits (`propose_design(request)` returning a binary mask from `domain`, `pads`, `target`, `load_axes`, and `best["energy"]`).
+- **`toporesearch/assets/program.md` (Brief)** — the human-authored objective, constraints, and protocol rules.
+- **`toporesearch/engine.py` (Ratchet controller)** — runs 5 proposals per `(case, seed)`, keeps a revision only if 100% feasible and strictly lower score (`Δ < -1e-9`), otherwise rolls back, and archives `history.json`, `results.tsv`, and `accepted.py`.
 
 ## Quickstart
 
@@ -57,6 +53,7 @@ toporesearch research --agent coding --iterations 20 --budget 5 --fem-budget 420
 | `toporesearch replay` | Independently replay a saved `.npz` binary mask in FEM |
 | `toporesearch report` | Render static figures from an existing research run |
 | `toporesearch codex-editor` | Built-in Codex CLI workspace-write editor adapter |
+| `toporesearch exchange-editor` | Model-agnostic file-exchange editor adapter |
 
 ## Autonomous coding-agent study
 
@@ -67,6 +64,7 @@ A 20-round unattended Codex study started from the `random` heuristic under the 
 - **Phase 3 replication**: Three independent Codex trajectories achieved 8.10%–10.38% development gains, yet on blind half-spacing fine-mesh evaluation all three trailed the initial heuristic on Case A (+0.52% to +0.80%) and varied on Case B (-5.97% to +1.67%). See [results/phase3-replication/README.md](results/phase3-replication/README.md).
 - **Phase 4 fine-mesh evaluator (`--refinement 2`) & converged SIMP**: Switching development evaluation to 0.5 mm fixed the coarse-grid ranking inversion and eliminated the Case A degradation for two of three runs (`-0.00%`, `-0.04%`, `+0.26%` vs `initial`), with all three improving Case B (`-0.40%` to `-5.75%`); however, converged SIMP (`simp-100`) still reached `-11.60%` on Case B (`+11.83%` on Case A). See [results/phase4-fine-mesh/README.md](results/phase4-fine-mesh/README.md).
 - **Phase 5 multi-load `DEV`, matched-budget control & 5-seed CIs**: Adding `multi_load_dev` `(8, 5, 4)` to `DEV` beat the 480-solve continuous `random` control (`1.798267`) across all three trajectories (`1.595771`–`1.718329` in 234–264 solves). Over 5 blind seeds (`47, 53, 67, 71, 83`), `phase5-run2` (`-10.53%`) and `phase5-run3` (`-11.06%`) matched 100-solve converged SIMP (`-11.08%`) on dual-load Case B using 25 solves, while trading off uniaxial Case A (`+11.53%`, `+33.29%`) via a load-agnostic hollow box-beam prior. See [results/phase5-multiload-dev/README.md](results/phase5-multiload-dev/README.md).
+- **Phase 6 load-axis conditioning (`load_axes`) & model-agnostic exchange**: Exposing `load_axes` in `request["problem"]` and running three independent 5-revision trajectories via `exchange-editor` (174 solves each) resolved the Case A / Case B trade-off: `phase6-run2` improved both cases (`-0.01%` on Case A, `-10.66%` on Case B), and `phase6-run1` beat 100-solve converged SIMP (`simp-100`) on **both** Case B (`-11.24%` vs `-11.08%`) and Case A (`+2.09%` vs `+11.83%`) with 25 solves. See [results/phase6-load-aware/README.md](results/phase6-load-aware/README.md).
 
 ## Scope and archive
 

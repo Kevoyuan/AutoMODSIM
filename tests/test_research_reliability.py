@@ -80,6 +80,37 @@ class ReliabilityTests(unittest.TestCase):
             ), patch("toporesearch.codex_editor.subprocess.run", side_effect=editor):
                 self.assertEqual(main([]), 0)
 
+    def test_exchange_editor_roundtrip(self):
+        import threading
+        from toporesearch.exchange_editor import main as exchange_main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workspace = root / "work"
+            exchange = root / "exchange"
+            workspace.mkdir()
+            for name in ("program.md", "design.py", "history.json", "evidence.json"):
+                (workspace / name).write_text("initial")
+
+            def responder():
+                ready = exchange / "round_001" / "ready.json"
+                deadline = time.monotonic() + 5.0
+                while not ready.is_file() and time.monotonic() < deadline:
+                    time.sleep(0.02)
+                rdir = ready.parent
+                (rdir / "design.py").write_text("def propose_design(r): return {'mask': []}\n")
+                (rdir / "hypothesis.md").write_text("Exchange hypothesis\n")
+                (rdir / "done.json").write_text("{}\n")
+
+            worker = threading.Thread(target=responder, daemon=True)
+            worker.start()
+            with patch("toporesearch.exchange_editor.Path.cwd", return_value=workspace):
+                code = exchange_main(["--exchange", str(exchange), "--timeout", "5", "--poll", "0.02"])
+            worker.join(timeout=2)
+            self.assertEqual(code, 0)
+            self.assertIn("propose_design", (workspace / "design.py").read_text())
+            self.assertEqual((workspace / "hypothesis.md").read_text().strip(), "Exchange hypothesis")
+
     def test_external_editor_gets_proposal_evidence_and_can_fail(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

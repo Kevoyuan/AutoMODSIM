@@ -1,0 +1,52 @@
+{
+  "id": "exp_001",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Round 1 Hypothesis: Load-Axis-Aware Structural Prior + Connectivity-Preserving BESO\n\n## Observation from Baseline (`exp_000`)\n- Baseline random sampling achieves normalized mean compliance score `1.9131` with poor feasibility (`0.6` on `cantilever_2d`, `0.8` on `cantilever_3d_29` and `multi_load_dev_29`) due to frequent `disconnected solid` proposals.\n- On `multi_load_dev` (`load_axes=[1, 2]`), random designs exhibit large compliance imbalance between axis-1 and axis-2 loads (e.g., `0.0101` vs `0.0252` and `0.0113` vs `0.0360`), because material is not distributed symmetrically across both bending axes.\n- Each episode has a tight budget of 5 steps (`step = 0..4`), and `best[\"energy\"]` provides the exact element strain energy field after each feasible evaluation.\n\n## Mechanical & Algorithmic Hypothesis\n1. **Step 0 (Load-Axis-Aware Bending Prior)**: Placing material to maximize the bending second moment of area along all active `load_axes` (forming an I-beam flange profile for uniaxial `[1]` and a hollow box/tube cross-section for biaxial `[1, 2]`) weighted by cantilever bending moment `(1 - c * x/L)` will immediately produce a stiff, 100% feasible initial design on both rectangular and non-rectangular domains.\n2. **Steps 1..4 (Sensitivity-Filtered BESO Swap)**: Since compliance sensitivity with respect to element density is proportional to negative element strain energy (`-E_e`), applying normalized Gaussian sensitivity filtering to `best[\"energy\"]` to extrapolate sensitivities to neighboring void cells and performing decaying-step-size (`10% -> 6% -> 3.5% -> 2%`) swaps of highest-sensitivity void neighbors for lowest-sensitivity removable solid cells\u2014while strictly preserving face-connectivity\u2014will monotonically reduce compliance across all 2D, 3D uniaxial, and 3D biaxial cases.\n\n## Expected Outcome\n- 100% feasible rate on all cases/seeds.\n- Substantial reduction in normalized mean compliance score compared to `1.9131`.",
+  "score": 2.041831567721335,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.22718493026633202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.22718493026633202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.022735574980933072,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.022735574980933072,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011934294095608571,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011934294095608571,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 54,
+  "runtime_seconds": 148.58611299993936,
+  "error": null,
+  "timestamp": "2026-12-01T13:59:07.246886+00:00",
+  "source_sha256": "ef17fc74206b838fd5f3badbcdfb807f59c2a053b89a17a4bab815af3a69d53c"
+}

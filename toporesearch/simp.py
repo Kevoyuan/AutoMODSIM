@@ -93,7 +93,6 @@ class SIMP:
     """
     def __init__(self,problem=PROBLEM,*,radius=1.5,power=3.,floor=1e-3):
         if (len(problem.shape)!=3
-                or not (problem.name=="cantilever_3d" or problem.name.startswith("multi_load"))
                 or not problem.domain().all() or not 1<=radius<=4
                 or not 1<=power<=5 or not 0<floor<1):
             raise ValueError("invalid SIMP domain or parameters")
@@ -119,7 +118,7 @@ class SIMP:
         self.rr,self.cc=rr[self.valid],cc[self.valid]
         self.ld=ld;self.n=int(free.sum())
         self.F=np.column_stack([traction(points,cells,-problem.force,a)[free]
-            for a in ((1,2) if problem.name.startswith("multi_load") else (1,))])
+            for a in problem.load_axes])
         self.shape=problem.shape
         self.target=problem.fraction
 

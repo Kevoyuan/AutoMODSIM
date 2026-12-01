@@ -1,0 +1,52 @@
+{
+  "id": "exp_003",
+  "parent": "exp_002",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis - Round 003\n\n## Diagnosis of Round 2 (`exp_002`, score `1.679469`)\n1. **Connectivity-preserving sequential BESO worked as predicted**: Eliminated all `step=1` compliance spikes on uniaxial cases and yielded monotonic improvement (`0.3298 -> 0.1804` on `cantilever_2d`, `0.0243 -> 0.01613` on `cantilever_3d`).\n2. **Remaining weakness #1 \u2014 Unloaded free-end corners still present at `step=0` in 2D/3D uniaxial**:\n   - In `exp_002`, `cone_penalty` normalized excess distance by full `shape[ax]` and used weight `0.90`, so unloaded corners `(x=nx-1, y=0/ny-1)` still scored `~0.72 > 0.5` and remained occupied at `step=0` (`0.3298` on `cantilever_2d`). BESO then spent all 4 steps peeling off these free-end corners.\n3. **Remaining weakness #2 \u2014 Coarse-grid filter bleed in BESO**:\n   - The 3x3(x3) diagonal filter bled high strain energy from root flanges into the neutral-axis void core, causing `multi_load_dev` `step=1` (`8%` swap) to move outer-shell material into the low-lever root core (`0.01148 -> 0.01607`).\n\n## Hypothesis\n1. **Tighter Free-End Taper Cone at `step=0`**: Normalizing cone excess by `half_span` with slope `0.85` and weight `1.6` will trim unloaded free-end corners immediately at `step=0`, shifting volume to the mid-span flanges and shear web so `step=0` starts much closer to optimal on `cantilever_2d` and `cantilever_3d`.\n2. **Face-Only Sensitivity Filter & Moderated Swap Schedule (`steps 1..4`)**: Replacing the 3x3(x3) diagonal kernel with a crisp face-neighbor filter (preserving solid self-energy `0.75 * E_self + 0.25 * E_face_avg` while scoring void cells by `sum_face(E) / dom_deg`) and using a moderated swap schedule (`0.055 -> 0.04 -> 0.025 -> 0.015`) will prevent neutral-core bleed and improve all three cases, including `multi_load_dev`.",
+  "score": 1.657658422730279,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.18299147547897213,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.18299147547897213,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.016089431739789287,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016089431739789287,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.01097968084266292,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.01097968084266292,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 114,
+  "runtime_seconds": 112.85810308298096,
+  "error": null,
+  "timestamp": "2026-12-01T14:18:28.711937+00:00",
+  "source_sha256": "48e42193d2117f15963fb28467f52b19fed365ff2936dd6bdb1de07a5e3776f5"
+}

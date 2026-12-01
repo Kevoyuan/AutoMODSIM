@@ -110,7 +110,7 @@ def solve_mesh(problem: Problem, points, cells, *, fraction=None):
         ),
         shape=(points.size, points.size),
     ).tocsc()
-    axes = [1, 2] if problem.name.startswith("multi_load") else [1]
+    axes = list(problem.load_axes)
     F = np.column_stack(
         [traction(points, cells, -problem.force, axis) for axis in axes]
     )

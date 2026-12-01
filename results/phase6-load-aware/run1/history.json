@@ -1,0 +1,314 @@
+[
+  {
+    "id": "exp_000",
+    "parent": null,
+    "strategy": "random",
+    "hypothesis": "Uniformly sampling flange, web and taper weights can find a feasible low-compliance layout.",
+    "score": 1.9131061693634248,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.1925030241771265,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.1925030241771265,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.01595026809492648,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01724015812871304,
+        "feasible_rate": 0.8
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 11,
+        "best": 0.013889626521311808,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 29,
+        "best": 0.015492973238591577,
+        "feasible_rate": 0.8
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 24,
+    "runtime_seconds": 7.614426083979197,
+    "error": null,
+    "timestamp": "2026-12-01T13:44:43.340296+00:00",
+    "source_sha256": "268cf7d689df0410aac65bb6e14550fa8f387b75bd2ea8d79d78862b92a4436e"
+  },
+  {
+    "id": "exp_001",
+    "parent": "exp_000",
+    "strategy": "external",
+    "hypothesis": "# Round 1 Hypothesis: Load-Axis-Aware Structural Prior + Connectivity-Preserving BESO Swaps\n\n## Diagnosis of Baseline (`exp_000`)\n- Baseline `random` achieves normalized score `1.9131` with frequent disconnected solids (`feasible_rate = 0.6` on `cantilever_2d`, `0.8` on `cantilever_3d` and `multi_load_dev` seed 29), wasting 20-40% of the 5-step budget.\n- On `multi_load_dev` (`load_axes = [1, 2]`), random proposals produce highly asymmetric compliance between y- and z-loads (e.g. `0.0101` vs `0.0252`), indicating poor biaxial bending inertia.\n- The baseline ignores `best[\"energy\"]` completely, failing to exploit first-order strain-energy sensitivities.\n\n## Hypothesis\nReplacing random sampling with a two-stage deterministic mechanics-guided algorithm will achieve 100% feasibility and substantially lower normalized compliance (target < 1.35):\n1. **Step 0 (Load-Axis-Aware Structural Prior)**: Build a single face-connected solid of exact volume `target` using a bending-inertia + taper priority field tailored to `problem[\"load_axes\"]` (top/bottom flanges + shear web for uniaxial `[1]`; hollow perimeter box/tube for biaxial `[1, 2]`), guaranteed connected via shortest-path pad bridging + priority-first region growing.\n2. **Steps 1+ (BESO Strain-Energy Swapping with Trust-Region Decay)**: Using `best[\"energy\"]`, compute a normalized-convolution sensitivity field for solid and void cells, and perform connectivity-preserving swaps of the lowest-energy non-pad solid cells with the highest-sensitivity boundary void cells. Decay the swap fraction across steps (`0.14 -> 0.08 -> 0.05 -> 0.03`) so any non-improving step automatically acts as a smaller trust-region step from `best`.",
+    "score": 1.6876905037643375,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.17427956738968423,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.17427956738968423,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.01721092766468614,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01721092766468614,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 11,
+        "best": 0.011403109697003717,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 29,
+        "best": 0.011403109697003717,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 30,
+    "cumulative_fem": 54,
+    "runtime_seconds": 133.63974075007718,
+    "error": null,
+    "timestamp": "2026-12-01T13:46:56.984613+00:00",
+    "source_sha256": "6ba09b352d2ae9745b58bf7022ecf41307ac185edbf3dbc3c75520f5d001c788"
+  },
+  {
+    "id": "exp_002",
+    "parent": "exp_001",
+    "strategy": "external",
+    "hypothesis": "# Round 2 Hypothesis: Gentle-Taper Flange-Dominant Prior + Adaptive Trust-Region Local-Stencil BESO\n\n## Diagnosis of Round 1 (`exp_001`, score `1.6877`)\n1. **Over-aggressive span taper (`0.55 * x`) and central-web bias in Step 0 prior**:\n   - `cantilever_2d` started at `0.3742` and `cantilever_3d` started at `0.02857` (worse than random) because `1 - 0.55*x` starved the loaded half of the beam, and the central `z`-web bonus in 3D uniaxial stole material from the outer-`z` top/bottom flanges.\n   - Meanwhile, `multi_load_dev` started at an excellent `0.01140` because its hollow-perimeter priority removed the inner neutral-axis core.\n2. **Step 1 BESO blowup (3.4x\u20134.7x compliance spike on all 3 cases) & cross-section energy leakage**:\n   - `swap_frac = 0.14` removed too many cells in one step, damaging load-bearing flanges/webs.\n   - `sigma = 1.15` Gaussian blurring leaked high outer-flange bending energy into the adjacent neutral-axis void cells (1 voxel away), causing BESO on `multi_load_dev` to fill the low-leverage root core while removing tip outer skin.\n\n## Hypothesis\n1. **Gentle-taper flange-dominant Step 0 prior**: Reduce span taper from `0.55` to `0.22`, strongly prioritize outer bending flanges (`1.8 * dy^2` across full `z` width + mild outer-wall `0.20 * dz^2` for uniaxial `[1]`), and preserve the hollow-perimeter box for biaxial `[1, 2]`. This should slash Step 0 compliance on `cantilever_2d` and `cantilever_3d` without hurting `multi_load_dev`.\n2. **Adaptive Trust-Region BESO with Tight Local Stencil**:\n   - Start with safer `swap_frac = 0.065` (avoiding Step 1 blowup) and track `staleness = (step - 1) - best[\"params\"][\"step\"]`, halving `swap_frac` whenever a move fails to improve `best`.\n   - Replace wide Gaussian void extrapolation (`sigma = 1.15`) with a tight local filter (`sigma = 0.65`) and heavier raw-energy weighting (`0.75 * e_norm + 0.25 * smooth`) to prevent neutral-axis energy leakage.",
+    "score": 1.662098730566699,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16713846866672305,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16713846866672305,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.01705183920300575,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01705183920300575,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 11,
+        "best": 0.011420937021777435,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 29,
+        "best": 0.011420937021777435,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 30,
+    "cumulative_fem": 84,
+    "runtime_seconds": 165.04697637504432,
+    "error": null,
+    "timestamp": "2026-12-01T13:49:42.037078+00:00",
+    "source_sha256": "a779c41992472632f8e075019a8c639aff39259583f115a52f5d421779992fa7"
+  },
+  {
+    "id": "exp_003",
+    "parent": "exp_002",
+    "strategy": "external",
+    "hypothesis": "# Round 3 Hypothesis: Shear-Web-Preserving Step 0 Priors (2D X-Truss / 3D Box Web) + Anisotropic BESO Filtering\n\n## Diagnosis of Round 2 (`exp_002`, score `1.6621`)\n1. **Root cause of high Step 0 compliance on `cantilever_2d` (`0.3298`) and `cantilever_3d` (`0.03034`)**:\n   - In both 2D and 3D uniaxial `[1]`, the Step 0 priority was dominated solely by `1.8 * dy^2` with `web_score = 0.0` (2D) or `0.20 * dz^2` (3D).\n   - Consequently, at 75% volume, the entire neutral-axis midplane (`y \u2248 ny/2`) was hollowed out from root to tip, **completely severing shear transfer between the top and bottom flanges** (creating two decoupled parallel beams instead of a single I-beam/truss).\n   - By contrast, `multi_load_dev` (`[1, 2]`) kept solid outer `z`-walls via `max(dy, dz)^2`, acting as full-height shear webs and achieving `0.01142` at Step 0.\n2. **Stagnant BESO on `multi_load_dev`**:\n   - Isotropic void sensitivity leaked high bending energy transversely from outer flanges into the root neutral-axis core; additionally, when `staleness >= 2`, `k_swap` clamped to `1` and repeated the exact same 1-cell swap at Steps 3 and 4.\n\n## Hypothesis\n1. **Shear-web-preserving Step 0 priors**:\n   - **2D**: Combine top/bottom flanges (`1.5 * dy^2`) with an X-truss diagonal shear web (`1.05 * max(exp(-4.5*d1^2), exp(-4.5*d2^2))`) and moderate tip taper (`1 - 0.30*x`), ensuring rigid shear triangulation between flanges while hollowing low-stress interior pockets and unloaded tip corners.\n   - **3D Uniaxial (`[1]`)**: Use `max(1.6 * dy^2, 1.1 * dz^2) + 0.15 * (dy^2 + dz^2)` so outer `z` walls remain 100% solid as full-height shear webs while the inner core is hollowed out.\n2. **Anisotropic BESO void filter + non-repeating stale swaps**:\n   - Weight axial (`x`) solid neighbors `1.0` vs transverse (`y, z`) neighbors `0.35` when extrapolating strain energy to void cells, suppressing transverse bending-energy leakage into neutral-axis voids.\n   - On stale steps (`staleness >= 1`), shift candidate rank offset / slightly perturb sensitivity blend so BESO never repeats an already-rejected swap.",
+    "score": 1.5843439818051914,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15423941594651208,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.15423941594651208,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.01595657098720485,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01595657098720485,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 11,
+        "best": 0.011313334119756881,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 29,
+        "best": 0.011313334119756881,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 30,
+    "cumulative_fem": 114,
+    "runtime_seconds": 134.404264666955,
+    "error": null,
+    "timestamp": "2026-12-01T13:51:56.449040+00:00",
+    "source_sha256": "b6eb6bb849aae71fd2adf1a1aae7f186a8c53e19192901678b0af3fe9060c0dc"
+  },
+  {
+    "id": "exp_004",
+    "parent": "exp_003",
+    "strategy": "external",
+    "hypothesis": "# Round 4 Hypothesis: Bending-Moment-Squared Tapered Prior (`(1 - c*x)^2 * r^2 + shear_web`) + Smaller Step-1 BESO Trust Region\n\n## Diagnosis of Round 3 (`exp_003`, score `1.5843`)\n1. **Suboptimal axial material distribution in Step 0**:\n   - Round 3's linear taper `1 - 0.30*x` kept nearly full cross-sections near the low-moment free tip (`x \u2248 nx-2`) while hollowing out high-moment inner flange layers near the clamped root (`x = 1, 2`).\n   - By beam theory, bending strain energy scales as $M(x)^2 y^2 \\propto (1 - \\hat{x})^2 r_\\perp^2$, whereas shear stress is constant along $x$ and requires a continuous shear web into the loaded pad.\n2. **Wasted Step 1 on all three cases**:\n   - Now that Step 0 is already a strong shear-connected structure (`0.1630`, `0.01597`, `0.01140`), Step 1's `swap_frac = 0.060` overshot on every single case (`0.163 -> 0.242`, `0.0160 -> 0.0175`, `0.0114 -> 0.0123`), while every improvement occurred at `swap_frac = 0.010\u20130.025`.\n\n## Hypothesis\n1. **Physics-based `u_bending + u_shear` Step 0 prior**:\n   - Model bending priority with quadratic axial decay `(1 - 0.78*x_hat)^2 * r_perp^2` (thick flanges/walls at the clamped root tapering naturally toward the free tip), combined with a span-persistent shear web (`u_shear`, nearly constant along `x`) so top and bottom flanges remain rigidly linked all the way to the loaded pad without wasting volume at unloaded tip corners.\n   - For 3D uniaxial `[1]`, also use a leaner central/box shear web weighted so root secondary flanges (`y=1, ny-2` at `x=1..3`) beat low-moment tip side walls.\n2. **Smaller initial BESO trust region (`0.032 -> 0.022 -> 0.015 -> 0.010`)**:\n   - Eliminates the Step 1 overshoot so all 4 BESO steps productively refine the already-strong Step 0 layout.",
+    "score": 1.6014348241060254,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15748432204916663,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.15748432204916663,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.016358062851857383,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.016358062851857383,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 11,
+        "best": 0.011232562884358081,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 29,
+        "best": 0.011232562884358081,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 30,
+    "cumulative_fem": 144,
+    "runtime_seconds": 118.32064058305696,
+    "error": null,
+    "timestamp": "2026-12-01T13:53:54.776862+00:00",
+    "source_sha256": "62256489614ca3f2defdffbe5caf7b180c173e596bad4d6d77052a5909a175c5"
+  },
+  {
+    "id": "exp_005",
+    "parent": "exp_003",
+    "strategy": "external",
+    "hypothesis": "# Round 5 Hypothesis: Combine Round 3's Proven Step 0 Prior with Round 4's Low-Overshoot BESO + Symmetry-Denoised Sensitivities & Non-Repeating 1-Cell Polish\n\n## Diagnosis of Round 3 (`exp_003`, kept, `1.5843`) vs Round 4 (`exp_004`, discarded, `1.6014`)\n- Round 4 was a clean two-factor ablation:\n  1. Changing Step 0 to quadratic `(1 - 0.72*x)^2` taper degraded Step 0 on all 3 cases (`0.1630 -> 0.1662`, `0.01597 -> 0.01912`, `0.01140 -> 0.01217`) by thinning tip flanges prematurely.\n  2. Conversely, Round 4's smaller initial BESO trust region (`0.032 -> 0.022 -> 0.015 -> 0.010`) **eliminated Step 1 overshoot on all 3 cases**, achieved monotonic improvement on `cantilever_3d` across all 4 BESO steps, and set a **new all-time best on `multi_load_dev` (`0.01123` vs `0.01131`)** despite starting from a worse Step 0.\n- Additionally, `exp_004` revealed a minor bug: when `k_swap == 1` and `staleness == 1`, `offset` remained `0`, causing Step 4 on `cantilever_2d` to repeat the exact same 1-cell swap as Step 3.\n\n## Hypothesis\nCombining **Round 3's proven Step 0 prior** with **Round 4's low-overshoot BESO schedule**, plus:\n1. **Non-repeating 1-cell polish**: Trigger candidate rank offset at `staleness >= 1` whenever `k_swap == 1` (not only `staleness >= 2`) so no FEM call is ever wasted repeating a rejected 1-cell swap.\n2. **Automatic transverse symmetry denoising**: When `domain`, `pads`, and `best_mask` are all mirror-symmetric across a transverse axis `ax >= 1`, average `sens_solid` and `sens_void` with their mirror reflection to cancel numerical FEM noise (automatically inactive on asymmetric domains such as L-brackets).\n\nThis should beat `exp_003` (`1.5843`) across all three development cases while maintaining 100% feasibility.",
+    "score": 1.5794061480510297,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.1533665853455691,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.1533665853455691,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.01570398725805229,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01570398725805229,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 11,
+        "best": 0.011403109697003717,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "multi_load_dev",
+        "seed": 29,
+        "best": 0.011403109697003717,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 30,
+    "cumulative_fem": 174,
+    "runtime_seconds": 133.6765094170114,
+    "error": null,
+    "timestamp": "2026-12-01T13:56:08.459864+00:00",
+    "source_sha256": "09bbe0ce5b5aa93671dec82df5bc1ed1893e7908372f18d05eeb61540bdd710d"
+  }
+]

@@ -16,6 +16,15 @@ class Problem:
     density: float = 2.7e-6  # kg/mm^3
     force: float = 10.0
     fraction: float = 0.75
+    load_axes: tuple = (1,)
+
+    def __post_init__(self):
+        axes = tuple(int(a) for a in self.load_axes)
+        if self.name.startswith("multi_load") and axes == (1,):
+            axes = (1, 2)
+        if not axes or any(a < 1 or a >= len(self.shape) for a in axes):
+            raise ValueError("invalid load_axes for problem dimension")
+        object.__setattr__(self, "load_axes", axes)
 
     def domain(self):
         domain = np.ones(self.shape, dtype=bool)
@@ -32,11 +41,11 @@ class Problem:
 CASES = {
     case.name: case
     for case in (
-        Problem("cantilever_2d", (16, 6)),
-        Problem("cantilever_3d", (10, 5, 4)),
-        Problem("multi_load_dev", (8, 5, 4)),
-        Problem("bracket_3d", (9, 6, 4)),
-        Problem("multi_load", (10, 5, 4)),
+        Problem("cantilever_2d", (16, 6), load_axes=(1,)),
+        Problem("cantilever_3d", (10, 5, 4), load_axes=(1,)),
+        Problem("multi_load_dev", (8, 5, 4), load_axes=(1, 2)),
+        Problem("bracket_3d", (9, 6, 4), load_axes=(1,)),
+        Problem("multi_load", (10, 5, 4), load_axes=(1, 2)),
     )
 }
 DEV = ("cantilever_2d", "cantilever_3d", "multi_load_dev")

@@ -10,7 +10,7 @@ import numpy as np
 
 from toporesearch.engine import run
 from toporesearch.fem import evaluate, operators
-from toporesearch.problems import CASES, DEV, SEEDS, mesh, validate
+from toporesearch.problems import CASES, DEV, Problem, SEEDS, mesh, validate
 from toporesearch.strategies import next_candidate, sphere_sdf, subtract_sdf
 
 
@@ -91,6 +91,11 @@ class Physics(unittest.TestCase):
                 validate(p, mask)
         with self.assertRaises(ValueError):
             operators(np.zeros((4, 3)), np.array([[0, 1, 2, 3]]), 1, 0.3)
+        with self.assertRaises(ValueError):
+            Problem("bad_axes", (16, 6), load_axes=(2,))
+        custom = Problem("custom_biaxial", (6, 4, 4), load_axes=(1, 2))
+        metrics, _ = evaluate(custom, custom.domain())
+        self.assertEqual(len(metrics["by_load"]), 2)
 
     def test_sdf_and_generation(self):
         self.assertEqual(sphere_sdf(np.zeros(3), np.zeros(3), 1), -1)
