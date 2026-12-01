@@ -1,0 +1,52 @@
+{
+  "id": "exp_003",
+  "parent": "exp_002",
+  "strategy": "external",
+  "hypothesis": "# Reinforce two stressed contacts in the final exchange\n\nAt step 4, ranking additions by both mean neighbor energy and second-highest\nneighbor energy will improve the step-4 compliance over exp_002 in at least\ntwo of the four 3D and multi-load development runs, and reduce normalized\nmean best compliance below 1.7417018055693196 by more than 1e-9. All six\nruns should produce feasible designs.\n\nAll 30 exp_002 proposals were feasible at 75% volume. Its small final\nexchange improved on the incumbent in four runs, but cantilever_3d seed 11\nrose from 0.015928260 to 0.015956252 and multi_load_dev seed 29 rose from\n0.014346842 to 0.014477595. For that multi-load proposal the second load's\ncompliance rose from 0.018616256 to 0.018882979 while the first load improved\nslightly. These traces motivate changing the placement of late additions\nwhile keeping the exchange size fixed.\n\nFor each paired swap, blend the existing mean energy of measured face\nneighbors equally with the second-highest energy among face neighbors.\nA cell with only one measured positive-energy neighbor receives zero for\nthe second term. This gives more weight to additions supported by two\nstressed neighbors, which may help transfer load between them. The face\ncontact bonus, seeded tie-breaking noise, removal ranking, connectivity\nchecks, and steps 0 through 3 are carried over from exp_002.\n\nCompare step-4 compliance and final best compliance with exp_002 on the\nsame development cases and seeds 11 and 29 with the same five proposals\nper run. Record geometry rejections and apply the program's acceptance\nrule. Controller FEM results will test whether the ranking improves load\ntransfer.",
+  "score": 1.7394575332074138,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1546666154417769,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15037679186534744,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01589823277036038,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01615180681409616,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.013841062538596842,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.014346842251155838,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 114,
+  "runtime_seconds": 70.68883925001137,
+  "error": null,
+  "timestamp": "2026-12-01T11:56:25.619383+00:00",
+  "source_sha256": "c8955e5bce903c6f5da7ea9b8adec57e4c3bdf809d1d4508d533e371da76d856"
+}

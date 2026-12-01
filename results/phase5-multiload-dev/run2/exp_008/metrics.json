@@ -1,0 +1,52 @@
+{
+  "id": "exp_008",
+  "parent": "exp_004",
+  "strategy": "external",
+  "hypothesis": "# Close energized corners in the final 2D exchange\n\nAt the existing development proposal limits and seeds 11 and 29, adding\na square-completion bonus in the final 2D exchange will improve retained\nbest compliance in at least one 2D trace and reduce the normalized\ndevelopment mean from exp_004's 1.6261159762484219 by more than 1e-9.\nEvery case and seed must yield a feasible best.\n\nAt 75% volume, exp_004's 2D final exchange improved compliance from\n0.1780461 to 0.1670586 for seed 11 and from 0.1779382 to 0.1769312 for\nseed 29. The narrower gain for seed 29 motivates testing whether the\nreceiver ranking can make better use of the final exchange. The discarded trials exp_003 and exp_005 through exp_007 all targeted\n3D proposals. In exp_007\na path-shortening bonus improved both 3D cantilever step-3 proposals\nbut increased the normalized mean to 1.6396841430124376.\n\nFor each eligible final 2D receiver, find any 2-by-2 square whose other\nthree cells belong to the surviving measured incumbent. Add the\nlargest minimum normalized log energy of such a triple to the hottest\nsurviving face-neighbor score. Completing the square gives the two\nface neighbors a second local route. Update the score as donors are\nremoved. Keep the 8% exchange size and existing connectivity, pad,\nvolume, donor and geometry rules. Compare final 2D proposal compliance,\nretained best compliance, feasibility and normalized mean with exp_004\nthrough the controller.",
+  "score": 1.6218547557555212,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16890795798163633,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.1723113283055629,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015924903208055972,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015995483964205227,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011123235517529362,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011048688329975135,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 264,
+  "runtime_seconds": 68.4431702500442,
+  "error": null,
+  "timestamp": "2026-12-01T12:02:23.555967+00:00",
+  "source_sha256": "56b2ec9ad3f1e0d3ba2275d5065391434d219aa29f7c10c8b469bc57df0aecf2"
+}

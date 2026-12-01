@@ -4,6 +4,7 @@ This module edits research source; it does not execute FEM or rank proposals.
 The controller owns physics evaluation and keep/discard decisions.
 """
 
+import argparse
 from pathlib import Path
 import shutil
 import subprocess
@@ -28,7 +29,15 @@ case and proposal metrics to justify the change. Do not modify other files.
 Stop when the two requested files are ready."""
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="toporesearch codex-editor")
+    parser.add_argument("--model", default="gpt-6.2-sol")
+    parser.add_argument(
+        "--effort",
+        choices=("low", "medium", "high", "xhigh"),
+        default="medium",
+    )
+    args = parser.parse_args(argv)
     workspace = Path.cwd()
     if not all(
         (workspace / name).is_file()
@@ -41,8 +50,18 @@ def main():
         print("Codex CLI not found on PATH; install and authenticate it first.", file=sys.stderr)
         return 2
     command = [
-        codex, "-a", "never", "exec", "--sandbox", "workspace-write",
-        "--skip-git-repo-check", PROMPT,
+        codex,
+        "-a",
+        "never",
+        "-m",
+        args.model,
+        "-c",
+        f'model_reasoning_effort="{args.effort}"',
+        "exec",
+        "--sandbox",
+        "workspace-write",
+        "--skip-git-repo-check",
+        PROMPT,
     ]
     completed = subprocess.run(command, cwd=workspace, check=False)
     if completed.returncode:

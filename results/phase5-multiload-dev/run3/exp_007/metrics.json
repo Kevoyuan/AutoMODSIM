@@ -1,0 +1,52 @@
+{
+  "id": "exp_007",
+  "parent": "exp_005",
+  "strategy": "external",
+  "hypothesis": "# Section stiffness for the final planar exchange\n\nReplacing the fifth planar proposal with a single-cell exchange ranked by\npredicted section compliance will beat 0.16728294558123408 on at least one\n2D cantilever seed. The normalized development mean should improve by more\nthan 1e-9 from exp_005's 1.5957711187014814, with feasible results across all\nsix runs and zero disconnected proposals under the existing proposal limits.\n\nIn exp_005, both 2D seeds reached 0.167282946 on step 1. Their step 4\nbridges scored 0.168944001 at the same 0.75 volume fraction. In exp_006,\nranking swaps by surviving local contacts also left the planar best\nunchanged, with step 4 scoring 0.169317057. Exp_003 reached 0.166935617\nat step 3 in both planar runs, showing that the retained step 1 score\ncan be improved within the same budget. The exp_005 step 4 bridge\nimproved both 3D cantilever runs from 0.015684902 to 0.015624340, so the\nnew ranking applies only to the final planar proposal.\n\nTreat each slice across the longest physical axis as a beam section. Sum\nthe incumbent's normalized cell energies in that slice as a demand weight.\nEstimate the effect of a swap from the fractional change in inverse\ncentroidal second moment and inverse area, weighted 80% and 20%\nrespectively. Recompute the section centroid for each candidate and\nevaluate both edits jointly when they share a slice. This tests whether\ncross-section leverage and bottlenecks provide a better ranking signal\nthan immediate face contacts. The section calculation is a heuristic\nthat holds demand fixed across each swap.\n\nCompare step 4 against the incoming incumbent and exp_005's fifth\nproposal for both planar seeds. Check steps 0\u20133 and both 3D case traces\nagainst exp_005, then apply the program's acceptance rule to the six\nretained best scores.",
+  "score": 1.5957711187014814,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16728294558123408,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16728294558123408,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015624340328596848,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015624340328596848,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.01097968084266292,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.01097968084266292,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 234,
+  "runtime_seconds": 73.62952808302362,
+  "error": null,
+  "timestamp": "2026-12-01T12:02:57.840871+00:00",
+  "source_sha256": "06c8c4582bc80c7a2a5a8e4a2f5e667697b134f03eb7f4621b2e10d3ed0d3c15"
+}

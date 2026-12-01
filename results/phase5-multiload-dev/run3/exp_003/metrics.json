@@ -1,0 +1,52 @@
+{
+  "id": "exp_003",
+  "parent": "exp_002",
+  "strategy": "external",
+  "hypothesis": "# Small, distributed exchanges after the first refinement\n\nPreserving exp_002's seed and first refinement, then using smaller, spatially distributed exchanges that favor voids next to highly strained cells, will lower normalized mean development compliance from 1.613862317571482 by more than 1e-9 under the same proposal limits. Every development case and both seeds should yield feasible results, with zero disconnected proposals.\n\nIn exp_002, step 1 gave the best result on all six case/seed runs. At both seeds, compliance rose from step 1 to step 4 from 0.167283 to 0.182139 in 2D, from 0.015768 to 0.016784 in 3D, and from 0.011224 to 0.012403 in the multi-load case. All proposals were feasible. The later exchanges grew in size while continuing to rank voids by mean neighboring energy. A larger exchange can remove useful material from several regions at once, and the mean can dilute the signal from a single highly strained neighbor.\n\nFrom step 2 onward, additions use peak neighboring energy and favor filling a gap between two strained opposite faces. A penalty for face-adjacent additions discourages spending the exchange on one patch. Later steps advance through the ranked frontier so an unchanged incumbent can yield different additions even when the exchange rounds to one cell. The exchange shrinks from roughly 3% of target volume at step 2 to 1% at step 4, with a one-cell minimum. Removal still uses the incumbent's energy and geometric priority and preserves all pads, new additions, and face connectivity.\n\nCompare steps 0 and 1 against their recorded exp_002 values, then check whether any step 2\u20134 proposal beats its retained step 1 result and whether the six-run aggregate meets the improvement threshold. Compare per-load compliance in the multi-load case. This tests the smaller exchanges and revised ranking together.",
+  "score": 1.6121011890880723,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16693561735815238,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16693561735815238,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01574401573653208,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01574401573653208,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011223825479147109,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011223825479147109,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 114,
+  "runtime_seconds": 77.7731335000135,
+  "error": null,
+  "timestamp": "2026-12-01T11:57:33.131849+00:00",
+  "source_sha256": "b1b3b28a512415ffe2f0d91daff50cb2409505a9eeacaa5c0d0aecd5bedca93a"
+}

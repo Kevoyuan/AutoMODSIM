@@ -1,0 +1,52 @@
+{
+  "id": "exp_004",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Preserve stressed contacts during the final exchange\n\nUnder the existing five-proposal limit and seeds 11 and 29, reserving the\nmeasured contacts used to rank late additions will improve step-4 compliance\nover exp_003 in at least one of the two runs where the late exchange lost to\nthe incumbent. It will lower normalized mean best compliance from\n1.7394575332074138 by more than 1e-9 and yield a feasible result in every run.\n\nIn exp_003, all proposals were feasible at 75% volume. Step 4 improved both\n2D runs and the seed-11 runs in 3D and multi-load. For cantilever_3d seed 29,\nit raised compliance from 0.016151807 to 0.016179047. For multi_load_dev\nseed 29, it raised mean compliance from 0.014346842 to 0.014477595 as the\nsecond load rose from 0.018616256 to 0.018882979. The existing ranker values\ntwo stressed face contacts, but connected trimming can remove either\ncontact in the same proposal. The compliance traces motivate testing that\nmechanism, though they do not establish which cells were removed.\n\nKeep steps 0 through 3 and the final exchange size and ranking. For each\nlate addition, reserve its two highest positive-energy occupied face\nneighbors, or all such neighbors if there are fewer than two. Retain those\ncells, the new cell, and all prior reservations for the rest of the proposal.\nIf connected trimming cannot finance the addition, try the next ranked void.\nCompare step-4 compliance and per-load compliance where available, final\nbest compliance across all six runs, and geometry rejection counts against\nexp_003 under the unchanged controller protocol.",
+  "score": 1.7394575332074138,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1546666154417769,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15037679186534744,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01589823277036038,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01615180681409616,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.013841062538596842,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.014346842251155838,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 144,
+  "runtime_seconds": 73.1721966250334,
+  "error": null,
+  "timestamp": "2026-12-01T11:57:38.799064+00:00",
+  "source_sha256": "a5b122742053d285668a173df5ac8e84bd9c007a6d91166c41fa55cb2a49acaf"
+}

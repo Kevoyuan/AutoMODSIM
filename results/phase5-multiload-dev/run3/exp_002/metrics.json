@@ -1,0 +1,52 @@
+{
+  "id": "exp_002",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Ribbed seed and energy-guided exchanges\n\nUnder the same proposal limits, a seed with continuous outer fibers and distributed full-depth ribs, followed by small energy-guided cell exchanges, will lower normalized mean development compliance by more than 1e-9 from exp_000's 1.9131061693634248. Each case and seed should produce a feasible result, with zero disconnected proposals. For the 2D cantilever, the first proposal should beat the previous connected seed's compliance of approximately 2.0 for both seeds, and the final best should match or improve on exp_000's 0.192503 for both.\n\nExp_000 lost six of 30 proposals to disconnected solids. Its feasible 2D proposals ranged from 0.192503 to 0.439896 at the same 0.75 volume fraction. Exp_001 produced 30 feasible proposals and improved both multi-load seeds, reaching 0.011342 and 0.011413 versus 0.013890 and 0.015493. Yet its first 2D proposals were near 2.0, and even four rounds of exchanges only brought them down to 0.353771 and 0.302859. The poor starting geometry is a plausible reason the trial lost overall despite the multi-load gains.\n\nThe seed removes cells preferentially inside bays along the longest physical axis, preserving outer fibers for bending and transverse ribs for shear transfer. Each removal preserves connectivity and mandatory pads. Refinement uses the incumbent's cell energies to add material near high-energy neighbors, with a bonus for bridging opposite solid faces. It removes low-priority surface material elsewhere at the same volume. Exchange sizes increase from 2.5% to 7% of target volume, before rounding to whole cells, to limit disruption of the seed while exploring different moves.\n\nCompare the first and best 2D compliance, disconnected proposal counts, and the normalized best-compliance aggregate across all development cases and seeds 11 and 29. Inspect both load compliances on multi_load_dev for trade-offs between loads. The longest-axis assumption and the energy estimate for void cells are heuristics tested by the controller.",
+  "score": 1.613862317571482,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16728294558123408,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16728294558123408,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015767765011006546,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015767765011006546,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011223825479147109,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011223825479147109,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 84,
+  "runtime_seconds": 120.43097304203548,
+  "error": null,
+  "timestamp": "2026-12-01T11:56:15.351809+00:00",
+  "source_sha256": "81daea506e0a6eacce758ec9749da7949ec293e4680806b006fcc7553a9cfa73"
+}

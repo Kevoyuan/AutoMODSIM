@@ -1,0 +1,15 @@
+{
+  "id": "exp_009",
+  "parent": "exp_008",
+  "strategy": "external",
+  "hypothesis": "# Preserve energized corners during the final 2D exchange\n\nAt the existing development proposal limits and seeds 11 and 29, preserving\nthe three occupied cells that earn a receiver its square-completion bonus\nwill lower final-proposal compliance in at least one 2D trace and reduce\nthe normalized development mean below exp_008's 1.6218547557555212 by\nmore than 1e-9, with a feasible result on every case and seed.\n\nIn the development traces, exp_008's final 2D proposals improved on step 3\nfor both seeds, from 0.1780461 to 0.1689080 for seed 11 and from 0.1779382\nto 0.1723113 for seed 29. Exp_004 finished at 0.1670586 and 0.1769312,\nrespectively. The corner bonus helped seed 29 relative to exp_004, while\nseed 11's final proposal had higher compliance. The accepted algorithm\nscores a receiver using the weakest energy in its strongest occupied\nthree-cell corner, but connectivity pruning can remove a member of that\ncorner during the same exchange or a later exchange in the proposal.\nThe traces do not establish whether that happened.\n\nKeep the accepted receiver score and exchange budget. When a receiver\nearns a positive corner bonus, protect its three supporting cells during\npruning and carry that protection through the remaining exchanges in\nthe same proposal. If pruning cannot make room, skip that receiver.\nThe controller's unchanged development comparison tests whether\npreserving these squares is worth the reduced choice of donor cells.",
+  "score": null,
+  "decision": "discard",
+  "cases": [],
+  "fem_calls": 0,
+  "cumulative_fem": 264,
+  "runtime_seconds": 38.3260973750148,
+  "error": "ValueError external editor exited with status 1",
+  "timestamp": "2026-12-01T12:03:01.890599+00:00",
+  "source_sha256": "cbeb3e5a8f7b47375147708f55dc3f953da8d0294692c3731738a0dbf8e45db1"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "exp_007",
+  "parent": "exp_004",
+  "strategy": "external",
+  "hypothesis": "# Shorten occupied paths in the third 3D exchange\n\nAt the existing development proposal limits and seeds 11 and 29, adding a\npath-shortening bonus to the step-3 receiver score will improve step-3\ncompliance in at least one of the two 3D cantilever traces and lower the\nnormalized development mean from exp_004's 1.6261159762484219 by more\nthan 1e-9. Every case and seed must yield a feasible best.\n\nAt 75% volume in exp_004, step 3 regressed from 0.01677021 to\n0.01693066 for the 3D cantilever at seed 11 and from 0.01701357 to\n0.01713572 at seed 29. Both multi-load traces improved at step 3,\nso compare their retained bests for regressions as well. The final\nbridge-weighted proposal improved the incumbent in all four 3D traces.\nThe two subsequent experiments changed step 2 without improving any\nretained best.\n\nIn step 3, a void cell earns a bonus if two surviving incumbent face\nneighbors lack a shared surviving incumbent neighbor. Filling the cell\nwould give that pair a two-edge route. The bonus is the largest weaker\nendpoint energy over qualifying pairs, using the existing normalized log\nenergy. This can reward a path around a corner as well as a straight\nbridge. Add the bonus to the existing hottest-neighbor score and geometry\nterm, recompute it after each exchange, and retain the 4% exchange size\nand the existing donor ranking. Path length is a geometric proxy for\nwhere a shorter load path may help. Compare step-3 compliance, retained\nbest compliance, feasibility, and normalized mean through the controller.",
+  "score": 1.6396841430124376,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1670585778260507,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17693117816573906,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01586497997228764,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01620385337319287,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011326822125645605,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011245456233159822,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 234,
+  "runtime_seconds": 82.6625159579562,
+  "error": null,
+  "timestamp": "2026-12-01T12:01:15.104643+00:00",
+  "source_sha256": "c4ff5de2f066ccbf07cdc33770907d151949d51e788aa0e8880f79fef20bf3aa"
+}

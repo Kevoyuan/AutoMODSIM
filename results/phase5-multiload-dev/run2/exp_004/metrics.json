@@ -1,0 +1,52 @@
+{
+  "id": "exp_004",
+  "parent": "exp_002",
+  "strategy": "external",
+  "hypothesis": "# Reinforce energized edges in the second 3D exchange\n\nAt the existing development proposal limits and seeds 11 and 29, a 4% exchange at step 2 that favors widening energized solid edges will improve the normalized development mean by more than 1e-9 from exp_002's 1.6265706289596664. Every case and seed must yield a feasible best, and at least one of the four 3D traces should improve both its step-2 compliance and its retained best.\n\nAt 75% volume, exp_002's step-2 proposal regressed in three of four 3D traces relative to step 1. Multi-load seed 11 rose from 0.011436 to 0.012211 and cantilever seed 11 rose from 0.016770 to 0.016980. The smaller, bridge-weighted step 4 improved all four incumbents. Exp_003's final-step donor and receiver pairing reproduced the exp_002 compliance traces. This trial targets the earlier exchange, where the 8% batch ranks additions by the hottest single neighbor.\n\nFor each frontier cell, combine its hottest surviving incumbent face neighbor with the strongest adjacent incumbent edge that the cell could widen. A qualifying edge has a parallel in-domain face edge starting at the candidate. Its contribution is the weaker measured energy of its two endpoints. Recompute support after each deletion, preserve pad and connectivity checks, and halve the step-2 exchange size. This tests the ranking and batch size together and retains the final bridge-weighted rule.\n\nCompare step-2 compliance, retained best compliance, proposal feasibility, and normalized mean with exp_002 through the controller. Edge energy is a proxy for where extra width may help. The controller measures the compliance effect.",
+  "score": 1.6261159762484219,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1670585778260507,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17693117816573906,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015924903208055972,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015995483964205227,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011123235517529362,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011048688329975135,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 144,
+  "runtime_seconds": 58.1193086670246,
+  "error": null,
+  "timestamp": "2026-12-01T11:57:37.150263+00:00",
+  "source_sha256": "2c123470183a973e9dc2a8b57a950d97945c00d2d6f9271dab3a14a9c0d1b5f0"
+}

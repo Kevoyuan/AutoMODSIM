@@ -88,7 +88,7 @@ def main(argv=None) -> int:
             )
             sub.add_argument("--iterations", type=int, default=5)
             sub.add_argument("--budget", type=int, default=5)
-            sub.add_argument("--fem-budget", type=int, default=100)
+            sub.add_argument("--fem-budget", type=int, default=150)
             sub.add_argument("--seconds", type=int, default=240)
             sub.add_argument("--experiment-seconds", type=int, default=90)
             sub.add_argument("--patience", type=int, default=5)

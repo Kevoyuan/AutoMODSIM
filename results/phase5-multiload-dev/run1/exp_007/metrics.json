@@ -1,0 +1,52 @@
+{
+  "id": "exp_007",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Reinforce long solid detours in the final 3D exchange\n\nWith the existing five proposals per run and seeds 11 and 29, favoring\nadditions that shorten paths between stressed contacts will improve step-4\ncompliance over exp_003 in at least two of the four volumetric runs. At least\none of those improvements will beat the corresponding seed-29 incumbent.\nAcross all six runs, predict a feasible result in each run and a normalized\nmean best compliance below 1.7394575332074138 by more than 1e-9.\n\nAll 30 exp_003 proposals were feasible at 75% volume. Its final proposal\nraised cantilever_3d seed 29 compliance from 0.016151807 to 0.016179047 and\nmulti_load_dev seed 29 mean compliance from 0.014346842 to 0.014477595. In the\nlatter run the second load rose from 0.018616256 to 0.018882979. The straight\nopposite-face bonus in exp_005 raised the cantilever_3d seed 29 final proposal\nfurther to 0.016221451. Both 2D seeds improved at step 4 in exp_003. These\nmetrics motivate testing whether the existing route between contacts is a\nbetter ranking signal than contact orientation. The traces contain no\nspatial measurements of those routes.\n\nIn each final 3D swap, inspect the two highest positive-energy solid face\nneighbors of each eligible void. Search up to four face steps through the\ncurrent solid between those contacts. If the search cannot reach the second\ncontact, add half its normalized energy to the existing addition score.\nFilling that void would give the pair a two-step solid path. Recompute the\nbonus after each swap. Keep the existing swap count, connected removal rule,\nsteps 0 through 3, and 2D behavior.\n\nCompare step-4 compliance, multi-load compliance by load, final best\ncompliance, and geometry rejections against exp_003. The route length is a\ngeometric proxy whose effect on compliance is for the controller to measure.",
+  "score": 1.7394575332074138,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1546666154417769,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15037679186534744,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01589823277036038,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01615180681409616,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.013841062538596842,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.014346842251155838,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 234,
+  "runtime_seconds": 77.8144345410401,
+  "error": null,
+  "timestamp": "2026-12-01T12:01:15.886921+00:00",
+  "source_sha256": "d755bc0f251afb28ba34050837621cba9b19036d5b887f4496f442e5dbd9439a"
+}

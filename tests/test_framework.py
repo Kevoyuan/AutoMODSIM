@@ -10,7 +10,7 @@ import numpy as np
 
 from toporesearch.engine import run
 from toporesearch.fem import evaluate, operators
-from toporesearch.problems import CASES, mesh, validate
+from toporesearch.problems import CASES, DEV, SEEDS, mesh, validate
 from toporesearch.strategies import next_candidate, sphere_sdf, subtract_sdf
 
 
@@ -131,7 +131,7 @@ class AlgorithmResearch(unittest.TestCase):
                 dest,
                 iterations=2,
                 budget=1,
-                total=8,
+                total=2 * len(DEV) * len(SEEDS),
                 agent=[sys.executable, str(agent)],
                 initial=init,
             )
@@ -149,6 +149,6 @@ class AlgorithmResearch(unittest.TestCase):
                 "toporesearch.engine.fingerprints", side_effect=[{"a": "1"}, {"a": "2"}]
             ),
         ):
-            result = run(Path(tmp) / "run", iterations=1, budget=1, total=4)
+            result = run(Path(tmp) / "run", iterations=1, budget=1, total=len(DEV) * len(SEEDS))
             self.assertEqual(result["stop"], "protected evaluator changed")
             self.assertIsNone(result["winner"])

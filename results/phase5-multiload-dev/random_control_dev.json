@@ -1,0 +1,67 @@
+{
+  "per_pair_fem_limit": 80,
+  "total_fem_calls": 480,
+  "normalized_mean": 1.7982666763615303,
+  "episodes": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "calls": 80,
+      "proposals": 110,
+      "feasible": 80,
+      "best_fine": 0.177315897467626,
+      "normalized": 1.6363625303408844,
+      "seconds": 115.63695874996483
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "calls": 80,
+      "proposals": 107,
+      "feasible": 80,
+      "best_fine": 0.177315897467626,
+      "normalized": 1.6363625303408844,
+      "seconds": 26.48230124998372
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "calls": 80,
+      "proposals": 95,
+      "feasible": 80,
+      "best_fine": 0.01582813702907495,
+      "normalized": 1.3849619900440582,
+      "seconds": 59.275141249992885
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "calls": 80,
+      "proposals": 89,
+      "feasible": 80,
+      "best_fine": 0.015822652200478383,
+      "normalized": 1.3844820675418585,
+      "seconds": 56.23897495795973
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "calls": 80,
+      "proposals": 93,
+      "feasible": 80,
+      "best_fine": 0.013889626521311808,
+      "normalized": 2.3737154699507483,
+      "seconds": 35.353759124991484
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "calls": 80,
+      "proposals": 86,
+      "feasible": 80,
+      "best_fine": 0.013889626521311808,
+      "normalized": 2.3737154699507483,
+      "seconds": 45.78946708294097
+    }
+  ]
+}

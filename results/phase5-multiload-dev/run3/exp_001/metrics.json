@@ -1,0 +1,52 @@
+{
+  "id": "exp_001",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Connectivity-constrained energy exchanges\n\nA connected beam seed followed by small, volume-neutral material exchanges guided by incumbent cell energy will improve the normalized mean development compliance over exp_000 by more than 1e-9 and produce a feasible result for every case and seed under the same proposal limits.\n\nIn exp_000, six of 30 proposals were rejected as disconnected before FEM. Both 2D seeds had only three feasible proposals out of five. Their best compliance was 0.192503, while a feasible proposal reached 0.439896 at the same 0.75 volume fraction. In multi_load_dev with seed 11, the first two proposals had identical per-load compliance, and the step 2 improvement from 0.017646 to 0.013890 came chiefly from the second load, which fell from 0.025185 to 0.017896. These traces motivate protecting connectivity during construction and using local energy feedback to direct subsequent material changes.\n\nThe seed peels low-priority surface cells while preserving pad connections. Its geometric priority favors outer bending fibers, end cross sections, and a central web in 3D. Later proposals extend solid boundaries toward high neighboring energy, then remove low-priority incumbent cells while preserving the newly added cells and all pad connections. Exchange sizes range from 3% to 10% of target volume to test local improvements at several scales.\n\nCompare the controller's best mean compliance for each development case and both seeds, then apply the program's aggregate acceptance rule against the recorded exp_000 score of 1.9131061693634248. Also compare disconnected rejections against the six observed in exp_000 and inspect per-load compliance for multi_load_dev to see where any mean improvement comes from. Energy extrapolation into void cells is a heuristic whose value is tested by these controller evaluations.",
+  "score": 2.1198609030070474,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.3537710075448328,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.302859206197601,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015834324196518576,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015830751339240626,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011342063904014571,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011412673811444157,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 54,
+  "runtime_seconds": 114.14279316703323,
+  "error": null,
+  "timestamp": "2026-12-01T11:54:14.915769+00:00",
+  "source_sha256": "88c1904e6024ece86a15ae3073966c078e1e12bc2d6a4a20e30a329a4c57b524"
+}

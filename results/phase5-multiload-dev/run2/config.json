@@ -1,0 +1,77 @@
+{
+  "run_id": "b0b4fee948c64487956a7cfe09425df6",
+  "iterations": 16,
+  "candidates_per_case": 5,
+  "total_fem_budget": 500,
+  "seconds": 3600,
+  "experiment_seconds": 360,
+  "patience": 16,
+  "refinement": 2,
+  "seeds": [
+    11,
+    29
+  ],
+  "cases": [
+    {
+      "name": "cantilever_2d",
+      "shape": [
+        16,
+        6
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.75
+    },
+    {
+      "name": "cantilever_3d",
+      "shape": [
+        10,
+        5,
+        4
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.75
+    },
+    {
+      "name": "multi_load_dev",
+      "shape": [
+        8,
+        5,
+        4
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.75
+    }
+  ],
+  "protected_sha256": {
+    "problems.py": "e108054dfed47eba495dfe171bfcc0190fb7c97e3d8cfd65853ff004b6b3516a",
+    "fem.py": "9cf4ad9f8649cc46ca8d6c36ac6f622bb05ac07c5c5681ce2bc6fa18eca5eafb",
+    "engine.py": "98405f2401f13a77ae740c9df3ce2cc09754b8ffb317e9f8f2765b7ac8515bcb",
+    "strategies.py": "e71d26962b116e5bc413d3ba0be76ca4b8201ec779205f7191754a92bec7f558",
+    "cli.py": "e13f06ba908defb9f17de4864d3f27013c6fff782973c25c9a0993cd88c3bd01",
+    "worker.py": "78d30dc0cbda7503b53e97445c9f430c2cc61f84fb71059a77785616f4b3eae8",
+    "comparison.py": "89e76b8dd54ca4a1575bdc2e02bff72370cde958c99fb373fb61452cf106ec6f"
+  },
+  "agent": [
+    "/Volumes/SSD/Projects/Code/AutoMODSIM/.venv/bin/toporesearch",
+    "codex-editor"
+  ],
+  "agent_env": [
+    "HOME",
+    "CODEX_HOME"
+  ],
+  "python": "3.12.13 (main, May 10 2026, 19:20:41) [Clang 22.1.3 ]",
+  "numpy": "1.26.4",
+  "scipy": "1.13.1"
+}

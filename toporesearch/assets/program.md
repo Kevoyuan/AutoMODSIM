@@ -2,7 +2,7 @@
 
 Minimize mean load compliance with at most 75% of the design-domain volume.
 Keep the complete mounting and loaded pads and a face-connected solid. Compare
-algorithms on both development cases and seeds 11 and 29 with identical
+algorithms on all development cases and seeds 11 and 29 with identical
 per-case proposal limits. The controller retains a revision only for a feasible
 result on every case/seed and a normalized mean improvement greater than 1e-9.
 

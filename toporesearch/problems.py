@@ -34,11 +34,12 @@ CASES = {
     for case in (
         Problem("cantilever_2d", (16, 6)),
         Problem("cantilever_3d", (10, 5, 4)),
+        Problem("multi_load_dev", (8, 5, 4)),
         Problem("bracket_3d", (9, 6, 4)),
         Problem("multi_load", (10, 5, 4)),
     )
 }
-DEV = ("cantilever_2d", "cantilever_3d")
+DEV = ("cantilever_2d", "cantilever_3d", "multi_load_dev")
 SEEDS = (11, 29)
 
 

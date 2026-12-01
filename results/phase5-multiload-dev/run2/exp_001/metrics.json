@@ -1,0 +1,52 @@
+{
+  "id": "exp_001",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Connected pruning and energy-guided exchanges\n\nStarting with a connected, bending-biased mask and exchanging low-energy\nsolid cells for void cells next to high-energy material will improve the\nnormalized development mean below 1.9131061693634248 by more than 1e-9\nat the existing proposal limits for seeds 11 and 29. Each case and seed\nshould produce a feasible result. In particular, both 2D traces should\nimprove on the baseline proposal feasibility rate of 3/5.\n\nThe baseline lost six of 30 proposals to disconnected solids, including four\nin 2D. Even at identical 75% volume, feasible 2D compliance ranged from\n0.192503 to 0.439896. The two-load seed-11 trace also illustrates why material\nallocation matters: the step-3 layout improved the second load relative to\nstep 2 (0.013853 vs. 0.017896) while worsening mean compliance (0.017652 vs.\n0.013890). Pruning protects each pad and tests face connectivity at every\ndeletion. Its initial ranking favors transverse outer material near the\nmounting end. Subsequent proposals use the incumbent's cell energy to\nprioritize local volume exchanges, averaging load channels when supplied.\n\nCompare best compliance, normalized mean, and proposal feasibility against\nexp_000 using the controller's existing development protocol. The\nneighbor-energy estimate for void cells is a heuristic and its effect on\ncompliance must be measured by the controller.",
+  "score": 1.6547903943264801,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1670585778260507,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17693117816573906,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.016770214789211566,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016115625342730387,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011370579328258822,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011313750459155354,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 54,
+  "runtime_seconds": 98.750276457984,
+  "error": null,
+  "timestamp": "2026-12-01T11:53:59.525856+00:00",
+  "source_sha256": "38b6eefed344d888ebf6fa4bce3a5f9c6435d615c7658b21a585dece8a6e7556"
+}

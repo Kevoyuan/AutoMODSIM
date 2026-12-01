@@ -216,7 +216,7 @@ def run(
     out,
     iterations=5,
     budget=5,
-    total=100,
+    total=150,
     seconds=240,
     patience=5,
     agent=None,

@@ -1,0 +1,52 @@
+{
+  "id": "exp_006",
+  "parent": "exp_004",
+  "strategy": "external",
+  "hypothesis": "# Smooth incumbent energy before the step-2 3D exchange\n\nOn the existing development cases and seeds 11 and 29, smoothing the\nincumbent energy before the step-2 3D exchange will improve step-2\ncompliance in at least two of the four 3D traces relative to exp_004.\nAt least one 3D trace should improve its retained best, and the normalized\ndevelopment mean should fall below 1.6261159762484219 by more than 1e-9,\nwith a feasible best for every case and seed at the existing proposal limits.\n\nAt 75% volume in exp_004, step 2 regressed against step 1 in all four 3D\ntraces. Cantilever seed 11 rose from 0.01677021 to 0.01744193, and\nmulti-load seed 29 rose from 0.01143580 to 0.01168919. Completing parallel\nedges in exp_005 changed the step-2 proposal compliances but left all\nretained bests and the normalized mean at their exp_004 values. This trial\ntests whether local averaging gives a better energy signal for the exchange\nthan the individual measured cell values used in exp_004.\n\nAt step 2 in 3D, replace each occupied cell's normalized log energy with\nan equal blend of its own value and the mean of its occupied face neighbors.\nUse one simultaneous pass on the measured incumbent and apply the result\nto both receiver and donor priorities. This lowers the influence of isolated\npeaks and raises the priority of low-energy material next to energized\nmaterial. The exchange retains its 4% size, geometry weight and feasibility\nchecks. Compare step-2 compliance, proposal feasibility, retained best\ncompliance and normalized mean through the controller. Smoothing is a\nranking heuristic whose effect on compliance must be measured.",
+  "score": 1.6261159762484219,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1670585778260507,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17693117816573906,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015924903208055972,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015995483964205227,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011123235517529362,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011048688329975135,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 204,
+  "runtime_seconds": 68.4437815840356,
+  "error": null,
+  "timestamp": "2026-12-01T11:59:52.433898+00:00",
+  "source_sha256": "f40c610ab403f9d24caa6b1f1bbc618a553b70dd6d7d9d02c80d210eb7914182"
+}

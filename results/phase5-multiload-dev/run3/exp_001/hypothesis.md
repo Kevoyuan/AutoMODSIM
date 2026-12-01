@@ -1,0 +1,9 @@
+# Connectivity-constrained energy exchanges
+
+A connected beam seed followed by small, volume-neutral material exchanges guided by incumbent cell energy will improve the normalized mean development compliance over exp_000 by more than 1e-9 and produce a feasible result for every case and seed under the same proposal limits.
+
+In exp_000, six of 30 proposals were rejected as disconnected before FEM. Both 2D seeds had only three feasible proposals out of five. Their best compliance was 0.192503, while a feasible proposal reached 0.439896 at the same 0.75 volume fraction. In multi_load_dev with seed 11, the first two proposals had identical per-load compliance, and the step 2 improvement from 0.017646 to 0.013890 came chiefly from the second load, which fell from 0.025185 to 0.017896. These traces motivate protecting connectivity during construction and using local energy feedback to direct subsequent material changes.
+
+The seed peels low-priority surface cells while preserving pad connections. Its geometric priority favors outer bending fibers, end cross sections, and a central web in 3D. Later proposals extend solid boundaries toward high neighboring energy, then remove low-priority incumbent cells while preserving the newly added cells and all pad connections. Exchange sizes range from 3% to 10% of target volume to test local improvements at several scales.
+
+Compare the controller's best mean compliance for each development case and both seeds, then apply the program's aggregate acceptance rule against the recorded exp_000 score of 1.9131061693634248. Also compare disconnected rejections against the six observed in exp_000 and inspect per-load compliance for multi_load_dev to see where any mean improvement comes from. Energy extrapolation into void cells is a heuristic whose value is tested by these controller evaluations.

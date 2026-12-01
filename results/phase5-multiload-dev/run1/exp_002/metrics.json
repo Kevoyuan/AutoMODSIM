@@ -1,0 +1,52 @@
+{
+  "id": "exp_002",
+  "parent": "exp_001",
+  "strategy": "external",
+  "hypothesis": "# Small paired exchanges for late refinement\n\nReplacing the fourth, largest exchange in each batch-size cycle with a small\nsequence of connected one-cell swaps will improve the step-4 proposal's\ncompliance in at least four of the six development runs and reduce normalized\nmean best compliance below 1.7449405784940488 by more than 1e-9, with a feasible\nresult for every case and seed.\n\nAll 30 exp_001 proposals were feasible at 75% volume. The step-4 exchange\nworsened compliance relative to the incumbent in five runs. For example,\ncantilever_2d seed 29 rose from 0.152673 to 0.160608, and cantilever_3d seed 11\nrose from 0.015928 to 0.017065. Multi-load seed 29 improved from 0.014347 to\n0.014308, so smaller swaps could sacrifice progress on that run. The traces\nmotivate testing whether the final batch changes too many cells at once.\n\nKeep initialization and the first three exchanges from exp_001. At step 4,\nuse up to 1.25% of target volume, rounded to the nearest cell with a minimum\nof one, for sequential additions paired with connected trimming. Recompute\nface contacts and neighboring occupied-cell energy after each swap. Protect\nthe pads and all additions within the proposal, and exclude removed cells\nfrom re-addition. New cells have no measured energy, so exclude them from\nthe neighbor-energy average until the controller supplies a new evaluation.\n\nCompare step-4 compliance and final best compliance with exp_001 on all\ndevelopment cases and seeds 11 and 29 under the same five-proposal limit.\nApply the program's aggregate acceptance rule and record geometry rejection\ncounts. Proposal rankings are geometric and energy-based proxies. The\ncontroller will test their effect on compliance.",
+  "score": 1.7417018055693196,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15549756442245735,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15147107466930076,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015928259589252106,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.0160726211673781,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.013841062538596842,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.014346842251155838,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 84,
+  "runtime_seconds": 74.47618662496097,
+  "error": null,
+  "timestamp": "2026-12-01T11:55:14.923198+00:00",
+  "source_sha256": "04bcef3fc338ccb7272bdd433bfb694451ceafb0add53b88c992da9767d4cfe1"
+}

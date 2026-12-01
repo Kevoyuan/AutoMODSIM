@@ -1,0 +1,9 @@
+# Small, distributed exchanges after the first refinement
+
+Preserving exp_002's seed and first refinement, then using smaller, spatially distributed exchanges that favor voids next to highly strained cells, will lower normalized mean development compliance from 1.613862317571482 by more than 1e-9 under the same proposal limits. Every development case and both seeds should yield feasible results, with zero disconnected proposals.
+
+In exp_002, step 1 gave the best result on all six case/seed runs. At both seeds, compliance rose from step 1 to step 4 from 0.167283 to 0.182139 in 2D, from 0.015768 to 0.016784 in 3D, and from 0.011224 to 0.012403 in the multi-load case. All proposals were feasible. The later exchanges grew in size while continuing to rank voids by mean neighboring energy. A larger exchange can remove useful material from several regions at once, and the mean can dilute the signal from a single highly strained neighbor.
+
+From step 2 onward, additions use peak neighboring energy and favor filling a gap between two strained opposite faces. A penalty for face-adjacent additions discourages spending the exchange on one patch. Later steps advance through the ranked frontier so an unchanged incumbent can yield different additions even when the exchange rounds to one cell. The exchange shrinks from roughly 3% of target volume at step 2 to 1% at step 4, with a one-cell minimum. Removal still uses the incumbent's energy and geometric priority and preserves all pads, new additions, and face connectivity.
+
+Compare steps 0 and 1 against their recorded exp_002 values, then check whether any step 2–4 proposal beats its retained step 1 result and whether the six-run aggregate meets the improvement threshold. Compare per-load compliance in the multi-load case. This tests the smaller exchanges and revised ranking together.

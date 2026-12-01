@@ -11,7 +11,7 @@ import time
 from .engine import HYPOTHESES, episode, fingerprints, normalize, save, strategy_source
 from .problems import CASES, DEV, SEEDS
 
-FINAL_SEEDS = (47, 83)
+FINAL_SEEDS = (47, 53, 67, 71, 83)
 
 
 def suite_cases(suite):

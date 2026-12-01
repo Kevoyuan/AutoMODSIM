@@ -1,0 +1,52 @@
+{
+  "id": "exp_006",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Disperse removals during the final 3D exchange\n\nAdding a local penalty for repeated deletions in the final 3D exchange will\nimprove step-4 compliance over exp_003 in at least two of the four volumetric\nruns, including at least one seed-29 run. Across all six development runs,\npredict a feasible best result in each run and a normalized mean best\ncompliance below 1.7394575332074138 by more than 1e-9.\n\nIn exp_003, all 30 proposals were feasible at 75% volume. The final exchange\nraised cantilever_3d seed 29 compliance from 0.016151807 to 0.016179047 and\nmulti_load_dev seed 29 mean compliance from 0.014346842 to 0.014477595,\nwith the second load rising from 0.018616256 to 0.018882979. Reserving the\ncontacts used to rank additions in exp_004 produced identical compliance\ntraces, and the straight-bridge bonus in exp_005 raised the cantilever_3d\nseed 29 final proposal to 0.016221451. Both 2D seeds benefited from the\nexp_003 final exchange, so this test isolates the volumetric refinement.\n\nAt each paired swap in the final 3D exchange, add 0.35 to a cell's removal\ncost for each face-adjacent incumbent cell already removed in that proposal.\nEach swap still uses the incumbent's measured energy. Face connectivity\npermits several neighboring deletions that thin a local load path, so the\npenalty tests whether spreading deletions helps while the energies are\nstale. The traces give no spatial evidence of clustered deletions. The\nfirst swap has zero penalty, and subsequent swaps can still delete adjacent\ncells when the other removal costs favor doing so.\n\nCompare final-proposal compliance, multi-load compliance by load, final\nbest compliance and geometry rejections against exp_003 on the same\ndevelopment cases and seeds 11 and 29 with five proposals per run.",
+  "score": 1.7394575332074138,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1546666154417769,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15037679186534744,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01589823277036038,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01615180681409616,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.013841062538596842,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.014346842251155838,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 204,
+  "runtime_seconds": 79.6965913339518,
+  "error": null,
+  "timestamp": "2026-12-01T11:59:58.064614+00:00",
+  "source_sha256": "ece681ffadfa29a83ad1a91f6ab3264e79e3d02606914c732fa68f7c1ae30031"
+}

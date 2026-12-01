@@ -15,7 +15,7 @@ from scipy.sparse.linalg import MatrixRankWarning
 from toporesearch.codex_editor import main
 from toporesearch.engine import episode, invoke, run, strategy_source
 from toporesearch.fem import evaluate
-from toporesearch.problems import CASES
+from toporesearch.problems import CASES, DEV, SEEDS
 
 
 class ReliabilityTests(unittest.TestCase):
@@ -70,30 +70,33 @@ class ReliabilityTests(unittest.TestCase):
             def editor(command, **kwargs):
                 self.assertIn("workspace-write", command)
                 self.assertIn("--skip-git-repo-check", command)
+                self.assertIn("gpt-6.2-sol", command)
+                self.assertIn('model_reasoning_effort="medium"', command)
                 self.assertIn("propose_design(request)", command[-1])
                 (workspace / "hypothesis.md").write_text("New hypothesis")
                 return subprocess.CompletedProcess(command, 0)
             with patch("toporesearch.codex_editor.Path.cwd", return_value=workspace), patch(
                 "toporesearch.codex_editor.shutil.which", return_value="/mock/codex"
             ), patch("toporesearch.codex_editor.subprocess.run", side_effect=editor):
-                self.assertEqual(main(), 0)
+                self.assertEqual(main([]), 0)
 
     def test_external_editor_gets_proposal_evidence_and_can_fail(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             out = root / "run"
+            per_round = len(DEV) * len(SEEDS)
             editor = root / "editor.py"
             editor.write_text(
                 "import json\nfrom pathlib import Path\n"
                 "evidence = json.loads(Path('evidence.json').read_text())\n"
-                "assert len(evidence[0]['traces']) == 4\n"
+                f"assert len(evidence[0]['traces']) == {per_round}\n"
                 "assert not Path('final').exists()\n"
                 "Path('hypothesis.md').write_text('Evidence-driven test')\n"
                 "Path('design.py').write_text('def propose_design(r): return dict(mask=[])')\n"
             )
             initial = root / "initial.py"
             initial.write_text(strategy_source("numerical"))
-            result = run(out, iterations=2, budget=1, total=8,
+            result = run(out, iterations=2, budget=1, total=2 * per_round,
                          agent=[sys.executable, str(editor)], initial=initial)
             self.assertEqual(result["winner"], "exp_000")
             last = json.loads((out / "history.json").read_text())[-1]
@@ -107,24 +110,25 @@ class ReliabilityTests(unittest.TestCase):
                 out = Path(tmp) / "run"
                 initial = Path(tmp) / "design.py"
                 initial.write_text(strategy_source("numerical"))
+                per_round = len(DEV) * len(SEEDS)
                 calls = 0
 
                 def measured(problem, seed, budget, source, folder, deadline):
                     nonlocal calls
                     calls += 1
                     folder.mkdir()
-                    trace = [dict(fem_calls=1, feasible=calls <= 4)]
+                    trace = [dict(fem_calls=1, feasible=calls <= per_round)]
                     (folder / "trace.json").write_text(json.dumps(trace))
-                    if calls > 4:
+                    if calls > per_round:
                         raise exception
                     return {"score": 0.1}, trace
 
                 with patch("toporesearch.engine.episode", side_effect=measured):
-                    result = run(out, iterations=3, budget=1, total=12, initial=initial)
-                self.assertEqual(calls, 5)
+                    result = run(out, iterations=3, budget=1, total=3 * per_round, initial=initial)
+                self.assertEqual(calls, per_round + 1)
                 self.assertEqual(result["winner"], "exp_000")
                 self.assertEqual(result["status"], "partial")
-                self.assertEqual(result["fem_calls"], 5)
+                self.assertEqual(result["fem_calls"], per_round + 1)
                 self.assertEqual((out / "accepted.py").read_text(), initial.read_text())
                 history = json.loads((out / "history.json").read_text())
                 self.assertEqual(history[-1]["decision"], "discard")
@@ -134,6 +138,7 @@ class ReliabilityTests(unittest.TestCase):
     def test_integrity_violation_after_incumbent_is_partial(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "run"
+            per_round = len(DEV) * len(SEEDS)
 
             def measured(problem, seed, budget, source, folder, deadline):
                 folder.mkdir()
@@ -144,8 +149,8 @@ class ReliabilityTests(unittest.TestCase):
             with patch("toporesearch.engine.episode", side_effect=measured), patch(
                 "toporesearch.engine.fingerprints", side_effect=[{"a":"1"}, {"a":"1"}, {"a":"2"}]
             ):
-                result = run(out, iterations=3, budget=1, total=12)
+                result = run(out, iterations=3, budget=1, total=3 * per_round)
             self.assertEqual(result["winner"], "exp_000")
             self.assertEqual(result["status"], "partial")
             self.assertEqual(result["stop"], "protected evaluator changed")
-            self.assertEqual(result["fem_calls"], 8)
+            self.assertEqual(result["fem_calls"], 2 * per_round)

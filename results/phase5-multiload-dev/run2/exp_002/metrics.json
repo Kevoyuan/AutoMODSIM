@@ -1,0 +1,52 @@
+{
+  "id": "exp_002",
+  "parent": "exp_001",
+  "strategy": "external",
+  "hypothesis": "# Bridge-weighted final exchanges in 3D\n\nReplacing the final 3D proposal's 8% exchange with a 2.5% exchange that\nfavors void cells between energized, opposing solid faces will improve\nthe normalized development mean below exp_001's 1.6547903943264801 by\nmore than 1e-9, with a feasible result for every case and seed. At least\none of the four 3D case/seed pairs should improve its best compliance.\nCompare using the controller's existing cases, seeds 11 and 29, and\nproposal limits. Record final-proposal compliance and feasibility as\nwell as the retained best for each trace.\n\nIn exp_001, the step-4 proposal regressed in all four 3D traces at 75%\nvolume. For cantilever_3d seed 29 it rose from 0.016116 to 0.018794.\nFor multi_load_dev seed 11, both load compliances increased, from\n0.009515 and 0.013227 to 0.010296 and 0.014264. Meanwhile, both 2D\ntraces improved in step 4. Both 3D cantilever incumbents also leave\nroom for improvement relative to exp_000's best observed cantilever\ncompliance of 0.015950 (seed 11).\n\nThe new ranking combines the maximum and mean energy of surviving\nface neighbors with a bonus equal to the weaker energy of the strongest\nopposing pair. The bonus tests whether reconnecting two locally loaded\nregions is a better final refinement than extending a single hotspot.\nRecompute the ranking after each exchange because trimming can remove\na candidate's supporting faces. The smaller exchange limits how much\nof the incumbent is disturbed. This trial tests the ranking and batch\nsize together. Earlier proposals and the 2D search retain their original\nranking and batch sizes.",
+  "score": 1.6265706289596664,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1670585778260507,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.17693117816573906,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015924903208055972,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016026660150119148,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.011123235517529362,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.011048688329975135,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 84,
+  "runtime_seconds": 84.53409924998414,
+  "error": null,
+  "timestamp": "2026-12-01T11:55:24.065955+00:00",
+  "source_sha256": "08362d5de7de1366f587d31830204a438c5026d1169b069abea987b1f9b87aae"
+}

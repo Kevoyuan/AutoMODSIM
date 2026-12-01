@@ -1,0 +1,52 @@
+{
+  "id": "exp_006",
+  "parent": "exp_005",
+  "strategy": "external",
+  "hypothesis": "# Joint ranking of planar bending-fiber swaps\n\nUnder the existing five-proposal limit, jointly ranking planar single-cell\nswaps on steps 2\u20134 will produce a best compliance below 0.16728294558123408\nfor at least one 2D cantilever seed. The normalized development mean should\nfall by more than 1e-9 from exp_005's 1.5957711187014814, with feasible results\nfor all six runs and zero disconnected proposals.\n\nBoth 2D seeds in exp_005 improved from 0.176702747 to 0.167282946 on step 1,\nthen scored 0.168380524, 0.167561960 and 0.168944001. At step 4, stress p95\nfell from the incumbent's 23.6126 MPa to 22.7588 MPa while compliance rose at\nthe same 75% volume fraction. Exp_003 reached 0.166935617 on step 3 in both\n2D runs, so the step-1 incumbent has room for improvement. Exp_005's bridge\nimproved the 3D cantilever from 0.015684902 to 0.015624340 in both seeds,\nmotivating a change limited to planar refinement after step 1.\n\nScore each feasible addition/removal pair using the surviving neighboring\ncell energies, with extra weight on contacts along the beam span. The\nhypothesis is that these contacts better indicate continuation of a bending\nfiber, and that scoring them after removal avoids crediting material that\nthe swap deletes. Subtract the removal cost based on incumbent energy,\ngeometry and load-path continuity. While the incumbent is unchanged, try\nthe best feasible swap at a different addition site on each proposal.\n\nCompare per-proposal 2D compliance and feasibility against exp_005 for seeds\n11 and 29. Apply the aggregate acceptance rule to the six retained best\nscores and check the other case traces against exp_005.",
+  "score": 1.5957711187014814,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16728294558123408,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16728294558123408,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015624340328596848,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015624340328596848,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.01097968084266292,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.01097968084266292,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 204,
+  "runtime_seconds": 76.21998441591859,
+  "error": null,
+  "timestamp": "2026-12-01T12:01:44.203524+00:00",
+  "source_sha256": "1e0f853e413abbb43ba38afff4a8d7ab4b6332e7cb1d6354cd80042d3402f17f"
+}

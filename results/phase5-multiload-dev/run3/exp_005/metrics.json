@@ -1,0 +1,52 @@
+{
+  "id": "exp_005",
+  "parent": "exp_004",
+  "strategy": "external",
+  "hypothesis": "# Two-cell bridges on the fifth proposal\n\nReplacing exp_004's fifth proposal with a volume-neutral two-cell bridge when\none is feasible will improve the normalized mean development compliance by\nmore than 1e-9 from 1.5975374966158273 under the same proposal limits. I predict\nthat at least one multi-load seed will beat 0.01097968084266292 on step 4, with\nfeasible proposals throughout all six runs.\n\nIn exp_004, step 4 failed to improve the incumbent in every case and seed. It\nscored 0.167805244 against 0.167282946 in 2D and 0.015689080 against 0.015684902\nin 3D. In the multi-load case, the two loads rose from 0.009140406 and\n0.012818956 at step 3 to 0.009277012 and 0.012936587 at step 4. Earlier\nsingle-cell exchanges improved both 3D cases, so steps 0\u20133 retain their existing\nproposal logic.\n\nThe single-cell addition score recognizes an opposite-face gap one cell wide.\nA connected pair can reinforce a wider gap in one proposal. Rank each pair by\nthe weaker of its two distinct solid anchors, with a small geometric bonus.\nProtect both anchors and the new cells while peeling low-priority surface\ncells. Use the existing single-cell search if no pair survives peeling.\n\nCheck steps 0\u20133 against exp_004, then compare step 4 with the incoming best for\neach case and seed. Inspect both load compliances on multi_load_dev and apply\nthe program's aggregate acceptance rule to the six retained best scores.",
+  "score": 1.5957711187014814,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16728294558123408,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16728294558123408,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015624340328596848,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015624340328596848,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.01097968084266292,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.01097968084266292,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 174,
+  "runtime_seconds": 91.37416908307932,
+  "error": null,
+  "timestamp": "2026-12-01T12:00:27.975119+00:00",
+  "source_sha256": "af49cdf4171c4d870da9f9c194a80365b2f35efe02a74d31f9d25a0ffb6586ed"
+}

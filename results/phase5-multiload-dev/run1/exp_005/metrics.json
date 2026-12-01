@@ -1,0 +1,52 @@
+{
+  "id": "exp_005",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Straight bridges in the final 3D exchange\n\nAdding an opposite-face energy bonus to step-4 void rankings in volumetric\ndomains will improve the step-4 proposal over exp_003 in at least two of the\nfour volumetric runs and reduce normalized mean best compliance from\n1.7394575332074138 by more than 1e-9, with feasible results for all six runs.\nTest on the same development cases and seeds 11 and 29 with five proposals\nper run.\n\nAll 30 exp_003 proposals were feasible at 75% volume. Step 4 improved both\n2D incumbents, from 0.155709 to 0.154667 and from 0.152673 to 0.150377. In\ncantilever_3d seed 29 it raised compliance from 0.016151807 to 0.016179047.\nIn multi_load_dev seed 29 it raised mean compliance from 0.014346842 to\n0.014477595 as the second load's compliance rose from 0.018616256 to\n0.018882979. Reserving ranked contacts in exp_004 produced identical proposal\ncompliances. These results motivate testing addition placement in 3D.\n\nThe current second-highest-neighbor term scores a corner pair and an\nopposite-face pair equally at the same energies. A void with stressed solid\non opposite faces offers a candidate one-cell straight connection. For each\naxis, take the lower of the two occupied neighbor energies, with missing or\nunmeasured neighbors contributing zero. Add half the largest axis value to\nthe existing addition score. Recompute it after each swap. Keep the existing\nexchange size, removal rule, steps 0 through 3, and 2D rankings. The bridge\nscore uses cell energies as a geometric proxy for load transfer.\n\nCompare step-4 compliance, per-load compliance for multi_load_dev, final\nbest compliance, and geometry rejections against exp_003. The controller's\nexisting aggregate acceptance rule determines retention.",
+  "score": 1.7394575332074138,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1546666154417769,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15037679186534744,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01589823277036038,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01615180681409616,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 11,
+      "best": 0.013841062538596842,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "multi_load_dev",
+      "seed": 29,
+      "best": 0.014346842251155838,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 30,
+  "cumulative_fem": 174,
+  "runtime_seconds": 59.556284959078766,
+  "error": null,
+  "timestamp": "2026-12-01T11:58:38.360595+00:00",
+  "source_sha256": "9ac0ac5122c5e054a3de29e6eece140746a38b7b865befa625ff9f13ff0e7d24"
+}

@@ -1,0 +1,9 @@
+# Single-cell exchanges guided by load-path continuity
+
+Starting from exp_003's seed and first refinement, exchanging one cell per later proposal and favoring additions between stressed opposite faces will lower normalized mean development compliance from 1.6121011890880723 by more than 1e-9 under the same proposal limits. I predict at least one multi-load run will beat 0.011223825479147109 by step 4, with a feasible result in every case and seed and zero disconnected proposals.
+
+Exp_003 yielded 30 feasible proposals. Its step 3 improved 2D compliance from 0.167283 to 0.166936, and step 4 improved 3D compliance from 0.015768 to 0.015744, for both seeds. In the multi-load case, step 2 lowered the second load's compliance from 0.013254 to 0.013058 while raising the first from 0.009194 to 0.009467. Step 4 came closest to the retained mean, at 0.011241. These small margins motivate testing one swap at a time and using support from both sides of a gap to distinguish a potential load path from a void beside a single energy peak.
+
+Rank additions using the strongest opposite-face pair's weaker energy, with a smaller contribution from peak adjacent energy and the existing geometric prior. Apply the same neighborhood signal when ranking removals to protect cells inside stressed paths. With the same retained design, try the top addition with the next feasible removal before trying the next ranked addition. Recompute from the top after an accepted swap. All swaps preserve pads and face connectivity.
+
+Compare steps 0 and 1 against exp_003, then compare best compliance for each development case and seeds 11 and 29. Inspect both multi-load compliance values to identify trade-offs and apply the program's aggregate acceptance rule. The controller's evaluations will test whether opposite-face energy predicts better exchanges.
