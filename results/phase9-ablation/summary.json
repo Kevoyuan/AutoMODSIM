@@ -1,0 +1,2791 @@
+{
+  "schema_version": 2,
+  "run_id": "run_20261201T214202Z_4f580a77",
+  "config_manifest_sha256": "1fc6d7446c0fa4865f2de35aa353d09f2e86dc8baca277c613abffbfc3a85c68",
+  "evaluator_sha256": {
+    "problems.py": "7eae03b95062d4f2d9996cc2e960d7933644a9a48803b1f8c83a60862c2e35ea",
+    "fem.py": "1752203fc2f4b229eec091f8d457af6b94ceeb4d975632ed846d346a10d4d827",
+    "engine.py": "32953fd163d8d103f04c6195e8d08218a12725649566029e9841330eab4d7aea",
+    "strategies.py": "e71d26962b116e5bc413d3ba0be76ca4b8201ec779205f7191754a92bec7f558",
+    "cli.py": "740bd7ac335360ad282b800b2e4e45c47610acfd49cb06a83d8c967bc8fec6e5",
+    "worker.py": "78d30dc0cbda7503b53e97445c9f430c2cc61f84fb71059a77785616f4b3eae8",
+    "comparison.py": "e75fe910e0ce9439a5532da2602a032d25b72158379abaadac8e1a88d5bbcdc4",
+    "baselines.py": "d5d3b9ad3e3fa8cf5222dd71df8df05d7720d38394e9be56bc1a37357efd9188",
+    "cross_solver.py": "bc667b269df1adb53aec0dd24e6c627ecbb7ddbb2c746061f03c45cb454ee395",
+    "simp.py": "05de14f746cfb619b9c5d17dc10f91b0bf8b21cde382d2df92f1942a969b7ddc",
+    "manifest.py": "5b31612ca2b7dad62d10cd3d068d0d2bda57934882eee092680144ec13ccd0d9",
+    "sandbox.py": "1b124ec7607387b71379319f76bd4f8bf1aec57c360481618ba4ca368357011d",
+    "ablation.py": "59f09cfa16f8e3d4f92bdff8938d58fd62cd4e6e3d17767ec16a5511b6acda1b",
+    "outer_baselines.py": "18a84f9e2167cf762574817cc1f471699bdf0e377d421ca8a15d709f2eda868f",
+    "outer_study.py": "170864d5722eb34e30bd7fdae25d7c0fbb3cad06bed2a9299d06ee9fb5d9a4a3",
+    "run_ablation.py": "bd149f74538568d8b2199cd422c522112de9fea20b79200295e30e75a5ccf202"
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "implementation": "CPython",
+    "system": "Darwin",
+    "machine": "arm64",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "skfem": "12.0.2",
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1"
+    },
+    "git": {
+      "commit": "d969ed76b8784c6efa0a901513fa7979fcd640fe",
+      "dirty": true
+    }
+  },
+  "max_skfem_p1_relative_error": 4.450914251217095e-12,
+  "ablation": [
+    {
+      "case": "rectangle_z",
+      "variant": "random",
+      "fem_calls": 100,
+      "proposals": 110,
+      "invalid_proposals": 10,
+      "unique_masks_evaluated": 45,
+      "duplicate_proposals": 55,
+      "last_improvement_fem_call": 7,
+      "runtime_seconds": 1.028949165949598,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.03875012176845721,
+          "winner_mask_sha256": "781f8753029130c84cf9844d46ccda86def8d767b2c4a63dcafa789438443ff5",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.03527573107993774,
+          "winner_mask_sha256": "c8ad79df22231a3837e7e4f26b5c18da0d3a6456febae74ede8b6d04bf386062",
+          "unique_masks_evaluated": 4,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 2
+        },
+        "10": {
+          "best_compliance_r1": 0.02610051738920911,
+          "winner_mask_sha256": "9698865bc00169db363f74d6277ffb04ba786c64b89065c61094f71513fb1989",
+          "unique_masks_evaluated": 9,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 7
+        },
+        "24": {
+          "best_compliance_r1": 0.02610051738920911,
+          "winner_mask_sha256": "9698865bc00169db363f74d6277ffb04ba786c64b89065c61094f71513fb1989",
+          "unique_masks_evaluated": 18,
+          "duplicate_proposals": 6,
+          "last_improvement_fem_call": 7
+        },
+        "50": {
+          "best_compliance_r1": 0.02610051738920911,
+          "winner_mask_sha256": "9698865bc00169db363f74d6277ffb04ba786c64b89065c61094f71513fb1989",
+          "unique_masks_evaluated": 28,
+          "duplicate_proposals": 22,
+          "last_improvement_fem_call": 7
+        },
+        "100": {
+          "best_compliance_r1": 0.02610051738920911,
+          "winner_mask_sha256": "9698865bc00169db363f74d6277ffb04ba786c64b89065c61094f71513fb1989",
+          "unique_masks_evaluated": 45,
+          "duplicate_proposals": 55,
+          "last_improvement_fem_call": 7
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "781f8753029130c84cf9844d46ccda86def8d767b2c4a63dcafa789438443ff5",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.05407043145398377,
+          "skfem_p1_r2": 0.05407043145396305,
+          "skfem_p1_rel_err": 3.831953368949939e-13,
+          "skfem_q1_r2": 0.06283224929736489
+        },
+        "24": {
+          "winner_mask_sha256": "9698865bc00169db363f74d6277ffb04ba786c64b89065c61094f71513fb1989",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.03122598374279051,
+          "skfem_p1_r2": 0.031225983742776745,
+          "skfem_p1_rel_err": 4.4076421008121715e-13,
+          "skfem_q1_r2": 0.03331907952021316
+        },
+        "100": {
+          "winner_mask_sha256": "9698865bc00169db363f74d6277ffb04ba786c64b89065c61094f71513fb1989",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.03122598374279051,
+          "skfem_p1_r2": 0.031225983742776745,
+          "skfem_p1_rel_err": 4.4076421008121715e-13,
+          "skfem_q1_r2": 0.03331907952021316
+        }
+      }
+    },
+    {
+      "case": "rectangle_z",
+      "variant": "ai_prior_only",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 19,
+      "duplicate_proposals": 81,
+      "last_improvement_fem_call": 16,
+      "runtime_seconds": 1.4434220409020782,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.024848350850181198,
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.024848350850181198,
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "10": {
+          "best_compliance_r1": 0.024848350850181198,
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "unique_masks_evaluated": 8,
+          "duplicate_proposals": 2,
+          "last_improvement_fem_call": 1
+        },
+        "24": {
+          "best_compliance_r1": 0.02480460767846894,
+          "winner_mask_sha256": "c592642e416e05e8b8b59bb70643424ad2b2c3145a3b35d156c91990024637d5",
+          "unique_masks_evaluated": 15,
+          "duplicate_proposals": 9,
+          "last_improvement_fem_call": 16
+        },
+        "50": {
+          "best_compliance_r1": 0.02480460767846894,
+          "winner_mask_sha256": "c592642e416e05e8b8b59bb70643424ad2b2c3145a3b35d156c91990024637d5",
+          "unique_masks_evaluated": 18,
+          "duplicate_proposals": 32,
+          "last_improvement_fem_call": 16
+        },
+        "100": {
+          "best_compliance_r1": 0.02480460767846894,
+          "winner_mask_sha256": "c592642e416e05e8b8b59bb70643424ad2b2c3145a3b35d156c91990024637d5",
+          "unique_masks_evaluated": 19,
+          "duplicate_proposals": 81,
+          "last_improvement_fem_call": 16
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02889484664100543,
+          "skfem_p1_r2": 0.028894846640989427,
+          "skfem_p1_rel_err": 5.538897294803266e-13,
+          "skfem_q1_r2": 0.03049845091538491
+        },
+        "24": {
+          "winner_mask_sha256": "c592642e416e05e8b8b59bb70643424ad2b2c3145a3b35d156c91990024637d5",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02892895635665134,
+          "skfem_p1_r2": 0.028928956356639477,
+          "skfem_p1_rel_err": 4.1004034098181664e-13,
+          "skfem_q1_r2": 0.030623485526840008
+        },
+        "100": {
+          "winner_mask_sha256": "c592642e416e05e8b8b59bb70643424ad2b2c3145a3b35d156c91990024637d5",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02892895635665134,
+          "skfem_p1_r2": 0.028928956356639477,
+          "skfem_p1_rel_err": 4.1004034098181664e-13,
+          "skfem_q1_r2": 0.030623485526840008
+        }
+      }
+    },
+    {
+      "case": "rectangle_z",
+      "variant": "reference_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 87,
+      "duplicate_proposals": 13,
+      "last_improvement_fem_call": 86,
+      "runtime_seconds": 1.0474812079919502,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.03984696578221589,
+          "winner_mask_sha256": "355c0529cac39f27ae7adf7fc0d7d617e9e356923edfbd28a6de30c00057edc9",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.0274909345333177,
+          "winner_mask_sha256": "6cb4d75bc354cfcdd379170a091f5b95ca754b6282312990473954fb4ba93ba9",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.025460083700375783,
+          "winner_mask_sha256": "652d1bc605841bc3d08989e38969bd83afd07a4a5b92fd99eed7380aee562a28",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 10
+        },
+        "24": {
+          "best_compliance_r1": 0.025324749018110042,
+          "winner_mask_sha256": "fb86781ee07a5ef01d485e2855f132cffb2e8e2af46b4e7a26935241b4f5b997",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 21
+        },
+        "50": {
+          "best_compliance_r1": 0.02522381434648248,
+          "winner_mask_sha256": "b3dab0cb8adab5f51e8091c8eb6b38151b28e0c0001d46624fff9b50d70fae0f",
+          "unique_masks_evaluated": 47,
+          "duplicate_proposals": 3,
+          "last_improvement_fem_call": 39
+        },
+        "100": {
+          "best_compliance_r1": 0.025117695290379938,
+          "winner_mask_sha256": "3f662ded16ee63339d6a962b8e65d5dccf00dee4f431c24769fcf415b08bb007",
+          "unique_masks_evaluated": 87,
+          "duplicate_proposals": 13,
+          "last_improvement_fem_call": 86
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "355c0529cac39f27ae7adf7fc0d7d617e9e356923edfbd28a6de30c00057edc9",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.05475024638091841,
+          "skfem_p1_r2": 0.054750246380847835,
+          "skfem_p1_rel_err": 1.289044242935817e-12,
+          "skfem_q1_r2": 0.06354176958021186
+        },
+        "24": {
+          "winner_mask_sha256": "fb86781ee07a5ef01d485e2855f132cffb2e8e2af46b4e7a26935241b4f5b997",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.03049520605696346,
+          "skfem_p1_r2": 0.030495206056949508,
+          "skfem_p1_rel_err": 4.574701403147236e-13,
+          "skfem_q1_r2": 0.03283702439571309
+        },
+        "100": {
+          "winner_mask_sha256": "3f662ded16ee63339d6a962b8e65d5dccf00dee4f431c24769fcf415b08bb007",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.030080986958136074,
+          "skfem_p1_r2": 0.03008098695813531,
+          "skfem_p1_rel_err": 2.5374111909694155e-14,
+          "skfem_q1_r2": 0.032276926230643564
+        }
+      }
+    },
+    {
+      "case": "rectangle_z",
+      "variant": "ai_prior_plus_ref_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 100,
+      "duplicate_proposals": 0,
+      "last_improvement_fem_call": 55,
+      "runtime_seconds": 1.7974980419967324,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.024848350850181198,
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.02450972932140119,
+          "winner_mask_sha256": "15938390298ba5a35d9bc61b2745484a19038d5c971afceef40182e599338cbc",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 3
+        },
+        "10": {
+          "best_compliance_r1": 0.02450541388064172,
+          "winner_mask_sha256": "cc7f0b6038bd053ccd28ca553a9477b756f9f8d9441bf4d2a0541d629701247c",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 8
+        },
+        "24": {
+          "best_compliance_r1": 0.024505201279581525,
+          "winner_mask_sha256": "d4a8b0a54a59c7ae5043a2db8948e4fe7dd849aa6f6ab841ff8ac2679b5846c8",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 13
+        },
+        "50": {
+          "best_compliance_r1": 0.024487158889675134,
+          "winner_mask_sha256": "5f3caa85f042acc20690d40998f63cdf5e611eb5cc0ee28a1fffbe9e5f15fd63",
+          "unique_masks_evaluated": 50,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 33
+        },
+        "100": {
+          "best_compliance_r1": 0.024471684719439987,
+          "winner_mask_sha256": "8db157741527b35dde074ade545b0049afe6b1610950a589bf9d45cddf8ed916",
+          "unique_masks_evaluated": 100,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 55
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02889484664100543,
+          "skfem_p1_r2": 0.028894846640989427,
+          "skfem_p1_rel_err": 5.538897294803266e-13,
+          "skfem_q1_r2": 0.03049845091538491
+        },
+        "24": {
+          "winner_mask_sha256": "d4a8b0a54a59c7ae5043a2db8948e4fe7dd849aa6f6ab841ff8ac2679b5846c8",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02896164943170538,
+          "skfem_p1_r2": 0.028961649431694082,
+          "skfem_p1_rel_err": 3.9005096385132867e-13,
+          "skfem_q1_r2": 0.03084014523336742
+        },
+        "100": {
+          "winner_mask_sha256": "8db157741527b35dde074ade545b0049afe6b1610950a589bf9d45cddf8ed916",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.029022105094239293,
+          "skfem_p1_r2": 0.029022105094214965,
+          "skfem_p1_rel_err": 8.382493946632304e-13,
+          "skfem_q1_r2": 0.03098463823603915
+        }
+      }
+    },
+    {
+      "case": "rectangle_z",
+      "variant": "phase6_iso_no_sym",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 67,
+      "duplicate_proposals": 33,
+      "last_improvement_fem_call": 13,
+      "runtime_seconds": 1.608535832958296,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.024848350850181198,
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.024326030544623935,
+          "winner_mask_sha256": "6596293e24948dadd72a83c1c81aeedea4969b003cc07d0d2c834ada4d4bfb4f",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.024298725064124813,
+          "winner_mask_sha256": "6705e2a028384ae651cc6a046028a5a31f99e88ed379d5996246b70325d30ab3",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 7
+        },
+        "24": {
+          "best_compliance_r1": 0.024236327691670282,
+          "winner_mask_sha256": "e4be70c4e2561532176bec8cb78a3158cc8795caef4f9c48701bcb6c65f24d85",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 13
+        },
+        "50": {
+          "best_compliance_r1": 0.024236327691670282,
+          "winner_mask_sha256": "e4be70c4e2561532176bec8cb78a3158cc8795caef4f9c48701bcb6c65f24d85",
+          "unique_masks_evaluated": 50,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 13
+        },
+        "100": {
+          "best_compliance_r1": 0.024236327691670282,
+          "winner_mask_sha256": "e4be70c4e2561532176bec8cb78a3158cc8795caef4f9c48701bcb6c65f24d85",
+          "unique_masks_evaluated": 67,
+          "duplicate_proposals": 33,
+          "last_improvement_fem_call": 13
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02889484664100543,
+          "skfem_p1_r2": 0.028894846640989427,
+          "skfem_p1_rel_err": 5.538897294803266e-13,
+          "skfem_q1_r2": 0.03049845091538491
+        },
+        "24": {
+          "winner_mask_sha256": "e4be70c4e2561532176bec8cb78a3158cc8795caef4f9c48701bcb6c65f24d85",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.029024358822248894,
+          "skfem_p1_r2": 0.02902435882224609,
+          "skfem_p1_rel_err": 9.658484290201148e-14,
+          "skfem_q1_r2": 0.03133153140779967
+        },
+        "100": {
+          "winner_mask_sha256": "e4be70c4e2561532176bec8cb78a3158cc8795caef4f9c48701bcb6c65f24d85",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.029024358822248894,
+          "skfem_p1_r2": 0.02902435882224609,
+          "skfem_p1_rel_err": 9.658484290201148e-14,
+          "skfem_q1_r2": 0.03133153140779967
+        }
+      }
+    },
+    {
+      "case": "rectangle_z",
+      "variant": "full_phase6",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 58,
+      "duplicate_proposals": 42,
+      "last_improvement_fem_call": 5,
+      "runtime_seconds": 1.544362458982505,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.024848350850181198,
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.024153002478841286,
+          "winner_mask_sha256": "a2d0048da8fde411c102c098c4e299feb53bbf53479b33d034557c5b38aa82ae",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.024153002478841286,
+          "winner_mask_sha256": "a2d0048da8fde411c102c098c4e299feb53bbf53479b33d034557c5b38aa82ae",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "24": {
+          "best_compliance_r1": 0.024153002478841286,
+          "winner_mask_sha256": "a2d0048da8fde411c102c098c4e299feb53bbf53479b33d034557c5b38aa82ae",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "50": {
+          "best_compliance_r1": 0.024153002478841286,
+          "winner_mask_sha256": "a2d0048da8fde411c102c098c4e299feb53bbf53479b33d034557c5b38aa82ae",
+          "unique_masks_evaluated": 50,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "100": {
+          "best_compliance_r1": 0.024153002478841286,
+          "winner_mask_sha256": "a2d0048da8fde411c102c098c4e299feb53bbf53479b33d034557c5b38aa82ae",
+          "unique_masks_evaluated": 58,
+          "duplicate_proposals": 42,
+          "last_improvement_fem_call": 5
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "3aaba9cbbedc292494274d68be1cb8050225554c38785f16c13275858159dccb",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02889484664100543,
+          "skfem_p1_r2": 0.028894846640989427,
+          "skfem_p1_rel_err": 5.538897294803266e-13,
+          "skfem_q1_r2": 0.03049845091538491
+        },
+        "24": {
+          "winner_mask_sha256": "a2d0048da8fde411c102c098c4e299feb53bbf53479b33d034557c5b38aa82ae",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02875470801497925,
+          "skfem_p1_r2": 0.02875470801497517,
+          "skfem_p1_rel_err": 1.4189222903505093e-13,
+          "skfem_q1_r2": 0.03088214597003071
+        },
+        "100": {
+          "winner_mask_sha256": "a2d0048da8fde411c102c098c4e299feb53bbf53479b33d034557c5b38aa82ae",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02875470801497925,
+          "skfem_p1_r2": 0.02875470801497517,
+          "skfem_p1_rel_err": 1.4189222903505093e-13,
+          "skfem_q1_r2": 0.03088214597003071
+        }
+      }
+    },
+    {
+      "case": "rectangle_yz",
+      "variant": "random",
+      "fem_calls": 100,
+      "proposals": 110,
+      "invalid_proposals": 10,
+      "unique_masks_evaluated": 45,
+      "duplicate_proposals": 55,
+      "last_improvement_fem_call": 36,
+      "runtime_seconds": 1.3572241250658408,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.02902185675054011,
+          "winner_mask_sha256": "781f8753029130c84cf9844d46ccda86def8d767b2c4a63dcafa789438443ff5",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.02671705645833343,
+          "winner_mask_sha256": "c8ad79df22231a3837e7e4f26b5c18da0d3a6456febae74ede8b6d04bf386062",
+          "unique_masks_evaluated": 4,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 2
+        },
+        "10": {
+          "best_compliance_r1": 0.02453654582813085,
+          "winner_mask_sha256": "05fafbb6dedd26db8fee296a2922d24cf86f633af9b628bfd05429a0b9614e9b",
+          "unique_masks_evaluated": 9,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 10
+        },
+        "24": {
+          "best_compliance_r1": 0.02453654582813085,
+          "winner_mask_sha256": "05fafbb6dedd26db8fee296a2922d24cf86f633af9b628bfd05429a0b9614e9b",
+          "unique_masks_evaluated": 18,
+          "duplicate_proposals": 6,
+          "last_improvement_fem_call": 10
+        },
+        "50": {
+          "best_compliance_r1": 0.024484790077378478,
+          "winner_mask_sha256": "7a01c3f2c0921c8d65489dc6e60d23b745d51388b5250c763efd312964fd466a",
+          "unique_masks_evaluated": 28,
+          "duplicate_proposals": 22,
+          "last_improvement_fem_call": 36
+        },
+        "100": {
+          "best_compliance_r1": 0.024484790077378478,
+          "winner_mask_sha256": "7a01c3f2c0921c8d65489dc6e60d23b745d51388b5250c763efd312964fd466a",
+          "unique_masks_evaluated": 45,
+          "duplicate_proposals": 55,
+          "last_improvement_fem_call": 36
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "781f8753029130c84cf9844d46ccda86def8d767b2c4a63dcafa789438443ff5",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.037978839219678685,
+          "skfem_p1_r2": 0.037978839219657765,
+          "skfem_p1_rel_err": 5.508532001009716e-13,
+          "skfem_q1_r2": 0.04285867900655851
+        },
+        "24": {
+          "winner_mask_sha256": "05fafbb6dedd26db8fee296a2922d24cf86f633af9b628bfd05429a0b9614e9b",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02982144419972646,
+          "skfem_p1_r2": 0.02982144419969214,
+          "skfem_p1_rel_err": 1.150841958520572e-12,
+          "skfem_q1_r2": 0.03254090866075374
+        },
+        "100": {
+          "winner_mask_sha256": "7a01c3f2c0921c8d65489dc6e60d23b745d51388b5250c763efd312964fd466a",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.029785192876929045,
+          "skfem_p1_r2": 0.029785192876903198,
+          "skfem_p1_rel_err": 8.677929298243772e-13,
+          "skfem_q1_r2": 0.03258282103717984
+        }
+      }
+    },
+    {
+      "case": "rectangle_yz",
+      "variant": "ai_prior_only",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 32,
+      "duplicate_proposals": 68,
+      "last_improvement_fem_call": 62,
+      "runtime_seconds": 1.8498539589345455,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.021450342670776813,
+          "winner_mask_sha256": "6980bec8340ee7cdcc32b82f383104ff8e4cdee72269149913aa7776c360077b",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.021441797587740757,
+          "winner_mask_sha256": "54da213a4996c58741e2dedc8b2d742234f767c291cbcd52709672b29132ae14",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 3
+        },
+        "10": {
+          "best_compliance_r1": 0.021441797587740757,
+          "winner_mask_sha256": "54da213a4996c58741e2dedc8b2d742234f767c291cbcd52709672b29132ae14",
+          "unique_masks_evaluated": 7,
+          "duplicate_proposals": 3,
+          "last_improvement_fem_call": 3
+        },
+        "24": {
+          "best_compliance_r1": 0.021434484063703747,
+          "winner_mask_sha256": "bb674087b3a9d23fbbd32130611ab63b814b3082c4edabf6c532cae1bcfc0857",
+          "unique_masks_evaluated": 18,
+          "duplicate_proposals": 6,
+          "last_improvement_fem_call": 20
+        },
+        "50": {
+          "best_compliance_r1": 0.021403342519639136,
+          "winner_mask_sha256": "4963fd51c9d57c935b502d218b795c5f2014fd2798c28db6f79dd5d8fbeb68c2",
+          "unique_masks_evaluated": 28,
+          "duplicate_proposals": 22,
+          "last_improvement_fem_call": 29
+        },
+        "100": {
+          "best_compliance_r1": 0.02138782050280786,
+          "winner_mask_sha256": "07c799604860a59de24836cd9816b9fca3c369a41f8b98227e0af1bdcffb7ef8",
+          "unique_masks_evaluated": 32,
+          "duplicate_proposals": 68,
+          "last_improvement_fem_call": 62
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "6980bec8340ee7cdcc32b82f383104ff8e4cdee72269149913aa7776c360077b",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.024469415882411392,
+          "skfem_p1_r2": 0.024469415882394076,
+          "skfem_p1_rel_err": 7.076593009172414e-13,
+          "skfem_q1_r2": 0.025635465054178755
+        },
+        "24": {
+          "winner_mask_sha256": "bb674087b3a9d23fbbd32130611ab63b814b3082c4edabf6c532cae1bcfc0857",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.024447546769714265,
+          "skfem_p1_r2": 0.024447546769697875,
+          "skfem_p1_rel_err": 6.704013108314193e-13,
+          "skfem_q1_r2": 0.025608423650092527
+        },
+        "100": {
+          "winner_mask_sha256": "07c799604860a59de24836cd9816b9fca3c369a41f8b98227e0af1bdcffb7ef8",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.024460070884175907,
+          "skfem_p1_r2": 0.024460070884165276,
+          "skfem_p1_rel_err": 4.346015803111613e-13,
+          "skfem_q1_r2": 0.025675137267076355
+        }
+      }
+    },
+    {
+      "case": "rectangle_yz",
+      "variant": "reference_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 88,
+      "duplicate_proposals": 12,
+      "last_improvement_fem_call": 55,
+      "runtime_seconds": 1.7331628340762109,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.03484003523291897,
+          "winner_mask_sha256": "355c0529cac39f27ae7adf7fc0d7d617e9e356923edfbd28a6de30c00057edc9",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.026430262608502307,
+          "winner_mask_sha256": "0eb0d21309c37015a88bd96479d4c029521ae538101bf139acf5bf7c9b1bed7f",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.02361630392567428,
+          "winner_mask_sha256": "0509ea849b7eba68a6555bfb014dadc8f45e8ffea2355ef8f2cc606961defe71",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 10
+        },
+        "24": {
+          "best_compliance_r1": 0.0225511325789308,
+          "winner_mask_sha256": "fb8b470ca434099701ee50330c614e43e3ee1d0542af1eeb1ae454f2ab277972",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 22
+        },
+        "50": {
+          "best_compliance_r1": 0.022422953523640078,
+          "winner_mask_sha256": "a7a2e91c60d7db461194e07fa0d60705ddfc5844bfcb3eeca1c73b9b7bae45ec",
+          "unique_masks_evaluated": 44,
+          "duplicate_proposals": 6,
+          "last_improvement_fem_call": 49
+        },
+        "100": {
+          "best_compliance_r1": 0.02231184992622378,
+          "winner_mask_sha256": "c455ab944d5ec303a3a2dd8bff3c4fa186b73ee3fbe6f15e14d08b8cf511033f",
+          "unique_masks_evaluated": 88,
+          "duplicate_proposals": 12,
+          "last_improvement_fem_call": 55
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "355c0529cac39f27ae7adf7fc0d7d617e9e356923edfbd28a6de30c00057edc9",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.04617091588656068,
+          "skfem_p1_r2": 0.04617091588649902,
+          "skfem_p1_rel_err": 1.3354513343770855e-12,
+          "skfem_q1_r2": 0.05255629415056619
+        },
+        "24": {
+          "winner_mask_sha256": "fb8b470ca434099701ee50330c614e43e3ee1d0542af1eeb1ae454f2ab277972",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.026835624766664578,
+          "skfem_p1_r2": 0.026835624766648282,
+          "skfem_p1_rel_err": 6.072522057906076e-13,
+          "skfem_q1_r2": 0.028846086547432703
+        },
+        "100": {
+          "winner_mask_sha256": "c455ab944d5ec303a3a2dd8bff3c4fa186b73ee3fbe6f15e14d08b8cf511033f",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.026365587371659616,
+          "skfem_p1_r2": 0.02636558737164152,
+          "skfem_p1_rel_err": 6.863733034387899e-13,
+          "skfem_q1_r2": 0.028206191102569035
+        }
+      }
+    },
+    {
+      "case": "rectangle_yz",
+      "variant": "ai_prior_plus_ref_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 98,
+      "duplicate_proposals": 2,
+      "last_improvement_fem_call": 56,
+      "runtime_seconds": 1.5069376250030473,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.021450342670776813,
+          "winner_mask_sha256": "6980bec8340ee7cdcc32b82f383104ff8e4cdee72269149913aa7776c360077b",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.02111597239556167,
+          "winner_mask_sha256": "c11ab1217617ec7d281eeff42ea1530b60238ff5551f5665c9f7b86fa1702162",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.020980338840216974,
+          "winner_mask_sha256": "626b0f58ab1d8b4c1c351af3b50719f06e4e34ca115527d48ac6b8fcb343b4cd",
+          "unique_masks_evaluated": 9,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 10
+        },
+        "24": {
+          "best_compliance_r1": 0.020980338840216974,
+          "winner_mask_sha256": "626b0f58ab1d8b4c1c351af3b50719f06e4e34ca115527d48ac6b8fcb343b4cd",
+          "unique_masks_evaluated": 22,
+          "duplicate_proposals": 2,
+          "last_improvement_fem_call": 10
+        },
+        "50": {
+          "best_compliance_r1": 0.02095323342344719,
+          "winner_mask_sha256": "d81460f8e46d4fa90fc8db03322142db12975790f7bb1f15d3eb4382d75862bf",
+          "unique_masks_evaluated": 48,
+          "duplicate_proposals": 2,
+          "last_improvement_fem_call": 25
+        },
+        "100": {
+          "best_compliance_r1": 0.020953008511024863,
+          "winner_mask_sha256": "4ca4cea81e01fb38d89b8599ce836c77a969811e7ba954a347eef32228e8c4a9",
+          "unique_masks_evaluated": 98,
+          "duplicate_proposals": 2,
+          "last_improvement_fem_call": 56
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "6980bec8340ee7cdcc32b82f383104ff8e4cdee72269149913aa7776c360077b",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.024469415882411392,
+          "skfem_p1_r2": 0.024469415882394076,
+          "skfem_p1_rel_err": 7.076593009172414e-13,
+          "skfem_q1_r2": 0.025635465054178755
+        },
+        "24": {
+          "winner_mask_sha256": "626b0f58ab1d8b4c1c351af3b50719f06e4e34ca115527d48ac6b8fcb343b4cd",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.024294684276128124,
+          "skfem_p1_r2": 0.02429468427611938,
+          "skfem_p1_rel_err": 3.598732224527798e-13,
+          "skfem_q1_r2": 0.025745849532735794
+        },
+        "100": {
+          "winner_mask_sha256": "4ca4cea81e01fb38d89b8599ce836c77a969811e7ba954a347eef32228e8c4a9",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02436667896397897,
+          "skfem_p1_r2": 0.024366678963971544,
+          "skfem_p1_rel_err": 3.0470366881578217e-13,
+          "skfem_q1_r2": 0.02590083543291592
+        }
+      }
+    },
+    {
+      "case": "rectangle_yz",
+      "variant": "phase6_iso_no_sym",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 91,
+      "duplicate_proposals": 9,
+      "last_improvement_fem_call": 85,
+      "runtime_seconds": 1.736035665962845,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.021450342670776813,
+          "winner_mask_sha256": "6980bec8340ee7cdcc32b82f383104ff8e4cdee72269149913aa7776c360077b",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.021018296486691262,
+          "winner_mask_sha256": "4a0188155a9ee71a9b79a149a91ab97051a4a95b193fe683a7c16ebe1a7a3235",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 3
+        },
+        "10": {
+          "best_compliance_r1": 0.021018296486691262,
+          "winner_mask_sha256": "4a0188155a9ee71a9b79a149a91ab97051a4a95b193fe683a7c16ebe1a7a3235",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 3
+        },
+        "24": {
+          "best_compliance_r1": 0.02095323342344719,
+          "winner_mask_sha256": "d81460f8e46d4fa90fc8db03322142db12975790f7bb1f15d3eb4382d75862bf",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 20
+        },
+        "50": {
+          "best_compliance_r1": 0.020943735924080966,
+          "winner_mask_sha256": "337fbb6246c4f5307b9fc072c954a60dc7b06f6620fca55eb861fe6aece41c92",
+          "unique_masks_evaluated": 50,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 27
+        },
+        "100": {
+          "best_compliance_r1": 0.02093024956908142,
+          "winner_mask_sha256": "4c0cc5d2592600a30ad8b5c6f95922d21b14f2cb56283593511be22e3f18afb6",
+          "unique_masks_evaluated": 91,
+          "duplicate_proposals": 9,
+          "last_improvement_fem_call": 85
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "6980bec8340ee7cdcc32b82f383104ff8e4cdee72269149913aa7776c360077b",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.024469415882411392,
+          "skfem_p1_r2": 0.024469415882394076,
+          "skfem_p1_rel_err": 7.076593009172414e-13,
+          "skfem_q1_r2": 0.025635465054178755
+        },
+        "24": {
+          "winner_mask_sha256": "d81460f8e46d4fa90fc8db03322142db12975790f7bb1f15d3eb4382d75862bf",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02431910505987014,
+          "skfem_p1_r2": 0.024319105059862664,
+          "skfem_p1_rel_err": 3.0743969249911053e-13,
+          "skfem_q1_r2": 0.025812628272967063
+        },
+        "100": {
+          "winner_mask_sha256": "4c0cc5d2592600a30ad8b5c6f95922d21b14f2cb56283593511be22e3f18afb6",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.024313518408368304,
+          "skfem_p1_r2": 0.024313518408360824,
+          "skfem_p1_rel_err": 3.076530308273877e-13,
+          "skfem_q1_r2": 0.025817082721921483
+        }
+      }
+    },
+    {
+      "case": "rectangle_yz",
+      "variant": "full_phase6",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 94,
+      "duplicate_proposals": 6,
+      "last_improvement_fem_call": 70,
+      "runtime_seconds": 1.4733963750768453,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.021450342670776813,
+          "winner_mask_sha256": "6980bec8340ee7cdcc32b82f383104ff8e4cdee72269149913aa7776c360077b",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.020979632065732435,
+          "winner_mask_sha256": "73f0aaf27d02e8241b9ab932ef27f1c3c2253257c54b9deaed6710af6b8a9bcf",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 4
+        },
+        "10": {
+          "best_compliance_r1": 0.020979632065732435,
+          "winner_mask_sha256": "73f0aaf27d02e8241b9ab932ef27f1c3c2253257c54b9deaed6710af6b8a9bcf",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 4
+        },
+        "24": {
+          "best_compliance_r1": 0.020970689498096245,
+          "winner_mask_sha256": "03bc9a6e347ea7ca027252ab808ae70bd808770fcb0f2b228882debcfc4a64b8",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 24
+        },
+        "50": {
+          "best_compliance_r1": 0.020970689498096245,
+          "winner_mask_sha256": "03bc9a6e347ea7ca027252ab808ae70bd808770fcb0f2b228882debcfc4a64b8",
+          "unique_masks_evaluated": 49,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 24
+        },
+        "100": {
+          "best_compliance_r1": 0.020956470869809715,
+          "winner_mask_sha256": "487a1ca1810c7168df64b67787fe8e09fdcfd8e99e2df1b5d4df6a9ae2a8b0aa",
+          "unique_masks_evaluated": 94,
+          "duplicate_proposals": 6,
+          "last_improvement_fem_call": 70
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "6980bec8340ee7cdcc32b82f383104ff8e4cdee72269149913aa7776c360077b",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.024469415882411392,
+          "skfem_p1_r2": 0.024469415882394076,
+          "skfem_p1_rel_err": 7.076593009172414e-13,
+          "skfem_q1_r2": 0.025635465054178755
+        },
+        "24": {
+          "winner_mask_sha256": "03bc9a6e347ea7ca027252ab808ae70bd808770fcb0f2b228882debcfc4a64b8",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.02443604317678293,
+          "skfem_p1_r2": 0.02443604317677517,
+          "skfem_p1_rel_err": 3.1761086585794827e-13,
+          "skfem_q1_r2": 0.02601078176712406
+        },
+        "100": {
+          "winner_mask_sha256": "487a1ca1810c7168df64b67787fe8e09fdcfd8e99e2df1b5d4df6a9ae2a8b0aa",
+          "winner_cells": 165,
+          "internal_p1_r2": 0.024392316879008766,
+          "skfem_p1_r2": 0.024392316879001764,
+          "skfem_p1_rel_err": 2.8703070658562666e-13,
+          "skfem_q1_r2": 0.025931971719126076
+        }
+      }
+    },
+    {
+      "case": "bracket_z",
+      "variant": "random",
+      "fem_calls": 100,
+      "proposals": 106,
+      "invalid_proposals": 6,
+      "unique_masks_evaluated": 31,
+      "duplicate_proposals": 69,
+      "last_improvement_fem_call": 23,
+      "runtime_seconds": 0.6239427499240264,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.14073181679346292,
+          "winner_mask_sha256": "c853e18193302ebfac833b528ff3b7429358fe5b1c9b27fc5bd655a7d69a4542",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.07814187658877808,
+          "winner_mask_sha256": "7b94f24dac8af90d6b953430c3766c2728423f6cb78c1628232fbea4ebb63ece",
+          "unique_masks_evaluated": 4,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 2
+        },
+        "10": {
+          "best_compliance_r1": 0.07574513686574001,
+          "winner_mask_sha256": "4dc86a897c142a825bc09e2a39355616637e742494f7af275fd7edc9645a56e2",
+          "unique_masks_evaluated": 7,
+          "duplicate_proposals": 3,
+          "last_improvement_fem_call": 7
+        },
+        "24": {
+          "best_compliance_r1": 0.07365855105670907,
+          "winner_mask_sha256": "ce5a152d5bd6b3b1ef9f7ae7f9ea6f50e9f5c37cecf6e93605d3bb68c15bacca",
+          "unique_masks_evaluated": 15,
+          "duplicate_proposals": 9,
+          "last_improvement_fem_call": 23
+        },
+        "50": {
+          "best_compliance_r1": 0.07365855105670907,
+          "winner_mask_sha256": "ce5a152d5bd6b3b1ef9f7ae7f9ea6f50e9f5c37cecf6e93605d3bb68c15bacca",
+          "unique_masks_evaluated": 25,
+          "duplicate_proposals": 25,
+          "last_improvement_fem_call": 23
+        },
+        "100": {
+          "best_compliance_r1": 0.07365855105670907,
+          "winner_mask_sha256": "ce5a152d5bd6b3b1ef9f7ae7f9ea6f50e9f5c37cecf6e93605d3bb68c15bacca",
+          "unique_masks_evaluated": 31,
+          "duplicate_proposals": 69,
+          "last_improvement_fem_call": 23
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "c853e18193302ebfac833b528ff3b7429358fe5b1c9b27fc5bd655a7d69a4542",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.2767893974860956,
+          "skfem_p1_r2": 0.276789397485434,
+          "skfem_p1_rel_err": 2.390199575499871e-12,
+          "skfem_q1_r2": 0.44094760377891856
+        },
+        "24": {
+          "winner_mask_sha256": "ce5a152d5bd6b3b1ef9f7ae7f9ea6f50e9f5c37cecf6e93605d3bb68c15bacca",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.09888302076321544,
+          "skfem_p1_r2": 0.09888302076314527,
+          "skfem_p1_rel_err": 7.095868897889873e-13,
+          "skfem_q1_r2": 0.11190370946016281
+        },
+        "100": {
+          "winner_mask_sha256": "ce5a152d5bd6b3b1ef9f7ae7f9ea6f50e9f5c37cecf6e93605d3bb68c15bacca",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.09888302076321544,
+          "skfem_p1_r2": 0.09888302076314527,
+          "skfem_p1_rel_err": 7.095868897889873e-13,
+          "skfem_q1_r2": 0.11190370946016281
+        }
+      }
+    },
+    {
+      "case": "bracket_z",
+      "variant": "ai_prior_only",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 52,
+      "duplicate_proposals": 48,
+      "last_improvement_fem_call": 65,
+      "runtime_seconds": 0.996880125021562,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.07424611766699282,
+          "winner_mask_sha256": "dd0205310cd995137c444dea63fe850f9b630681fb0d392fbd861c073a37b5ad",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.06849459910431198,
+          "winner_mask_sha256": "36a07748bae088e9c20623145d05f9e2260e560d2b455dae065222879707aac5",
+          "unique_masks_evaluated": 3,
+          "duplicate_proposals": 2,
+          "last_improvement_fem_call": 3
+        },
+        "10": {
+          "best_compliance_r1": 0.06849459910431198,
+          "winner_mask_sha256": "36a07748bae088e9c20623145d05f9e2260e560d2b455dae065222879707aac5",
+          "unique_masks_evaluated": 4,
+          "duplicate_proposals": 6,
+          "last_improvement_fem_call": 3
+        },
+        "24": {
+          "best_compliance_r1": 0.06750853960945416,
+          "winner_mask_sha256": "2b60ea9ac80081117601f683251fda69cc433b0382ad474d6b44a2032306a249",
+          "unique_masks_evaluated": 15,
+          "duplicate_proposals": 9,
+          "last_improvement_fem_call": 18
+        },
+        "50": {
+          "best_compliance_r1": 0.06750853960945416,
+          "winner_mask_sha256": "2b60ea9ac80081117601f683251fda69cc433b0382ad474d6b44a2032306a249",
+          "unique_masks_evaluated": 27,
+          "duplicate_proposals": 23,
+          "last_improvement_fem_call": 18
+        },
+        "100": {
+          "best_compliance_r1": 0.06552611517248497,
+          "winner_mask_sha256": "43475f756961ddb74ff7020bc92151d51f76d32a34475efe09bc66959b1348f2",
+          "unique_masks_evaluated": 52,
+          "duplicate_proposals": 48,
+          "last_improvement_fem_call": 65
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "dd0205310cd995137c444dea63fe850f9b630681fb0d392fbd861c073a37b5ad",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.12335901083745998,
+          "skfem_p1_r2": 0.1233590108375696,
+          "skfem_p1_rel_err": 8.886310383792271e-13,
+          "skfem_q1_r2": 0.17363759429071254
+        },
+        "24": {
+          "winner_mask_sha256": "2b60ea9ac80081117601f683251fda69cc433b0382ad474d6b44a2032306a249",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.10525110127774932,
+          "skfem_p1_r2": 0.10525110127771761,
+          "skfem_p1_rel_err": 3.012865875595343e-13,
+          "skfem_q1_r2": 0.13963325153908043
+        },
+        "100": {
+          "winner_mask_sha256": "43475f756961ddb74ff7020bc92151d51f76d32a34475efe09bc66959b1348f2",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.0988374975374567,
+          "skfem_p1_r2": 0.0988374975374158,
+          "skfem_p1_rel_err": 4.13788710647293e-13,
+          "skfem_q1_r2": 0.12593381087132838
+        }
+      }
+    },
+    {
+      "case": "bracket_z",
+      "variant": "reference_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 71,
+      "duplicate_proposals": 29,
+      "last_improvement_fem_call": 87,
+      "runtime_seconds": 0.7596750829834491,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.06832114455531367,
+          "winner_mask_sha256": "9182e14764876d15d51625bb78ec24fbc6a914c820eef026c954f19f4cd3a9b3",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.05440650348032792,
+          "winner_mask_sha256": "2d90afd38d08dcae4fd57bc3ba9f0e14060d87ce0beda527811f16e6e3ee310d",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.0519346861778726,
+          "winner_mask_sha256": "348388d2f0e53cd2643cac1ae992c653a0e259bd5f3b967883cedcac813b117d",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 10
+        },
+        "24": {
+          "best_compliance_r1": 0.05189427669897084,
+          "winner_mask_sha256": "7bd17befba5bcd750a176d3dc537caf3a2b78add3da1faae58ba4f5027b252a5",
+          "unique_masks_evaluated": 20,
+          "duplicate_proposals": 4,
+          "last_improvement_fem_call": 21
+        },
+        "50": {
+          "best_compliance_r1": 0.051414169985314055,
+          "winner_mask_sha256": "4dfb8b9d201d3a8839414fdbd1a21e1d7149b6915f7c15d846fcbb673589e45b",
+          "unique_masks_evaluated": 39,
+          "duplicate_proposals": 11,
+          "last_improvement_fem_call": 32
+        },
+        "100": {
+          "best_compliance_r1": 0.05114351614331944,
+          "winner_mask_sha256": "f4fdddce21696e0fe4fc6fc7cff6b00861b375489fe4774fa47b1ed11d75aea0",
+          "unique_masks_evaluated": 71,
+          "duplicate_proposals": 29,
+          "last_improvement_fem_call": 87
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "9182e14764876d15d51625bb78ec24fbc6a914c820eef026c954f19f4cd3a9b3",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.09536318091348493,
+          "skfem_p1_r2": 0.09536318091341973,
+          "skfem_p1_rel_err": 6.836794504606646e-13,
+          "skfem_q1_r2": 0.10977264561515354
+        },
+        "24": {
+          "winner_mask_sha256": "7bd17befba5bcd750a176d3dc537caf3a2b78add3da1faae58ba4f5027b252a5",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.06827778359411299,
+          "skfem_p1_r2": 0.06827778359408872,
+          "skfem_p1_rel_err": 3.554926595180262e-13,
+          "skfem_q1_r2": 0.07637081259856777
+        },
+        "100": {
+          "winner_mask_sha256": "f4fdddce21696e0fe4fc6fc7cff6b00861b375489fe4774fa47b1ed11d75aea0",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.06684460899215983,
+          "skfem_p1_r2": 0.06684460899214532,
+          "skfem_p1_rel_err": 2.1695524108559111e-13,
+          "skfem_q1_r2": 0.07450360614823756
+        }
+      }
+    },
+    {
+      "case": "bracket_z",
+      "variant": "ai_prior_plus_ref_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 90,
+      "duplicate_proposals": 10,
+      "last_improvement_fem_call": 72,
+      "runtime_seconds": 0.6864649578928947,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.07424611766699282,
+          "winner_mask_sha256": "dd0205310cd995137c444dea63fe850f9b630681fb0d392fbd861c073a37b5ad",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.05418275167907775,
+          "winner_mask_sha256": "7d73314ac8b422bdf1f6f28ef2107b1f48dabd514231d3384a6e78b479db9508",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 4
+        },
+        "10": {
+          "best_compliance_r1": 0.053510018781539104,
+          "winner_mask_sha256": "d91fdbb369ddce6c7dbaffffbf8ae5d2264c37c3d86887c2dea79644729c2b06",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 9
+        },
+        "24": {
+          "best_compliance_r1": 0.05315317642838023,
+          "winner_mask_sha256": "c9de083b761792ba6e3a05b7f2b692177c785f503a82dfef94d0e9fe25b57c03",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 15
+        },
+        "50": {
+          "best_compliance_r1": 0.05315317642838023,
+          "winner_mask_sha256": "c9de083b761792ba6e3a05b7f2b692177c785f503a82dfef94d0e9fe25b57c03",
+          "unique_masks_evaluated": 50,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 15
+        },
+        "100": {
+          "best_compliance_r1": 0.0531147049229453,
+          "winner_mask_sha256": "d3773bb23eeaf23a350e37934b5275475c1a13264991c776eff39e219b48e2d9",
+          "unique_masks_evaluated": 90,
+          "duplicate_proposals": 10,
+          "last_improvement_fem_call": 72
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "dd0205310cd995137c444dea63fe850f9b630681fb0d392fbd861c073a37b5ad",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.12335901083745998,
+          "skfem_p1_r2": 0.1233590108375696,
+          "skfem_p1_rel_err": 8.886310383792271e-13,
+          "skfem_q1_r2": 0.17363759429071254
+        },
+        "24": {
+          "winner_mask_sha256": "c9de083b761792ba6e3a05b7f2b692177c785f503a82dfef94d0e9fe25b57c03",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.07114065532813477,
+          "skfem_p1_r2": 0.07114065532814302,
+          "skfem_p1_rel_err": 1.1606982965736055e-13,
+          "skfem_q1_r2": 0.08233149249770436
+        },
+        "100": {
+          "winner_mask_sha256": "d3773bb23eeaf23a350e37934b5275475c1a13264991c776eff39e219b48e2d9",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.07114677063206426,
+          "skfem_p1_r2": 0.07114677063204987,
+          "skfem_p1_rel_err": 2.0227574391433824e-13,
+          "skfem_q1_r2": 0.0823966554894101
+        }
+      }
+    },
+    {
+      "case": "bracket_z",
+      "variant": "phase6_iso_no_sym",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 52,
+      "duplicate_proposals": 48,
+      "last_improvement_fem_call": 50,
+      "runtime_seconds": 0.9791463749716058,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.07424611766699282,
+          "winner_mask_sha256": "dd0205310cd995137c444dea63fe850f9b630681fb0d392fbd861c073a37b5ad",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.05506130419235432,
+          "winner_mask_sha256": "913396ab82c6a2c78502fe50f97261c8306125730cb85511d185705084d8248c",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.0532926519812381,
+          "winner_mask_sha256": "bcb1b96882d1c014630a196ae4d160938a81f2d5726e64b780aae0e1cc61ff8f",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 8
+        },
+        "24": {
+          "best_compliance_r1": 0.05073324989045818,
+          "winner_mask_sha256": "6fa2be6d5bcd115decff3f102a1400649c2faaa30049c8280685f7cf893644c1",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 24
+        },
+        "50": {
+          "best_compliance_r1": 0.050244410952551284,
+          "winner_mask_sha256": "12ff939a8500a88e1897fae3aab17b627100c82d4658238f075e0ec452ced14b",
+          "unique_masks_evaluated": 40,
+          "duplicate_proposals": 10,
+          "last_improvement_fem_call": 50
+        },
+        "100": {
+          "best_compliance_r1": 0.050244410952551284,
+          "winner_mask_sha256": "12ff939a8500a88e1897fae3aab17b627100c82d4658238f075e0ec452ced14b",
+          "unique_masks_evaluated": 52,
+          "duplicate_proposals": 48,
+          "last_improvement_fem_call": 50
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "dd0205310cd995137c444dea63fe850f9b630681fb0d392fbd861c073a37b5ad",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.12335901083745998,
+          "skfem_p1_r2": 0.1233590108375696,
+          "skfem_p1_rel_err": 8.886310383792271e-13,
+          "skfem_q1_r2": 0.17363759429071254
+        },
+        "24": {
+          "winner_mask_sha256": "6fa2be6d5bcd115decff3f102a1400649c2faaa30049c8280685f7cf893644c1",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.06574199017614446,
+          "skfem_p1_r2": 0.06574199017614624,
+          "skfem_p1_rel_err": 2.7020125716316238e-14,
+          "skfem_q1_r2": 0.07293726804759655
+        },
+        "100": {
+          "winner_mask_sha256": "12ff939a8500a88e1897fae3aab17b627100c82d4658238f075e0ec452ced14b",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.06488782026843698,
+          "skfem_p1_r2": 0.06488782026841251,
+          "skfem_p1_rel_err": 3.7705905058854337e-13,
+          "skfem_q1_r2": 0.07185480705936646
+        }
+      }
+    },
+    {
+      "case": "bracket_z",
+      "variant": "full_phase6",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 47,
+      "duplicate_proposals": 53,
+      "last_improvement_fem_call": 21,
+      "runtime_seconds": 0.7389397090300918,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.07424611766699282,
+          "winner_mask_sha256": "dd0205310cd995137c444dea63fe850f9b630681fb0d392fbd861c073a37b5ad",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.052782523473579715,
+          "winner_mask_sha256": "d6412c7b09265a0e4a70311af3f97777c01498342ff9c3118358eecd90d264e0",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.05117705743258319,
+          "winner_mask_sha256": "ec530875891520a222c028bc91386f329ea820850290b7b91c2093089b75b549",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 8
+        },
+        "24": {
+          "best_compliance_r1": 0.05072652600193883,
+          "winner_mask_sha256": "50efafa89255d457f08cc09d0fdf8a86824498e3c434e12ddad4394f7275b332",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 21
+        },
+        "50": {
+          "best_compliance_r1": 0.05072652600193883,
+          "winner_mask_sha256": "50efafa89255d457f08cc09d0fdf8a86824498e3c434e12ddad4394f7275b332",
+          "unique_masks_evaluated": 47,
+          "duplicate_proposals": 3,
+          "last_improvement_fem_call": 21
+        },
+        "100": {
+          "best_compliance_r1": 0.05072652600193883,
+          "winner_mask_sha256": "50efafa89255d457f08cc09d0fdf8a86824498e3c434e12ddad4394f7275b332",
+          "unique_masks_evaluated": 47,
+          "duplicate_proposals": 53,
+          "last_improvement_fem_call": 21
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "dd0205310cd995137c444dea63fe850f9b630681fb0d392fbd861c073a37b5ad",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.12335901083745998,
+          "skfem_p1_r2": 0.1233590108375696,
+          "skfem_p1_rel_err": 8.886310383792271e-13,
+          "skfem_q1_r2": 0.17363759429071254
+        },
+        "24": {
+          "winner_mask_sha256": "50efafa89255d457f08cc09d0fdf8a86824498e3c434e12ddad4394f7275b332",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.06573628299480054,
+          "skfem_p1_r2": 0.06573628299476529,
+          "skfem_p1_rel_err": 5.362271705358944e-13,
+          "skfem_q1_r2": 0.07315191876374222
+        },
+        "100": {
+          "winner_mask_sha256": "50efafa89255d457f08cc09d0fdf8a86824498e3c434e12ddad4394f7275b332",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.06573628299480054,
+          "skfem_p1_r2": 0.06573628299476529,
+          "skfem_p1_rel_err": 5.362271705358944e-13,
+          "skfem_q1_r2": 0.07315191876374222
+        }
+      }
+    },
+    {
+      "case": "bracket_yz",
+      "variant": "random",
+      "fem_calls": 100,
+      "proposals": 106,
+      "invalid_proposals": 6,
+      "unique_masks_evaluated": 31,
+      "duplicate_proposals": 69,
+      "last_improvement_fem_call": 2,
+      "runtime_seconds": 0.6837947920430452,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.1005879485766171,
+          "winner_mask_sha256": "c853e18193302ebfac833b528ff3b7429358fe5b1c9b27fc5bd655a7d69a4542",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.06706763922235415,
+          "winner_mask_sha256": "7b94f24dac8af90d6b953430c3766c2728423f6cb78c1628232fbea4ebb63ece",
+          "unique_masks_evaluated": 4,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 2
+        },
+        "10": {
+          "best_compliance_r1": 0.06706763922235415,
+          "winner_mask_sha256": "7b94f24dac8af90d6b953430c3766c2728423f6cb78c1628232fbea4ebb63ece",
+          "unique_masks_evaluated": 7,
+          "duplicate_proposals": 3,
+          "last_improvement_fem_call": 2
+        },
+        "24": {
+          "best_compliance_r1": 0.06706763922235415,
+          "winner_mask_sha256": "7b94f24dac8af90d6b953430c3766c2728423f6cb78c1628232fbea4ebb63ece",
+          "unique_masks_evaluated": 15,
+          "duplicate_proposals": 9,
+          "last_improvement_fem_call": 2
+        },
+        "50": {
+          "best_compliance_r1": 0.06706763922235415,
+          "winner_mask_sha256": "7b94f24dac8af90d6b953430c3766c2728423f6cb78c1628232fbea4ebb63ece",
+          "unique_masks_evaluated": 25,
+          "duplicate_proposals": 25,
+          "last_improvement_fem_call": 2
+        },
+        "100": {
+          "best_compliance_r1": 0.06706763922235415,
+          "winner_mask_sha256": "7b94f24dac8af90d6b953430c3766c2728423f6cb78c1628232fbea4ebb63ece",
+          "unique_masks_evaluated": 31,
+          "duplicate_proposals": 69,
+          "last_improvement_fem_call": 2
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "c853e18193302ebfac833b528ff3b7429358fe5b1c9b27fc5bd655a7d69a4542",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.1779747303440122,
+          "skfem_p1_r2": 0.17797473034365563,
+          "skfem_p1_rel_err": 2.00351970892019e-12,
+          "skfem_q1_r2": 0.2647875529658802
+        },
+        "24": {
+          "winner_mask_sha256": "7b94f24dac8af90d6b953430c3766c2728423f6cb78c1628232fbea4ebb63ece",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.0926679731033534,
+          "skfem_p1_r2": 0.09266797310336525,
+          "skfem_p1_rel_err": 1.2789349319915867e-13,
+          "skfem_q1_r2": 0.10738503256263549
+        },
+        "100": {
+          "winner_mask_sha256": "7b94f24dac8af90d6b953430c3766c2728423f6cb78c1628232fbea4ebb63ece",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.0926679731033534,
+          "skfem_p1_r2": 0.09266797310336525,
+          "skfem_p1_rel_err": 1.2789349319915867e-13,
+          "skfem_q1_r2": 0.10738503256263549
+        }
+      }
+    },
+    {
+      "case": "bracket_yz",
+      "variant": "ai_prior_only",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 99,
+      "duplicate_proposals": 1,
+      "last_improvement_fem_call": 35,
+      "runtime_seconds": 1.0683619590708986,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.05527540923446281,
+          "winner_mask_sha256": "e407f4410110c1c92de7625cf21b9c906d37c4b25a6b6e6ef13df5ca8433549f",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.05527540923446281,
+          "winner_mask_sha256": "e407f4410110c1c92de7625cf21b9c906d37c4b25a6b6e6ef13df5ca8433549f",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "10": {
+          "best_compliance_r1": 0.05435457321017624,
+          "winner_mask_sha256": "0aa1a71124318b250e7bdd31fa51bd9c0944be0a49610768b9022f8c4c49a0ff",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 6
+        },
+        "24": {
+          "best_compliance_r1": 0.05435457321017624,
+          "winner_mask_sha256": "0aa1a71124318b250e7bdd31fa51bd9c0944be0a49610768b9022f8c4c49a0ff",
+          "unique_masks_evaluated": 23,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 6
+        },
+        "50": {
+          "best_compliance_r1": 0.053113023028734246,
+          "winner_mask_sha256": "428e429caccb41887f6010897b3b18f53ea03301c97dc5c7ac5b24f9f17a637a",
+          "unique_masks_evaluated": 49,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 35
+        },
+        "100": {
+          "best_compliance_r1": 0.053113023028734246,
+          "winner_mask_sha256": "428e429caccb41887f6010897b3b18f53ea03301c97dc5c7ac5b24f9f17a637a",
+          "unique_masks_evaluated": 99,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 35
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "e407f4410110c1c92de7625cf21b9c906d37c4b25a6b6e6ef13df5ca8433549f",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.07828903010600158,
+          "skfem_p1_r2": 0.07828903010594235,
+          "skfem_p1_rel_err": 7.565606354243434e-13,
+          "skfem_q1_r2": 0.09629184145336354
+        },
+        "24": {
+          "winner_mask_sha256": "0aa1a71124318b250e7bdd31fa51bd9c0944be0a49610768b9022f8c4c49a0ff",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.0736855159352609,
+          "skfem_p1_r2": 0.07368551593521258,
+          "skfem_p1_rel_err": 6.557931573589767e-13,
+          "skfem_q1_r2": 0.08621913952649025
+        },
+        "100": {
+          "winner_mask_sha256": "428e429caccb41887f6010897b3b18f53ea03301c97dc5c7ac5b24f9f17a637a",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.07178452089435466,
+          "skfem_p1_r2": 0.07178452089429543,
+          "skfem_p1_rel_err": 8.251137936954615e-13,
+          "skfem_q1_r2": 0.08315216944816416
+        }
+      }
+    },
+    {
+      "case": "bracket_yz",
+      "variant": "reference_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 84,
+      "duplicate_proposals": 16,
+      "last_improvement_fem_call": 56,
+      "runtime_seconds": 0.7254276659805328,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.06281783199298757,
+          "winner_mask_sha256": "9182e14764876d15d51625bb78ec24fbc6a914c820eef026c954f19f4cd3a9b3",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.05448340896840488,
+          "winner_mask_sha256": "9f19e8d9158103e1454c068df422e36229683f627045cb7f9ce0e3d33fb79fca",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 4
+        },
+        "10": {
+          "best_compliance_r1": 0.05448340896840488,
+          "winner_mask_sha256": "9f19e8d9158103e1454c068df422e36229683f627045cb7f9ce0e3d33fb79fca",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 4
+        },
+        "24": {
+          "best_compliance_r1": 0.05032621281992397,
+          "winner_mask_sha256": "e35ddf1215a71cc77c89da594d3c2a7e1535d9ea68ad0a96d289a56692692c76",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 23
+        },
+        "50": {
+          "best_compliance_r1": 0.04933899005701588,
+          "winner_mask_sha256": "46c0398a616b90b7fae9ef3b112b7d1cf865eb217e5ead343db083a8a70a45bc",
+          "unique_masks_evaluated": 42,
+          "duplicate_proposals": 8,
+          "last_improvement_fem_call": 50
+        },
+        "100": {
+          "best_compliance_r1": 0.048983666998595916,
+          "winner_mask_sha256": "51ed7db7c15221607962f9374887de2961ab812444fcfed9167533158450ad26",
+          "unique_masks_evaluated": 84,
+          "duplicate_proposals": 16,
+          "last_improvement_fem_call": 56
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "9182e14764876d15d51625bb78ec24fbc6a914c820eef026c954f19f4cd3a9b3",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.08736686328165671,
+          "skfem_p1_r2": 0.08736686328159474,
+          "skfem_p1_rel_err": 7.094016887145372e-13,
+          "skfem_q1_r2": 0.1010649203807801
+        },
+        "24": {
+          "winner_mask_sha256": "e35ddf1215a71cc77c89da594d3c2a7e1535d9ea68ad0a96d289a56692692c76",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.0676603389639911,
+          "skfem_p1_r2": 0.06766033896395265,
+          "skfem_p1_rel_err": 5.681537044634766e-13,
+          "skfem_q1_r2": 0.07752878506682814
+        },
+        "100": {
+          "winner_mask_sha256": "51ed7db7c15221607962f9374887de2961ab812444fcfed9167533158450ad26",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.06478832870987401,
+          "skfem_p1_r2": 0.06478832870984745,
+          "skfem_p1_rel_err": 4.099825754589761e-13,
+          "skfem_q1_r2": 0.07380714817354508
+        }
+      }
+    },
+    {
+      "case": "bracket_yz",
+      "variant": "ai_prior_plus_ref_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 83,
+      "duplicate_proposals": 17,
+      "last_improvement_fem_call": 96,
+      "runtime_seconds": 0.7320807920768857,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.05527540923446281,
+          "winner_mask_sha256": "e407f4410110c1c92de7625cf21b9c906d37c4b25a6b6e6ef13df5ca8433549f",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.04795749167172647,
+          "winner_mask_sha256": "8b7122bd4639c44c4aab5e2c633bc90f1c6d8143abadce36e339178d1dacc39d",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 4
+        },
+        "10": {
+          "best_compliance_r1": 0.04745574415335853,
+          "winner_mask_sha256": "339785a2034b16ed2cfd32e27c6bd8719bacf66be95ec4cd6c53f48ceb92c472",
+          "unique_masks_evaluated": 9,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 7
+        },
+        "24": {
+          "best_compliance_r1": 0.04745574415335853,
+          "winner_mask_sha256": "339785a2034b16ed2cfd32e27c6bd8719bacf66be95ec4cd6c53f48ceb92c472",
+          "unique_masks_evaluated": 22,
+          "duplicate_proposals": 2,
+          "last_improvement_fem_call": 7
+        },
+        "50": {
+          "best_compliance_r1": 0.04706009713083676,
+          "winner_mask_sha256": "1ca075d56f719f51a4769a8eaedd18f46db52ff9dac83a7f67191ba09dbed146",
+          "unique_masks_evaluated": 46,
+          "duplicate_proposals": 4,
+          "last_improvement_fem_call": 48
+        },
+        "100": {
+          "best_compliance_r1": 0.04702979871838968,
+          "winner_mask_sha256": "19084d765b23acb54e58ce20d208a2cdc4610c198c8a993e0e9a240d10fa4ce6",
+          "unique_masks_evaluated": 83,
+          "duplicate_proposals": 17,
+          "last_improvement_fem_call": 96
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "e407f4410110c1c92de7625cf21b9c906d37c4b25a6b6e6ef13df5ca8433549f",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.07828903010600158,
+          "skfem_p1_r2": 0.07828903010594235,
+          "skfem_p1_rel_err": 7.565606354243434e-13,
+          "skfem_q1_r2": 0.09629184145336354
+        },
+        "24": {
+          "winner_mask_sha256": "339785a2034b16ed2cfd32e27c6bd8719bacf66be95ec4cd6c53f48ceb92c472",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.06218933995791469,
+          "skfem_p1_r2": 0.062189339957891686,
+          "skfem_p1_rel_err": 3.698774308751125e-13,
+          "skfem_q1_r2": 0.07065294465054373
+        },
+        "100": {
+          "winner_mask_sha256": "19084d765b23acb54e58ce20d208a2cdc4610c198c8a993e0e9a240d10fa4ce6",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.06181883837258366,
+          "skfem_p1_r2": 0.06181883837256284,
+          "skfem_p1_rel_err": 3.367368630620173e-13,
+          "skfem_q1_r2": 0.07065513391238251
+        }
+      }
+    },
+    {
+      "case": "bracket_yz",
+      "variant": "phase6_iso_no_sym",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 34,
+      "duplicate_proposals": 66,
+      "last_improvement_fem_call": 8,
+      "runtime_seconds": 0.9818517919629812,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.05527540923446281,
+          "winner_mask_sha256": "e407f4410110c1c92de7625cf21b9c906d37c4b25a6b6e6ef13df5ca8433549f",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.0466085032532083,
+          "winner_mask_sha256": "cf8ce5c67c3eee8bf4101444c9736af32b3bbe51898d74fbfbadebe310d894a7",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.045928496600916704,
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 8
+        },
+        "24": {
+          "best_compliance_r1": 0.045928496600916704,
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 8
+        },
+        "50": {
+          "best_compliance_r1": 0.045928496600916704,
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "unique_masks_evaluated": 34,
+          "duplicate_proposals": 16,
+          "last_improvement_fem_call": 8
+        },
+        "100": {
+          "best_compliance_r1": 0.045928496600916704,
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "unique_masks_evaluated": 34,
+          "duplicate_proposals": 66,
+          "last_improvement_fem_call": 8
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "e407f4410110c1c92de7625cf21b9c906d37c4b25a6b6e6ef13df5ca8433549f",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.07828903010600158,
+          "skfem_p1_r2": 0.07828903010594235,
+          "skfem_p1_rel_err": 7.565606354243434e-13,
+          "skfem_q1_r2": 0.09629184145336354
+        },
+        "24": {
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.060072830183320235,
+          "skfem_p1_r2": 0.06007283018330027,
+          "skfem_p1_rel_err": 3.323165847292485e-13,
+          "skfem_q1_r2": 0.06827973764341037
+        },
+        "100": {
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.060072830183320235,
+          "skfem_p1_r2": 0.06007283018330027,
+          "skfem_p1_rel_err": 3.323165847292485e-13,
+          "skfem_q1_r2": 0.06827973764341037
+        }
+      }
+    },
+    {
+      "case": "bracket_yz",
+      "variant": "full_phase6",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 33,
+      "duplicate_proposals": 67,
+      "last_improvement_fem_call": 7,
+      "runtime_seconds": 0.7409807500662282,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.05527540923446281,
+          "winner_mask_sha256": "e407f4410110c1c92de7625cf21b9c906d37c4b25a6b6e6ef13df5ca8433549f",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.04733600347138518,
+          "winner_mask_sha256": "1ca0302a552678f4b350788476b880616aa153046513ac70773a45c9011bac52",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.045928496600916704,
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 7
+        },
+        "24": {
+          "best_compliance_r1": 0.045928496600916704,
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 7
+        },
+        "50": {
+          "best_compliance_r1": 0.045928496600916704,
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "unique_masks_evaluated": 33,
+          "duplicate_proposals": 17,
+          "last_improvement_fem_call": 7
+        },
+        "100": {
+          "best_compliance_r1": 0.045928496600916704,
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "unique_masks_evaluated": 33,
+          "duplicate_proposals": 67,
+          "last_improvement_fem_call": 7
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "e407f4410110c1c92de7625cf21b9c906d37c4b25a6b6e6ef13df5ca8433549f",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.07828903010600158,
+          "skfem_p1_r2": 0.07828903010594235,
+          "skfem_p1_rel_err": 7.565606354243434e-13,
+          "skfem_q1_r2": 0.09629184145336354
+        },
+        "24": {
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.060072830183320235,
+          "skfem_p1_r2": 0.06007283018330027,
+          "skfem_p1_rel_err": 3.323165847292485e-13,
+          "skfem_q1_r2": 0.06827973764341037
+        },
+        "100": {
+          "winner_mask_sha256": "d887ee5b6f41eaedfade335f390df8c76c7c599f03dae069afaa1f2eb8d3972f",
+          "winner_cells": 87,
+          "internal_p1_r2": 0.060072830183320235,
+          "skfem_p1_r2": 0.06007283018330027,
+          "skfem_p1_rel_err": 3.323165847292485e-13,
+          "skfem_q1_r2": 0.06827973764341037
+        }
+      }
+    },
+    {
+      "case": "holed_cantilever_z",
+      "variant": "random",
+      "fem_calls": 100,
+      "proposals": 107,
+      "invalid_proposals": 7,
+      "unique_masks_evaluated": 30,
+      "duplicate_proposals": 70,
+      "last_improvement_fem_call": 25,
+      "runtime_seconds": 0.9496910420712084,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.08715669724044735,
+          "winner_mask_sha256": "e4bc895f68d66e24f715f322f99cbc66ad5df9f7ca16ac99a139f9c6f268e4f7",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.06165728959642166,
+          "winner_mask_sha256": "577e5df8e20216809ae40313ee6e7d42e4a176402758b7409ff259e76c1a9a9d",
+          "unique_masks_evaluated": 4,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 2
+        },
+        "10": {
+          "best_compliance_r1": 0.05315340934519835,
+          "winner_mask_sha256": "5b905ae43e4c79fb9c690011e60838c831cec67d5113f217f5d575193abfddbf",
+          "unique_masks_evaluated": 7,
+          "duplicate_proposals": 3,
+          "last_improvement_fem_call": 7
+        },
+        "24": {
+          "best_compliance_r1": 0.05315340934519835,
+          "winner_mask_sha256": "5b905ae43e4c79fb9c690011e60838c831cec67d5113f217f5d575193abfddbf",
+          "unique_masks_evaluated": 14,
+          "duplicate_proposals": 10,
+          "last_improvement_fem_call": 7
+        },
+        "50": {
+          "best_compliance_r1": 0.05308977565301197,
+          "winner_mask_sha256": "e94afdf43ade703e71686cd8cfeed4c64d60ef55cea5df2d4b90a466af75560c",
+          "unique_masks_evaluated": 23,
+          "duplicate_proposals": 27,
+          "last_improvement_fem_call": 25
+        },
+        "100": {
+          "best_compliance_r1": 0.05308977565301197,
+          "winner_mask_sha256": "e94afdf43ade703e71686cd8cfeed4c64d60ef55cea5df2d4b90a466af75560c",
+          "unique_masks_evaluated": 30,
+          "duplicate_proposals": 70,
+          "last_improvement_fem_call": 25
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "e4bc895f68d66e24f715f322f99cbc66ad5df9f7ca16ac99a139f9c6f268e4f7",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.15671781041266536,
+          "skfem_p1_r2": 0.1567178104122487,
+          "skfem_p1_rel_err": 2.6587067548012893e-12,
+          "skfem_q1_r2": 0.23541971411508766
+        },
+        "24": {
+          "winner_mask_sha256": "5b905ae43e4c79fb9c690011e60838c831cec67d5113f217f5d575193abfddbf",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.07031932505384897,
+          "skfem_p1_r2": 0.07031932505384259,
+          "skfem_p1_rel_err": 9.078275974216322e-14,
+          "skfem_q1_r2": 0.07827435678903077
+        },
+        "100": {
+          "winner_mask_sha256": "e94afdf43ade703e71686cd8cfeed4c64d60ef55cea5df2d4b90a466af75560c",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.06963187057578493,
+          "skfem_p1_r2": 0.06963187057579057,
+          "skfem_p1_rel_err": 8.09167095955063e-14,
+          "skfem_q1_r2": 0.07724561406043916
+        }
+      }
+    },
+    {
+      "case": "holed_cantilever_z",
+      "variant": "ai_prior_only",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 60,
+      "duplicate_proposals": 40,
+      "last_improvement_fem_call": 62,
+      "runtime_seconds": 1.415177208953537,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.06726273318655077,
+          "winner_mask_sha256": "c767481fb2cae63f68eceed283e246201a704d5b2df9adbdef214fead7d53133",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.06282772636932574,
+          "winner_mask_sha256": "85b577f49dabc2439103798eaecebae601790624d48ce5cdf63f2ff8672fcc03",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 3
+        },
+        "10": {
+          "best_compliance_r1": 0.06282053787007283,
+          "winner_mask_sha256": "160b24078ddff0310bc00ab8d43b7c458e2244cfb6e37ec691bc2eb3a566c067",
+          "unique_masks_evaluated": 8,
+          "duplicate_proposals": 2,
+          "last_improvement_fem_call": 6
+        },
+        "24": {
+          "best_compliance_r1": 0.06022463465042026,
+          "winner_mask_sha256": "6f85d1e23df87c308021751b07fdc5b9e5d85c5c691a58d35c4964263987f6e8",
+          "unique_masks_evaluated": 18,
+          "duplicate_proposals": 6,
+          "last_improvement_fem_call": 18
+        },
+        "50": {
+          "best_compliance_r1": 0.06022463465042026,
+          "winner_mask_sha256": "6f85d1e23df87c308021751b07fdc5b9e5d85c5c691a58d35c4964263987f6e8",
+          "unique_masks_evaluated": 30,
+          "duplicate_proposals": 20,
+          "last_improvement_fem_call": 18
+        },
+        "100": {
+          "best_compliance_r1": 0.05723529364553244,
+          "winner_mask_sha256": "4ef8dc6bd899ddf8ebfc385eb931ccd7b43f80aa07e187cfe243704c3a4f0216",
+          "unique_masks_evaluated": 60,
+          "duplicate_proposals": 40,
+          "last_improvement_fem_call": 62
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "c767481fb2cae63f68eceed283e246201a704d5b2df9adbdef214fead7d53133",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.10846347838660643,
+          "skfem_p1_r2": 0.10846347838660114,
+          "skfem_p1_rel_err": 4.8748548667513736e-14,
+          "skfem_q1_r2": 0.14917652249084973
+        },
+        "24": {
+          "winner_mask_sha256": "6f85d1e23df87c308021751b07fdc5b9e5d85c5c691a58d35c4964263987f6e8",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.0897656687916953,
+          "skfem_p1_r2": 0.08976566879171481,
+          "skfem_p1_rel_err": 2.1736784140789803e-13,
+          "skfem_q1_r2": 0.11430557984132936
+        },
+        "100": {
+          "winner_mask_sha256": "4ef8dc6bd899ddf8ebfc385eb931ccd7b43f80aa07e187cfe243704c3a4f0216",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.08279834021085916,
+          "skfem_p1_r2": 0.08279834021087211,
+          "skfem_p1_rel_err": 1.5637965678680037e-13,
+          "skfem_q1_r2": 0.10240743064570619
+        }
+      }
+    },
+    {
+      "case": "holed_cantilever_z",
+      "variant": "reference_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 80,
+      "duplicate_proposals": 20,
+      "last_improvement_fem_call": 93,
+      "runtime_seconds": 0.9564072920475155,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.14301713523163812,
+          "winner_mask_sha256": "0a7e25d325f19302cdeb226c7a914e1df18f31ebe46170ca2223fa38f10f94e3",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.06830036904993585,
+          "winner_mask_sha256": "029598c2567aa482e7b430bb4085d9b96e92619e5034e1c3755eadc77ed2049e",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.056982288808272386,
+          "winner_mask_sha256": "86f18e65c33429b52f450224d4c6be647379854574bab9e9995dc6d295fda6ce",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 8
+        },
+        "24": {
+          "best_compliance_r1": 0.056552192734790625,
+          "winner_mask_sha256": "768a81bf77f8a418825bb0a48916f8c815641e59b02793dc6afc2eb7cf284380",
+          "unique_masks_evaluated": 21,
+          "duplicate_proposals": 3,
+          "last_improvement_fem_call": 22
+        },
+        "50": {
+          "best_compliance_r1": 0.05592956060621362,
+          "winner_mask_sha256": "779d2db234f285a3f48ff6c9385be7d8c515915af3b30de15bbfe7821a43dc1e",
+          "unique_masks_evaluated": 42,
+          "duplicate_proposals": 8,
+          "last_improvement_fem_call": 46
+        },
+        "100": {
+          "best_compliance_r1": 0.05476830986354609,
+          "winner_mask_sha256": "629f155272a926d0556adb5f0ae202426983c0dcbf295b4879b2022910d9a389",
+          "unique_masks_evaluated": 80,
+          "duplicate_proposals": 20,
+          "last_improvement_fem_call": 93
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "0a7e25d325f19302cdeb226c7a914e1df18f31ebe46170ca2223fa38f10f94e3",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.2761642557768045,
+          "skfem_p1_r2": 0.2761642557755753,
+          "skfem_p1_rel_err": 4.450914251217095e-12,
+          "skfem_q1_r2": 0.4301336525689509
+        },
+        "24": {
+          "winner_mask_sha256": "768a81bf77f8a418825bb0a48916f8c815641e59b02793dc6afc2eb7cf284380",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.08038897228248124,
+          "skfem_p1_r2": 0.08038897228252606,
+          "skfem_p1_rel_err": 5.576045239355453e-13,
+          "skfem_q1_r2": 0.09509502144077303
+        },
+        "100": {
+          "winner_mask_sha256": "629f155272a926d0556adb5f0ae202426983c0dcbf295b4879b2022910d9a389",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.07644012910085177,
+          "skfem_p1_r2": 0.0764401291008352,
+          "skfem_p1_rel_err": 2.1677198661803178e-13,
+          "skfem_q1_r2": 0.08995276380190176
+        }
+      }
+    },
+    {
+      "case": "holed_cantilever_z",
+      "variant": "ai_prior_plus_ref_beso",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 92,
+      "duplicate_proposals": 8,
+      "last_improvement_fem_call": 74,
+      "runtime_seconds": 1.0270055420696735,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.06726273318655077,
+          "winner_mask_sha256": "c767481fb2cae63f68eceed283e246201a704d5b2df9adbdef214fead7d53133",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.05231181984622783,
+          "winner_mask_sha256": "361b7542cdbf098979143ba271acde193f868f82fc0895f56b1caf5dd98e703f",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 4
+        },
+        "10": {
+          "best_compliance_r1": 0.052205399954782086,
+          "winner_mask_sha256": "9f3fdf41d1fec031bd9fb0d0db16851cee52bdea60b3ca1cd8833826f240acbc",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 8
+        },
+        "24": {
+          "best_compliance_r1": 0.05213743169027584,
+          "winner_mask_sha256": "a344c0aa7420d6f30949cbf27ce825500406dc2df31eea91425a3e2d8d6c89cd",
+          "unique_masks_evaluated": 23,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 11
+        },
+        "50": {
+          "best_compliance_r1": 0.05213743169027584,
+          "winner_mask_sha256": "a344c0aa7420d6f30949cbf27ce825500406dc2df31eea91425a3e2d8d6c89cd",
+          "unique_masks_evaluated": 49,
+          "duplicate_proposals": 1,
+          "last_improvement_fem_call": 11
+        },
+        "100": {
+          "best_compliance_r1": 0.05211657533705513,
+          "winner_mask_sha256": "de1d281ced883a50f3ce2ca1d8ded4aee3d4bf7fbcfdca717081c6e642b91d1e",
+          "unique_masks_evaluated": 92,
+          "duplicate_proposals": 8,
+          "last_improvement_fem_call": 74
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "c767481fb2cae63f68eceed283e246201a704d5b2df9adbdef214fead7d53133",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.10846347838660643,
+          "skfem_p1_r2": 0.10846347838660114,
+          "skfem_p1_rel_err": 4.8748548667513736e-14,
+          "skfem_q1_r2": 0.14917652249084973
+        },
+        "24": {
+          "winner_mask_sha256": "a344c0aa7420d6f30949cbf27ce825500406dc2df31eea91425a3e2d8d6c89cd",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.07297579269659127,
+          "skfem_p1_r2": 0.07297579269656594,
+          "skfem_p1_rel_err": 3.470597826126035e-13,
+          "skfem_q1_r2": 0.0887329791313721
+        },
+        "100": {
+          "winner_mask_sha256": "de1d281ced883a50f3ce2ca1d8ded4aee3d4bf7fbcfdca717081c6e642b91d1e",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.07290776462799584,
+          "skfem_p1_r2": 0.07290776462798643,
+          "skfem_p1_rel_err": 1.29055391859939e-13,
+          "skfem_q1_r2": 0.08858784489264729
+        }
+      }
+    },
+    {
+      "case": "holed_cantilever_z",
+      "variant": "phase6_iso_no_sym",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 92,
+      "duplicate_proposals": 8,
+      "last_improvement_fem_call": 62,
+      "runtime_seconds": 1.4258081250591204,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.06726273318655077,
+          "winner_mask_sha256": "c767481fb2cae63f68eceed283e246201a704d5b2df9adbdef214fead7d53133",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.05223508195070548,
+          "winner_mask_sha256": "466b545dbd7b68ae1dd41f9593fe601ecb7b304e25bc651bd3c68b80b9b7b848",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.05138053493176514,
+          "winner_mask_sha256": "f38c3229b5a94cdb707f20cdb472605931683ba5ebcfc6721c320ceade595904",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 6
+        },
+        "24": {
+          "best_compliance_r1": 0.04985748593555536,
+          "winner_mask_sha256": "5d650eb7affbe21c965515aaa29c289f5938f7c70f558397a726803c8416c26a",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 24
+        },
+        "50": {
+          "best_compliance_r1": 0.04896170058039131,
+          "winner_mask_sha256": "f523ff04fcb7f5cb0698576b1897dd0ed677e44c1fa4e6fe3dc1b93bbeccb16c",
+          "unique_masks_evaluated": 43,
+          "duplicate_proposals": 7,
+          "last_improvement_fem_call": 46
+        },
+        "100": {
+          "best_compliance_r1": 0.0489124944125301,
+          "winner_mask_sha256": "97f5483e506188566cbecf76724d82081b913d855e15f4c9e3d50ebbf9e4dcc6",
+          "unique_masks_evaluated": 92,
+          "duplicate_proposals": 8,
+          "last_improvement_fem_call": 62
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "c767481fb2cae63f68eceed283e246201a704d5b2df9adbdef214fead7d53133",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.10846347838660643,
+          "skfem_p1_r2": 0.10846347838660114,
+          "skfem_p1_rel_err": 4.8748548667513736e-14,
+          "skfem_q1_r2": 0.14917652249084973
+        },
+        "24": {
+          "winner_mask_sha256": "5d650eb7affbe21c965515aaa29c289f5938f7c70f558397a726803c8416c26a",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.06636042170366978,
+          "skfem_p1_r2": 0.06636042170367505,
+          "skfem_p1_rel_err": 7.94684426587642e-14,
+          "skfem_q1_r2": 0.07570771626059761
+        },
+        "100": {
+          "winner_mask_sha256": "97f5483e506188566cbecf76724d82081b913d855e15f4c9e3d50ebbf9e4dcc6",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.06410076886886086,
+          "skfem_p1_r2": 0.06410076886882687,
+          "skfem_p1_rel_err": 5.302074053256451e-13,
+          "skfem_q1_r2": 0.07155025364812703
+        }
+      }
+    },
+    {
+      "case": "holed_cantilever_z",
+      "variant": "full_phase6",
+      "fem_calls": 100,
+      "proposals": 100,
+      "invalid_proposals": 0,
+      "unique_masks_evaluated": 83,
+      "duplicate_proposals": 17,
+      "last_improvement_fem_call": 51,
+      "runtime_seconds": 1.1874989160569385,
+      "checkpoints": {
+        "1": {
+          "best_compliance_r1": 0.06726273318655077,
+          "winner_mask_sha256": "c767481fb2cae63f68eceed283e246201a704d5b2df9adbdef214fead7d53133",
+          "unique_masks_evaluated": 1,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 1
+        },
+        "5": {
+          "best_compliance_r1": 0.05113446103821209,
+          "winner_mask_sha256": "25931ff1090d09f27bd13d0b1170cef29383778ca15b9914bff67474feb3b2da",
+          "unique_masks_evaluated": 5,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 5
+        },
+        "10": {
+          "best_compliance_r1": 0.049474796432520486,
+          "winner_mask_sha256": "abe5a094adb3e2fc02e3d36aa394f4570e5a65f33d8209257dd3e8a8fbfe3ca8",
+          "unique_masks_evaluated": 10,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 8
+        },
+        "24": {
+          "best_compliance_r1": 0.04865164612039942,
+          "winner_mask_sha256": "84b2ee29cb1b0e6df3cc27605700f7374a179f39d221b5bfcfcc1bcb7d6bf8cc",
+          "unique_masks_evaluated": 24,
+          "duplicate_proposals": 0,
+          "last_improvement_fem_call": 24
+        },
+        "50": {
+          "best_compliance_r1": 0.048500143301811544,
+          "winner_mask_sha256": "017478bf2b7c616911aef34d9425023e98dea46451299c8620660366d275db55",
+          "unique_masks_evaluated": 41,
+          "duplicate_proposals": 9,
+          "last_improvement_fem_call": 40
+        },
+        "100": {
+          "best_compliance_r1": 0.04836128921842708,
+          "winner_mask_sha256": "b3e1acaeec57d7d4aca1c231229e84a31767ec1b336b1cfc6b1497d5bf6d7a6c",
+          "unique_masks_evaluated": 83,
+          "duplicate_proposals": 17,
+          "last_improvement_fem_call": 51
+        }
+      },
+      "audited_checkpoints": {
+        "1": {
+          "winner_mask_sha256": "c767481fb2cae63f68eceed283e246201a704d5b2df9adbdef214fead7d53133",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.10846347838660643,
+          "skfem_p1_r2": 0.10846347838660114,
+          "skfem_p1_rel_err": 4.8748548667513736e-14,
+          "skfem_q1_r2": 0.14917652249084973
+        },
+        "24": {
+          "winner_mask_sha256": "84b2ee29cb1b0e6df3cc27605700f7374a179f39d221b5bfcfcc1bcb7d6bf8cc",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.06385744476686271,
+          "skfem_p1_r2": 0.06385744476684602,
+          "skfem_p1_rel_err": 2.614413839099345e-13,
+          "skfem_q1_r2": 0.07169169496428146
+        },
+        "100": {
+          "winner_mask_sha256": "b3e1acaeec57d7d4aca1c231229e84a31767ec1b336b1cfc6b1497d5bf6d7a6c",
+          "winner_cells": 126,
+          "internal_p1_r2": 0.06307345049150428,
+          "skfem_p1_r2": 0.0630734504914869,
+          "skfem_p1_rel_err": 2.756923553046098e-13,
+          "skfem_q1_r2": 0.0704736936658857
+        }
+      }
+    }
+  ],
+  "reference_beso_sensitivity": [
+    {
+      "case": "rectangle_z",
+      "radius": 1.2,
+      "max_swap_frac": 0.02,
+      "fem_calls": 24,
+      "runtime_seconds": 0.36324558302294463,
+      "winner_mask_sha256": "7a4c1108be521d5abdb6f3d9b6970c8086986dafc284be474ac086dbbf36838b",
+      "winner_cells": 165,
+      "internal_p1_r2": 0.030260347220491646,
+      "skfem_p1_r2": 0.030260347220477626,
+      "skfem_p1_rel_err": 4.633137561405936e-13,
+      "skfem_q1_r2": 0.03254545485254005
+    },
+    {
+      "case": "rectangle_z",
+      "radius": 1.2,
+      "max_swap_frac": 0.04,
+      "fem_calls": 24,
+      "runtime_seconds": 0.3712979999836534,
+      "winner_mask_sha256": "6097822015785004cec6f3717e32a8a31f34cca9f016ee67623280daf3bb5a7b",
+      "winner_cells": 165,
+      "internal_p1_r2": 0.0300587488960267,
+      "skfem_p1_r2": 0.03005874889601661,
+      "skfem_p1_rel_err": 3.3564776003084877e-13,
+      "skfem_q1_r2": 0.032263551182389986
+    },
+    {
+      "case": "rectangle_z",
+      "radius": 1.2,
+      "max_swap_frac": 0.06,
+      "fem_calls": 24,
+      "runtime_seconds": 0.3639415419893339,
+      "winner_mask_sha256": "6097822015785004cec6f3717e32a8a31f34cca9f016ee67623280daf3bb5a7b",
+      "winner_cells": 165,
+      "internal_p1_r2": 0.0300587488960267,
+      "skfem_p1_r2": 0.03005874889601661,
+      "skfem_p1_rel_err": 3.3564776003084877e-13,
+      "skfem_q1_r2": 0.032263551182389986
+    },
+    {
+      "case": "rectangle_z",
+      "radius": 1.5,
+      "max_swap_frac": 0.02,
+      "fem_calls": 24,
+      "runtime_seconds": 0.36379983404185623,
+      "winner_mask_sha256": "b10581dc064ffceeaa66b681dec27d708b10275ae80ce41e6dd90de345a059b4",
+      "winner_cells": 165,
+      "internal_p1_r2": 0.030922330351676686,
+      "skfem_p1_r2": 0.03092233035166914,
+      "skfem_p1_rel_err": 2.4403229105564306e-13,
+      "skfem_q1_r2": 0.03340735639225404
+    },
+    {
+      "case": "rectangle_z",
+      "radius": 1.5,
+      "max_swap_frac": 0.04,
+      "fem_calls": 24,
+      "runtime_seconds": 0.39013483305461705,
+      "winner_mask_sha256": "fb86781ee07a5ef01d485e2855f132cffb2e8e2af46b4e7a26935241b4f5b997",
+      "winner_cells": 165,
+      "internal_p1_r2": 0.03049520605696346,
+      "skfem_p1_r2": 0.030495206056949508,
+      "skfem_p1_rel_err": 4.574701403147236e-13,
+      "skfem_q1_r2": 0.03283702439571309
+    },
+    {
+      "case": "rectangle_z",
+      "radius": 1.5,
+      "max_swap_frac": 0.06,
+      "fem_calls": 24,
+      "runtime_seconds": 0.35335058299824595,
+      "winner_mask_sha256": "fb86781ee07a5ef01d485e2855f132cffb2e8e2af46b4e7a26935241b4f5b997",
+      "winner_cells": 165,
+      "internal_p1_r2": 0.03049520605696346,
+      "skfem_p1_r2": 0.030495206056949508,
+      "skfem_p1_rel_err": 4.574701403147236e-13,
+      "skfem_q1_r2": 0.03283702439571309
+    },
+    {
+      "case": "rectangle_z",
+      "radius": 2.0,
+      "max_swap_frac": 0.02,
+      "fem_calls": 24,
+      "runtime_seconds": 0.35523341700900346,
+      "winner_mask_sha256": "d41bc99761d02febbe4dd9ac2439a9eb2351f135bfddcb461a1ed42e47c41fdc",
+      "winner_cells": 165,
+      "internal_p1_r2": 0.030902537811434372,
+      "skfem_p1_r2": 0.03090253781142644,
+      "skfem_p1_rel_err": 2.566506278727478e-13,
+      "skfem_q1_r2": 0.03310746536578528
+    },
+    {
+      "case": "rectangle_z",
+      "radius": 2.0,
+      "max_swap_frac": 0.04,
+      "fem_calls": 24,
+      "runtime_seconds": 0.32234325003810227,
+      "winner_mask_sha256": "48d28c964d4b165407e19d114e1a090e1db50cf79f2dab8bbfe356a4737018f7",
+      "winner_cells": 165,
+      "internal_p1_r2": 0.030985067533233716,
+      "skfem_p1_r2": 0.030985067533217555,
+      "skfem_p1_rel_err": 5.215636172122729e-13,
+      "skfem_q1_r2": 0.03317136337419068
+    },
+    {
+      "case": "rectangle_z",
+      "radius": 2.0,
+      "max_swap_frac": 0.06,
+      "fem_calls": 24,
+      "runtime_seconds": 0.3263893330004066,
+      "winner_mask_sha256": "48d28c964d4b165407e19d114e1a090e1db50cf79f2dab8bbfe356a4737018f7",
+      "winner_cells": 165,
+      "internal_p1_r2": 0.030985067533233716,
+      "skfem_p1_r2": 0.030985067533217555,
+      "skfem_p1_rel_err": 5.215636172122729e-13,
+      "skfem_q1_r2": 0.03317136337419068
+    },
+    {
+      "case": "bracket_z",
+      "radius": 1.2,
+      "max_swap_frac": 0.02,
+      "fem_calls": 24,
+      "runtime_seconds": 0.1683349999366328,
+      "winner_mask_sha256": "7bd17befba5bcd750a176d3dc537caf3a2b78add3da1faae58ba4f5027b252a5",
+      "winner_cells": 87,
+      "internal_p1_r2": 0.06827778359411299,
+      "skfem_p1_r2": 0.06827778359408872,
+      "skfem_p1_rel_err": 3.554926595180262e-13,
+      "skfem_q1_r2": 0.07637081259856777
+    },
+    {
+      "case": "bracket_z",
+      "radius": 1.2,
+      "max_swap_frac": 0.04,
+      "fem_calls": 24,
+      "runtime_seconds": 0.1700344590935856,
+      "winner_mask_sha256": "4dfb8b9d201d3a8839414fdbd1a21e1d7149b6915f7c15d846fcbb673589e45b",
+      "winner_cells": 87,
+      "internal_p1_r2": 0.0675936098730447,
+      "skfem_p1_r2": 0.06759360987303585,
+      "skfem_p1_rel_err": 1.3098913696154693e-13,
+      "skfem_q1_r2": 0.07571332268759572
+    },
+    {
+      "case": "bracket_z",
+      "radius": 1.2,
+      "max_swap_frac": 0.06,
+      "fem_calls": 24,
+      "runtime_seconds": 0.17386979202274233,
+      "winner_mask_sha256": "6ed430d256d4cd35885d545445fb67a4824642b1b8b81c7e227db2fd8029c76a",
+      "winner_cells": 87,
+      "internal_p1_r2": 0.06707337393247739,
+      "skfem_p1_r2": 0.0670733739324921,
+      "skfem_p1_rel_err": 2.1931884761145763e-13,
+      "skfem_q1_r2": 0.07482679071407156
+    },
+    {
+      "case": "bracket_z",
+      "radius": 1.5,
+      "max_swap_frac": 0.02,
+      "fem_calls": 24,
+      "runtime_seconds": 0.16430429194588214,
+      "winner_mask_sha256": "348388d2f0e53cd2643cac1ae992c653a0e259bd5f3b967883cedcac813b117d",
+      "winner_cells": 87,
+      "internal_p1_r2": 0.0683174766641761,
+      "skfem_p1_r2": 0.06831747666415608,
+      "skfem_p1_rel_err": 2.931262801920374e-13,
+      "skfem_q1_r2": 0.07635365745093013
+    },
+    {
+      "case": "bracket_z",
+      "radius": 1.5,
+      "max_swap_frac": 0.04,
+      "fem_calls": 24,
+      "runtime_seconds": 0.15780995902605355,
+      "winner_mask_sha256": "7bd17befba5bcd750a176d3dc537caf3a2b78add3da1faae58ba4f5027b252a5",
+      "winner_cells": 87,
+      "internal_p1_r2": 0.06827778359411299,
+      "skfem_p1_r2": 0.06827778359408872,
+      "skfem_p1_rel_err": 3.554926595180262e-13,
+      "skfem_q1_r2": 0.07637081259856777
+    },
+    {
+      "case": "bracket_z",
+      "radius": 1.5,
+      "max_swap_frac": 0.06,
+      "fem_calls": 24,
+      "runtime_seconds": 0.1635182920144871,
+      "winner_mask_sha256": "7bd17befba5bcd750a176d3dc537caf3a2b78add3da1faae58ba4f5027b252a5",
+      "winner_cells": 87,
+      "internal_p1_r2": 0.06827778359411299,
+      "skfem_p1_r2": 0.06827778359408872,
+      "skfem_p1_rel_err": 3.554926595180262e-13,
+      "skfem_q1_r2": 0.07637081259856777
+    },
+    {
+      "case": "bracket_z",
+      "radius": 2.0,
+      "max_swap_frac": 0.02,
+      "fem_calls": 24,
+      "runtime_seconds": 0.1593344589928165,
+      "winner_mask_sha256": "a1f9e778c9519341fc21fc247e113215eab9b918bef2a2847bce629e45160fdc",
+      "winner_cells": 87,
+      "internal_p1_r2": 0.07416753370511361,
+      "skfem_p1_r2": 0.07416753370509888,
+      "skfem_p1_rel_err": 1.9871512393141369e-13,
+      "skfem_q1_r2": 0.08355720532634303
+    },
+    {
+      "case": "bracket_z",
+      "radius": 2.0,
+      "max_swap_frac": 0.04,
+      "fem_calls": 24,
+      "runtime_seconds": 0.1609490409027785,
+      "winner_mask_sha256": "e03e4a398aa6e06367d1b8d3bb7604f3675ec6301eaf700459cbcf6fc1bfe306",
+      "winner_cells": 87,
+      "internal_p1_r2": 0.07353980712409224,
+      "skfem_p1_r2": 0.07353980712407145,
+      "skfem_p1_rel_err": 2.826894296992987e-13,
+      "skfem_q1_r2": 0.08346415215953897
+    },
+    {
+      "case": "bracket_z",
+      "radius": 2.0,
+      "max_swap_frac": 0.06,
+      "fem_calls": 24,
+      "runtime_seconds": 0.1706836250377819,
+      "winner_mask_sha256": "a23ac55122bf790c5b5b3178e60970d5e0f3460417078b256071a76676f3cd29",
+      "winner_cells": 87,
+      "internal_p1_r2": 0.07569246125554205,
+      "skfem_p1_r2": 0.07569246125552599,
+      "skfem_p1_rel_err": 2.1212945420592588e-13,
+      "skfem_q1_r2": 0.08540832806174803
+    }
+  ],
+  "bc_generalization": [
+    {
+      "case": "simply_supported_bridge",
+      "bc_type": "simply_supported",
+      "strategy": "full_phase6",
+      "fem_calls": 24,
+      "runtime_seconds": 0.24503537500277162,
+      "winner_mask_sha256": "75d3d24a7645d38b5d7e05919d7fc91b7d3334d505fe6ce2f3c27fa9bcd727c2",
+      "winner_cells": 117,
+      "internal_p1_r2": 0.002653467491528502,
+      "skfem_p1_r2": 0.002653467491527905,
+      "skfem_p1_rel_err": 2.2505591589555048e-13,
+      "skfem_q1_r2": 0.0029041058352102063
+    },
+    {
+      "case": "simply_supported_bridge",
+      "bc_type": "simply_supported",
+      "strategy": "reference_beso",
+      "fem_calls": 24,
+      "runtime_seconds": 0.2302347500808537,
+      "winner_mask_sha256": "bd4ad9dbcfdcdadb2616722ad3efacdbdc2cc42b8833c0b08609b8875afd8363",
+      "winner_cells": 117,
+      "internal_p1_r2": 0.00274401854392309,
+      "skfem_p1_r2": 0.002744018543922103,
+      "skfem_p1_rel_err": 3.597124589470226e-13,
+      "skfem_q1_r2": 0.003001412705483069
+    },
+    {
+      "case": "simply_supported_bridge",
+      "bc_type": "simply_supported",
+      "strategy": "general_simp",
+      "fem_calls": 24,
+      "runtime_seconds": 0.31878145795781165,
+      "winner_mask_sha256": "f6e5006685e1811acaa1cac755a71286b9d12c78be61038c66b5919cf7250028",
+      "winner_cells": 117,
+      "internal_p1_r2": 0.0027532550810323957,
+      "skfem_p1_r2": 0.0027532550810315097,
+      "skfem_p1_rel_err": 3.2180455107810957e-13,
+      "skfem_q1_r2": 0.0029932616511712164
+    },
+    {
+      "case": "mounting_bracket_biaxial",
+      "bc_type": "mounting_bracket",
+      "strategy": "full_phase6",
+      "fem_calls": 24,
+      "runtime_seconds": 0.2089363329578191,
+      "winner_mask_sha256": "7d40cbd7f6a54d1fc8884f311cf9aa019007765614669559cd51938220da5310",
+      "winner_cells": 100,
+      "internal_p1_r2": 0.04063007776509364,
+      "skfem_p1_r2": 0.04063007776509755,
+      "skfem_p1_rel_err": 9.61503763415395e-14,
+      "skfem_q1_r2": 0.04556816192033193
+    },
+    {
+      "case": "mounting_bracket_biaxial",
+      "bc_type": "mounting_bracket",
+      "strategy": "reference_beso",
+      "fem_calls": 24,
+      "runtime_seconds": 0.20734062499832362,
+      "winner_mask_sha256": "358aa9301003f528caf5f54de91f1c762954861d03cd19862a8b912133c973f2",
+      "winner_cells": 100,
+      "internal_p1_r2": 0.04326268819252437,
+      "skfem_p1_r2": 0.04326268819250324,
+      "skfem_p1_rel_err": 4.883869408061543e-13,
+      "skfem_q1_r2": 0.04854068678543964
+    },
+    {
+      "case": "mounting_bracket_biaxial",
+      "bc_type": "mounting_bracket",
+      "strategy": "general_simp",
+      "fem_calls": 24,
+      "runtime_seconds": 0.2702452080557123,
+      "winner_mask_sha256": "715d8a93bf63d4d200d7f364f465bcbe9bf1a7c6f03e5830345c58c11a1df1b9",
+      "winner_cells": 100,
+      "internal_p1_r2": 0.04315612765244686,
+      "skfem_p1_r2": 0.0431561276524146,
+      "skfem_p1_rel_err": 7.476541202449429e-13,
+      "skfem_q1_r2": 0.04785326565729876
+    }
+  ],
+  "summary_sha256": "1643cfea1d3a4477c93773e4307dc919daa54884dd4b0077497d94694de1459f"
+}

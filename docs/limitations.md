@@ -9,11 +9,12 @@
 
 ## Generalization and study limits
 
-- Development and held-out cases are small related rectangular beam-like domains. Deterministic algorithms repeat across seeds and must not be treated as independent observations.
-- In the 20-round autonomous Codex study (`results/autonomous-study/README.md`), 7 edits were retained and the development score fell by 6.89%, yet the frozen final policy performed worse than the original random heuristic on fine-mesh 3D evaluation across all tested budgets. Autonomous algorithm improvement across mesh refinement and new domains remains an open research problem.
+- Development and held-out suites now span cantilever, holed-cantilever, simply-supported bridge (`SimplySupportedProblem`), and dual-ear mounting bracket (`MountingBracketProblem`) linear-elastic domains, cross-verified against `scikit-fem` P1 (`<= 4.45e-12` relative error) and Q1 hexahedra. Still, all benchmarks remain small coarse voxel grids (`< 500` cells) and do not constitute industrial structural validation against physical test data.
+- Phase 9 ablation (`results/phase9-ablation/README.md`) shows that `phase6`'s rectangular advantage comes overwhelmingly (~98%) from its physics-informed initialization, while BESO refinements drive gains on non-rectangular/holed domains; high-budget stagnation stems from `staleness` saturation generating duplicate proposals.
+- Phase 9 outer-loop controls (`results/phase9-outer-loop/README.md`) show that an LLM coding agent (`gpt-6.2-sol`) can synthesize transferable BC-generalizing algorithms (`llm_codex_run2`: `+7.18%` dev, 1st on both held-out bridges), yet single trajectories still exhibit seed variance on unseen dual-axis loading (`llm_codex_run1`) and incur `11.2×–22.7×` higher pairwise wall time (`603.1–643.6 s` vs. `28.4–54.0 s`; mean ratio `~15.6×`) and `145k–199k` token overhead than non-LLM genome search. Note also that the outer-loop study ran with local `--sandbox process` isolation rather than a container, and its biaxial held-out geometry is shared with Phase 9 ablation.
 
 ## Execution and security
 
-- The trusted-local external editor and proposal process boundary is not a security sandbox. Source fingerprints and deadlines detect or reduce accidental interference but cannot prevent malicious private solver calls or access to same-user resources.
-- Arbitrary or untrusted external code must be executed in an isolated container or VM with restricted networking, read-only inputs, no credentials and resource limits.
-- POSIX process groups and timers are used; Windows is not a validated target, and peak memory and disk use are not hard-capped.
+- The default `--sandbox process` worker isolation (`python -I worker.py`) is a trusted-local boundary, not a hard security sandbox; it cannot block malicious code from accessing host resources readable by the OS user.
+- Optional container isolation (`--sandbox docker`, `Dockerfile.sandbox`, `toporesearch/sandbox.py`) enforces `--network=none`, `--read-only`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--user 65534:65534`, memory/CPU/PID caps, and mounts only `design.py` and `worker.py` read-only while failing closed if Docker is unavailable. Live container execution requires a running Docker daemon on the host (verified via fail-closed and command-hardening unit tests in environments without a running daemon).
+- POSIX process groups and timers are used; Windows is not a validated target.

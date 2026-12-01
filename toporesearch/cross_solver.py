@@ -64,6 +64,114 @@ def _build_hex_mesh(mask: np.ndarray, spacing: float):
     return coords, elements
 
 
+def _skfem_bc_dofs_and_facets(problem: Problem, m, basis, *, spacing: Optional[float] = None):
+    """Build Dirichlet DOFs and loaded boundary facets matching problem.bc_type."""
+    bc = problem.bc_type
+    L = problem.shape[0] * problem.spacing
+    H = problem.shape[1] * problem.spacing
+    extent = max(n * problem.spacing for n in problem.shape)
+    h_step = problem.spacing if spacing is None else spacing
+    tol = max(1e-12 * extent, min(1e-9, 1e-5 * h_step))
+    if bc == "cantilever":
+        x_min = float(m.p[0].min())
+        x_max = float(m.p[0].max())
+        fixed_facets = m.facets_satisfying(
+            lambda x: np.isclose(x[0], x_min, rtol=0.0, atol=tol), boundaries_only=True
+        )
+        loaded_facets = m.facets_satisfying(
+            lambda x: np.isclose(x[0], x_max, rtol=0.0, atol=tol), boundaries_only=True
+        )
+        if len(fixed_facets) == 0 or len(loaded_facets) == 0:
+            raise ValueError("missing fixed or loaded face in skfem cantilever mesh")
+        D = basis.get_dofs(fixed_facets).all()
+        return D, loaded_facets
+    if bc == "simply_supported":
+        left_support = m.facets_satisfying(
+            lambda x: np.isclose(x[1], 0.0, rtol=0.0, atol=tol)
+            & (x[0] <= problem.support_width + tol),
+            boundaries_only=True,
+        )
+        right_support = m.facets_satisfying(
+            lambda x: np.isclose(x[1], 0.0, rtol=0.0, atol=tol)
+            & (x[0] >= L - problem.support_width - tol),
+            boundaries_only=True,
+        )
+        loaded_facets = m.facets_satisfying(
+            lambda x: np.isclose(x[1], H, rtol=0.0, atol=tol)
+            & (x[0] >= L / 2.0 - problem.load_half_width - tol)
+            & (x[0] <= L / 2.0 + problem.load_half_width + tol),
+            boundaries_only=True,
+        )
+        if len(left_support) == 0 or len(right_support) == 0 or len(loaded_facets) == 0:
+            raise ValueError("missing support or load facets in skfem simply_supported mesh")
+        d_left = basis.get_dofs(left_support).all()
+        d_right = basis.get_dofs(right_support).nodal["u^2"]
+        return np.union1d(d_left, d_right), loaded_facets
+    if bc == "mounting_bracket":
+        fixed_facets = m.facets_satisfying(
+            lambda x: np.isclose(x[0], 0.0, rtol=0.0, atol=tol)
+            & (
+                (x[1] <= problem.ear_height + tol)
+                | (x[1] >= H - problem.ear_height - tol)
+            ),
+            boundaries_only=True,
+        )
+        loaded_facets = m.facets_satisfying(
+            lambda x: np.isclose(x[0], L, rtol=0.0, atol=tol)
+            & (x[1] <= problem.load_height + tol),
+            boundaries_only=True,
+        )
+        if len(fixed_facets) == 0 or len(loaded_facets) == 0:
+            raise ValueError("missing fixed or loaded facets in skfem mounting_bracket mesh")
+        D = basis.get_dofs(fixed_facets).all()
+        return D, loaded_facets
+    raise ValueError(f"unsupported bc_type: {bc}")
+
+
+def _solve_skfem_loads(skfem, basis, fbasis, K, D, problem, m, *, spacing: Optional[float] = None):
+    @skfem.Functional
+    def area_form(w):
+        return 1.0
+
+    loaded_area = float(area_form.assemble(fbasis))
+    if loaded_area <= 0:
+        raise ValueError("non-positive loaded face area")
+
+    constrained = np.zeros(basis.N, dtype=bool)
+    constrained[D] = True
+    x_min = float(m.p[0].min())
+    extent = max(n * problem.spacing for n in problem.shape)
+    h_step = problem.spacing if spacing is None else spacing
+    tol = max(1e-12 * extent, min(1e-9, 1e-5 * h_step))
+
+    by_load = []
+    max_disp = 0.0
+    reactions = []
+    for axis in problem.load_axes:
+        t_vec = np.zeros(3, dtype=float)
+        t_vec[axis] = -problem.force / loaded_area
+
+        @skfem.LinearForm
+        def load_form(v, w):
+            return t_vec[0] * v[0] + t_vec[1] * v[1] + t_vec[2] * v[2]
+
+        f = load_form.assemble(fbasis)
+        u = skfem.solve(*skfem.enforce(K, f, D=D))
+        comp = float(u @ f)
+        by_load.append(comp)
+        u_nodal = u.reshape(-1, 3)
+        max_disp = max(max_disp, float(np.linalg.norm(u_nodal, axis=1).max()))
+        r = K @ u - f
+        if problem.bc_type == "cantilever":
+            r_nodal = r.reshape(-1, 3)
+            fixed_nodes = np.isclose(m.p[0], x_min, rtol=0.0, atol=tol)
+            reactions.append(r_nodal[fixed_nodes].sum(axis=0).tolist())
+        else:
+            r_constrained = np.where(constrained, r, 0.0).reshape(-1, 3)
+            reactions.append(r_constrained.sum(axis=0).tolist())
+    return loaded_area, by_load, max_disp, reactions
+
+
 def solve_skfem_p1(
     problem: Problem,
     candidate,
@@ -73,7 +181,7 @@ def solve_skfem_p1(
 ) -> Dict:
     """Independently solve a frozen 3D binary mask with scikit-fem P1 tetrahedra."""
     (
-        skfem, Basis, FacetBasis, _, MeshTet, solve, enforce,
+        skfem, Basis, FacetBasis, _, MeshTet, _, _,
         _, _, _, lame_parameters, linear_elasticity,
     ) = _require_skfem()
 
@@ -97,46 +205,11 @@ def solve_skfem_p1(
     lam, mu = lame_parameters(problem.young, problem.poisson)
     K = linear_elasticity(lam, mu).assemble(basis)
 
-    x_min = float(points[:, 0].min())
-    x_max = float(points[:, 0].max())
-    fixed_facets = m.facets_satisfying(lambda x: np.isclose(x[0], x_min, atol=1e-9))
-    loaded_facets = m.facets_satisfying(lambda x: np.isclose(x[0], x_max, atol=1e-9))
-    if len(loaded_facets) == 0:
-        raise ValueError("missing loaded face in skfem P1 mesh")
-
-    D = basis.get_dofs(fixed_facets).all()
+    D, loaded_facets = _skfem_bc_dofs_and_facets(problem, m, basis, spacing=spacing)
     fbasis = FacetBasis(m, e, facets=loaded_facets)
-
-    # Compute exact loaded face area via facet integration of 1.0
-    @skfem.Functional
-    def area_form(w):
-        return 1.0
-
-    loaded_area = float(area_form.assemble(fbasis))
-    if loaded_area <= 0:
-        raise ValueError("non-positive loaded face area")
-
-    by_load = []
-    max_disp = 0.0
-    reactions = []
-    for axis in problem.load_axes:
-        t_vec = np.zeros(3, dtype=float)
-        t_vec[axis] = -problem.force / loaded_area
-
-        @skfem.LinearForm
-        def load_form(v, w):
-            return t_vec[0] * v[0] + t_vec[1] * v[1] + t_vec[2] * v[2]
-
-        f = load_form.assemble(fbasis)
-        u = solve(*enforce(K, f, D=D))
-        comp = float(u @ f)
-        by_load.append(comp)
-        u_nodal = u.reshape(-1, 3)
-        max_disp = max(max_disp, float(np.linalg.norm(u_nodal, axis=1).max()))
-        r = K @ u - f
-        r_nodal = r.reshape(-1, 3)
-        fixed_nodes = np.isclose(m.p[0], x_min, atol=1e-9)
-        reactions.append(r_nodal[fixed_nodes].sum(axis=0).tolist())
+    loaded_area, by_load, max_disp, reactions = _solve_skfem_loads(
+        skfem, basis, fbasis, K, D, problem, m, spacing=spacing
+    )
 
     return dict(
         solver="skfem_p1_tet",
@@ -165,7 +238,7 @@ def solve_skfem_q1(
     eliminating any tetrahedral subdivision orientation bias.
     """
     (
-        skfem, Basis, FacetBasis, MeshHex, _, solve, enforce,
+        skfem, Basis, FacetBasis, MeshHex, _, _, _,
         _, _, _, lame_parameters, linear_elasticity,
     ) = _require_skfem()
 
@@ -189,43 +262,11 @@ def solve_skfem_q1(
     lam, mu = lame_parameters(problem.young, problem.poisson)
     K = linear_elasticity(lam, mu).assemble(basis)
 
-    x_min = float(coords[:, 0].min())
-    x_max = float(coords[:, 0].max())
-    fixed_facets = m.facets_satisfying(lambda x: np.isclose(x[0], x_min, atol=1e-9))
-    loaded_facets = m.facets_satisfying(lambda x: np.isclose(x[0], x_max, atol=1e-9))
-    if len(loaded_facets) == 0:
-        raise ValueError("missing loaded face in skfem Q1 mesh")
-
-    D = basis.get_dofs(fixed_facets).all()
+    D, loaded_facets = _skfem_bc_dofs_and_facets(problem, m, basis, spacing=spacing)
     fbasis = FacetBasis(m, e, facets=loaded_facets)
-
-    @skfem.Functional
-    def area_form(w):
-        return 1.0
-
-    loaded_area = float(area_form.assemble(fbasis))
-
-    by_load = []
-    max_disp = 0.0
-    reactions = []
-    for axis in problem.load_axes:
-        t_vec = np.zeros(3, dtype=float)
-        t_vec[axis] = -problem.force / loaded_area
-
-        @skfem.LinearForm
-        def load_form(v, w):
-            return t_vec[0] * v[0] + t_vec[1] * v[1] + t_vec[2] * v[2]
-
-        f = load_form.assemble(fbasis)
-        u = solve(*enforce(K, f, D=D))
-        comp = float(u @ f)
-        by_load.append(comp)
-        u_nodal = u.reshape(-1, 3)
-        max_disp = max(max_disp, float(np.linalg.norm(u_nodal, axis=1).max()))
-        r = K @ u - f
-        r_nodal = r.reshape(-1, 3)
-        fixed_nodes = np.isclose(m.p[0], x_min, atol=1e-9)
-        reactions.append(r_nodal[fixed_nodes].sum(axis=0).tolist())
+    loaded_area, by_load, max_disp, reactions = _solve_skfem_loads(
+        skfem, basis, fbasis, K, D, problem, m, spacing=spacing
+    )
 
     return dict(
         solver="skfem_q1_hex",
@@ -281,18 +322,23 @@ def solve_skfem_bridge_q1(
 
     L = mask.shape[0] * spacing
     H = mask.shape[1] * spacing
+    extent = max(n * spacing for n in mask.shape)
+    tol = max(1e-12 * extent, min(1e-9, 1e-5 * h))
     left_support = m.facets_satisfying(
-        lambda x: np.isclose(x[1], 0.0, atol=1e-9) & (x[0] <= spacing + 1e-9)
+        lambda x: np.isclose(x[1], 0.0, rtol=0.0, atol=tol) & (x[0] <= spacing + tol),
+        boundaries_only=True,
     )
     right_support = m.facets_satisfying(
-        lambda x: np.isclose(x[1], 0.0, atol=1e-9) & (x[0] >= L - spacing - 1e-9)
+        lambda x: np.isclose(x[1], 0.0, rtol=0.0, atol=tol) & (x[0] >= L - spacing - tol),
+        boundaries_only=True,
     )
     center_lo = (L / 2.0) - spacing
     center_hi = (L / 2.0) + spacing
     load_facets = m.facets_satisfying(
-        lambda x: np.isclose(x[1], H, atol=1e-9)
-        & (x[0] >= center_lo - 1e-9)
-        & (x[0] <= center_hi + 1e-9)
+        lambda x: np.isclose(x[1], H, rtol=0.0, atol=tol)
+        & (x[0] >= center_lo - tol)
+        & (x[0] <= center_hi + tol),
+        boundaries_only=True,
     )
     if len(left_support) == 0 or len(right_support) == 0 or len(load_facets) == 0:
         raise ValueError("missing bridge support or load facets")

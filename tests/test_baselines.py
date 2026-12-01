@@ -16,7 +16,13 @@ from toporesearch.baselines import (
 )
 from toporesearch.engine import episode
 from toporesearch.fem import evaluate
-from toporesearch.problems import CASES, Problem, validate
+from toporesearch.problems import (
+    CASES,
+    MountingBracketProblem,
+    Problem,
+    SimplySupportedProblem,
+    validate,
+)
 from toporesearch.strategies import generate
 
 
@@ -174,3 +180,28 @@ def test_general_simp_holed_domain_filter_and_gradient():
     updated = solver.update(x, dc)
     assert solver.physical(updated).mean() <= problem.fraction + 1e-8
     assert_target_mask(problem, solver.project(solver.physical(updated)))
+
+
+@pytest.mark.parametrize(
+    "problem",
+    [
+        SimplySupportedProblem("bridge_test", (10, 5, 3), fraction=0.65, load_axes=(1,)),
+        MountingBracketProblem("mount_test", (9, 6, 3), fraction=0.70, load_axes=(1, 2)),
+    ],
+)
+def test_general_simp_supports_non_cantilever_boundary_conditions(problem, tmp_path):
+    solver = GeneralSIMP(problem)
+    full_metrics, _ = evaluate(problem, problem.domain())
+    _, _, _, full_loads = solver.solve(np.ones(solver.ncells))
+    np.testing.assert_allclose(full_loads, full_metrics["by_load"], rtol=1e-9)
+    x = solver.initial()
+    _, dc, rho, _ = solver.solve(x)
+    assert rho.mean() == pytest.approx(problem.fraction)
+    idx = int(np.flatnonzero(solver.free_density)[len(np.flatnonzero(solver.free_density)) // 2])
+    delta = np.zeros_like(x)
+    delta[idx] = 1e-5
+    numerical = (solver.solve(x + delta)[0] - solver.solve(x - delta)[0]) / (2 * delta[idx])
+    assert dc[idx] == pytest.approx(numerical, rel=1e-4, abs=1e-8)
+    result = optimize_general_simp(problem, tmp_path / problem.name, 4)
+    assert result["total_fem_calls"] == 8
+    assert result["best"]["feasible"]

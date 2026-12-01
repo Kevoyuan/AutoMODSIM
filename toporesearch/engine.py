@@ -132,19 +132,39 @@ def time_limit(deadline):
         signal.signal(signal.SIGALRM, previous)
 
 
-def episode(problem, seed, budget, source, folder, deadline, *, fem_limit=None, refinement=1):
+def episode(
+    problem,
+    seed,
+    budget,
+    source,
+    folder,
+    deadline,
+    *,
+    fem_limit=None,
+    refinement=1,
+    sandbox=None,
+):
     """Run at most budget proposals, optionally stopping at a charged FEM-call cap."""
     if budget < 1 or (fem_limit is not None and fem_limit < 1):
         raise ValueError("episode budgets must be positive")
     folder.mkdir()
     trace, best, charged = [], None, 0
+    problem_payload = {**asdict(problem), "bc_type": problem.bc_type}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         (work / "design.py").write_text(source)
         for step in range(budget):
             if fem_limit is not None and charged >= fem_limit:
                 break
-            row = {"step": step, "fem_calls": 0, "feasible": False}
+            step_start = time.monotonic()
+            row = {
+                "step": step,
+                "fem_calls": 0,
+                "feasible": False,
+                "worker_seconds": 0.0,
+                "fem_seconds": 0.0,
+                "seconds": 0.0,
+            }
             trace.append(row)
             request = dict(
                 step=step,
@@ -153,25 +173,41 @@ def episode(problem, seed, budget, source, folder, deadline, *, fem_limit=None, 
                 pads=problem.pads().tolist(),
                 target=int(problem.domain().sum() * problem.fraction),
                 best=best,
-                problem=asdict(problem),
+                problem=problem_payload,
             )
             try:
-                packet = invoke(
-                    [sys.executable, "-I", str(PACKAGE / "worker.py")],
-                    work,
-                    deadline,
-                    json.dumps(request).encode(),
-                )
+                t_worker = time.monotonic()
+                try:
+                    payload = json.dumps(request).encode()
+                    if sandbox is None:
+                        packet = invoke(
+                            [sys.executable, "-I", str(PACKAGE / "worker.py")],
+                            work,
+                            deadline,
+                            payload,
+                        )
+                    else:
+                        from .sandbox import invoke_sandboxed
+
+                        packet = invoke_sandboxed(
+                            work, PACKAGE / "worker.py", deadline, payload, sandbox
+                        )
+                finally:
+                    row["worker_seconds"] = time.monotonic() - t_worker
                 proposal = json.loads(packet)
                 from .problems import validate
 
                 mask = validate(problem, proposal["mask"])
-                with time_limit(deadline):
-                    # Invalid geometry does not consume a solve. A solver attempt,
-                    # including a numerical failure, consumes one charged call.
-                    charged += 1
-                    row["fem_calls"] = 1
-                    metrics, fields = evaluate(problem, mask, refinement=refinement)
+                t_fem = time.monotonic()
+                try:
+                    with time_limit(deadline):
+                        # Invalid geometry does not consume a solve. A solver attempt,
+                        # including a numerical failure, consumes one charged call.
+                        charged += 1
+                        row["fem_calls"] = 1
+                        metrics, fields = evaluate(problem, mask, refinement=refinement)
+                finally:
+                    row["fem_seconds"] = time.monotonic() - t_fem
                 row.update(metrics)
                 if metrics["feasible"] and (
                     best is None or metrics["compliance"] < best["score"] - 1e-12
@@ -196,6 +232,7 @@ def episode(problem, seed, budget, source, folder, deadline, *, fem_limit=None, 
             ) as exc:
                 row["error"] = str(exc)
             finally:
+                row["seconds"] = time.monotonic() - step_start
                 save(folder / "trace.json", trace)
     return best, trace
 
@@ -224,6 +261,7 @@ def run(
     experiment_seconds=90,
     agent_env=(),
     refinement=1,
+    sandbox=None,
 ):
     if min(iterations, budget, total, seconds, patience, experiment_seconds) < 1:
         raise ValueError("budgets must be positive")
@@ -338,6 +376,8 @@ def run(
                 for seed in SEEDS:
                     folder = exp / f"{name}_{seed}"
                     kwargs = {"refinement": refinement} if refinement != 1 else {}
+                    if sandbox is not None:
+                        kwargs["sandbox"] = sandbox
                     best, trace = episode(
                         CASES[name], seed, budget, source, folder, deadline,
                         **kwargs,

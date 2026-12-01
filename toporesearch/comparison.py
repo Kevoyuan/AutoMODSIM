@@ -56,15 +56,17 @@ def frozen_source(run_dir):
 
 
 def comparison_row(problem, case_id, seed, mode, strategy, source, target,
-                   proposal_cap, folder, seconds, *, refinement=1, audit_refinement=None):
+                   proposal_cap, folder, seconds, *, refinement=1, audit_refinement=None, sandbox=None):
     proposals = target if mode == "proposals" else proposal_cap
     fem_limit = target if mode == "fem" else None
     start = time.monotonic()
     error = None
     try:
+        ep_kwargs = dict(fem_limit=fem_limit, refinement=refinement)
+        if sandbox is not None:
+            ep_kwargs["sandbox"] = sandbox
         _, trace = episode(
-            problem, seed, proposals, source, folder, start + seconds,
-            fem_limit=fem_limit, refinement=refinement,
+            problem, seed, proposals, source, folder, start + seconds, **ep_kwargs,
         )
     except (TimeoutError, subprocess.TimeoutExpired) as exc:
         error = type(exc).__name__ + ": " + str(exc)
@@ -173,7 +175,7 @@ def manifest_digest(config):
 
 
 def comparison_plan(suite, mode, budget, proposal_cap, seeds, seconds, refinement,
-                    audit_refinement, sources):
+                    audit_refinement, sources, *, sandbox=None):
     if (type(budget) is not int or type(proposal_cap) is not int or not 1 <= budget <= proposal_cap
             or type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds < 1):
         raise ValueError("positive budgets required; proposal cap must be >= budget")
@@ -202,12 +204,14 @@ def comparison_plan(suite, mode, budget, proposal_cap, seeds, seconds, refinemen
             numpy=np.__version__, scipy=scipy.__version__,
         ),
     )
+    if sandbox is not None and sandbox.mode != "process":
+        config["sandbox_policy"] = asdict(sandbox)
     return cases, dict(config, manifest_sha256=manifest_digest(config))
 
 
 def compare(out, *, suite="heldout", mode="both", budget=5, proposal_cap=25,
             seeds=None, seconds=120, research_run=None, refinement=1,
-            audit_refinement=None, strategy_file=None, freeze_only=False):
+            audit_refinement=None, strategy_file=None, freeze_only=False, sandbox=None):
     """Run a comparison or freeze its inputs without running any simulations."""
     if research_run is not None and strategy_file is not None:
         raise ValueError("choose either a research run or an explicit strategy file")
@@ -218,11 +222,12 @@ def compare(out, *, suite="heldout", mode="both", budget=5, proposal_cap=25,
         sources["accepted"] = Path(strategy_file).read_bytes().decode("utf-8")
     cases, config = comparison_plan(
         suite, mode, budget, proposal_cap, seeds, seconds, refinement, audit_refinement, sources,
+        sandbox=sandbox,
     )
-    return run_comparison(Path(out), config, cases, sources, freeze_only=freeze_only)
+    return run_comparison(Path(out), config, cases, sources, freeze_only=freeze_only, sandbox=sandbox)
 
 
-def replay_comparison(out, manifest):
+def replay_comparison(out, manifest, *, sandbox=None):
     """Check all frozen inputs before running in a new directory."""
     manifest = Path(manifest)
     config = json.loads(manifest.read_text())
@@ -231,6 +236,18 @@ def replay_comparison(out, manifest):
     digest = config.pop("manifest_sha256", None)
     if digest != manifest_digest(config):
         raise ValueError("comparison manifest checksum mismatch")
+    saved_policy = config.get("sandbox_policy")
+    effective_sandbox = sandbox
+    if saved_policy is not None:
+        from .sandbox import SandboxPolicy
+
+        frozen_policy = SandboxPolicy(**saved_policy)
+        if sandbox is None:
+            effective_sandbox = frozen_policy
+        elif sandbox.mode != frozen_policy.mode:
+            raise ValueError(
+                f"cannot override frozen sandbox mode {frozen_policy.mode!r} with {sandbox.mode!r}"
+            )
     names = config["strategy_sha256"]
     allowed = set(HYPOTHESES)
     if not isinstance(names, dict) or set(names) not in (allowed, allowed | {"accepted"}):
@@ -247,15 +264,22 @@ def replay_comparison(out, manifest):
         config["suite"], "both" if len(modes) == 2 else modes[0],
         config["budget"], config["proposal_cap"], config["seeds"],
         config["seconds_per_episode"], config["refinement"], config["audit_refinement"], sources,
+        sandbox=effective_sandbox,
     )
     if current["strategy_sha256"] != names:
         raise ValueError("frozen strategy source changed")
     if current["manifest_sha256"] != digest:
         raise ValueError("frozen cases, evaluator, or runtime differ from the current environment")
-    return run_comparison(Path(out), current, cases, sources)
+    return run_comparison(Path(out), current, cases, sources, sandbox=effective_sandbox)
 
 
-def run_comparison(out, config, cases, sources, *, freeze_only=False):
+def run_comparison(out, config, cases, sources, *, freeze_only=False, sandbox=None):
+    if not freeze_only and sandbox is not None and sandbox.mode == "docker":
+        from .sandbox import check_docker_available
+
+        ok, reason = check_docker_available()
+        if not ok:
+            raise RuntimeError(f"Docker sandbox unavailable (fail-closed): {reason}")
     out.mkdir(parents=True, exist_ok=False)
     src_dir = out / "sources"
     src_dir.mkdir()
@@ -268,7 +292,7 @@ def run_comparison(out, config, cases, sources, *, freeze_only=False):
     if freeze_only:
         return config
     try:
-        result = run_episodes(out, config, cases, sources)
+        result = run_episodes(out, config, cases, sources, sandbox=sandbox)
     except KeyboardInterrupt:
         save(status_path, dict(status="interrupted", manifest_sha256=digest))
         raise
@@ -279,7 +303,7 @@ def run_comparison(out, config, cases, sources, *, freeze_only=False):
     return result
 
 
-def run_episodes(out, config, cases, sources):
+def run_episodes(out, config, cases, sources, *, sandbox=None):
     rows = []
     audit_refinement = config["audit_refinement"]
     protected = config["protected_sha256"]
@@ -289,10 +313,13 @@ def run_episodes(out, config, cases, sources):
             parent.mkdir(parents=True)
             for case_id, problem in cases.items():
                 for seed in config["seeds"]:
+                    row_kwargs = dict(refinement=config["refinement"], audit_refinement=audit_refinement)
+                    if sandbox is not None:
+                        row_kwargs["sandbox"] = sandbox
                     row = comparison_row(
                         problem, case_id, seed, budget_mode, name, source, config["budget"],
                         config["proposal_cap"], parent / f"{case_id}_{seed}", config["seconds_per_episode"],
-                        refinement=config["refinement"], audit_refinement=audit_refinement,
+                        **row_kwargs,
                     )
                     if fingerprints() != protected:
                         raise ValueError("protected evaluator changed during comparison")

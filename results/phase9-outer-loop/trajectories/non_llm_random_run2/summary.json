@@ -1,0 +1,15 @@
+{
+  "winner": "exp_004",
+  "winner_score": 0.9523959268065554,
+  "baseline_score": 1.0,
+  "improvement_vs_baseline_pct": 4.760407319344462,
+  "fem_calls": 144,
+  "total_runtime_seconds": 28.40515941695776,
+  "total_editor_seconds": 1.2716691249515861,
+  "total_tokens_used": 0,
+  "kept_revisions": 3,
+  "total_revisions": 6,
+  "stop": "iteration limit",
+  "status": "complete",
+  "accepted_source_sha256": "4b790b058748e3a855d269e2a631716c08b2b9186b0f14c04b7650b2519de6c9"
+}

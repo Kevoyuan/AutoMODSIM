@@ -11,7 +11,7 @@ from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
 
 from .engine import save
-from .fem import evaluate, operators, traction
+from .fem import _fixed_dof_mask, _loaded_face_nodes, evaluate, operators, traction_on_faces
 from .problems import mesh, validate
 from .simp import SIMP
 from .strategies import generate
@@ -118,17 +118,23 @@ def _connected_projection(domain, pads, target, priority, graph, tie_break=None)
     return _grow_connected(graph, pads.ravel(), target, priority).reshape(domain.shape)
 
 
-def expert_beso_propose(request):
-    """Propose a connected BESO design using filtered mean strain energy."""
+def reference_beso_propose(request, *, radius=1.5, max_swap_frac=0.04):
+    """Propose a connected BESO design using filtered mean strain energy.
+
+    Standard sensitivity-filtered Bi-directional Evolutionary Structural
+    Optimization (Huang & Xie 2007, 2010, *Finite Elements in Analysis and
+    Design*) adapted to hard volume and face-connectivity constraints.
+    """
     domain = np.asarray(request["domain"], dtype=bool)
     pads = np.asarray(request["pads"], dtype=bool)
     target = request["target"]
     step = request["step"]
     best = request["best"]
     graph = _face_graph(domain)
-    offsets = np.indices((3,) * domain.ndim) - 1
+    r_int = max(1, int(np.floor(radius)))
+    offsets = np.indices((2 * r_int + 1,) * domain.ndim) - r_int
     distances = np.sqrt(np.sum(offsets**2, axis=0))
-    kernel = np.maximum(0, 1.5 - distances)
+    kernel = np.maximum(0.0, radius - distances)
 
     if best is None:
         rng = np.random.default_rng(request["seed"])
@@ -143,7 +149,8 @@ def expert_beso_propose(request):
             / np.maximum(convolve(domain.astype(float), kernel, mode="constant"), 1e-12)
         ).ravel()
         stagnation = max(0, step - int(best["params"][0]) - 1)
-        swap_count = min(max(1, target // 25), max(1, 4 >> min(stagnation, 2)))
+        max_swaps = max(1, int(target * max_swap_frac + 1e-12))
+        swap_count = min(max_swaps, max(1, 4 >> min(stagnation, 2)))
         solid = mask.ravel()
         removed, added = set(), set()
         for _ in range(swap_count):
@@ -181,6 +188,9 @@ def expert_beso_propose(request):
             removed.add(cell)
             added.add(new)
     return {"mask": mask.astype(int).tolist(), "params": [step]}
+
+
+expert_beso_propose = reference_beso_propose
 
 
 def parametric_search_propose(request):
@@ -221,18 +231,22 @@ def parametric_search_propose(request):
     return {"mask": mask.astype(int).tolist(), "params": params.tolist()}
 
 
-# Embed the same implementations the callable helpers use so the strings can
-# run in isolation, including outside an installed toporesearch package.
-EXPERT_BESO_SOURCE = (
-    "from collections import deque\nimport numpy as np\n"
-    "from scipy.ndimage import convolve, label\n\n"
-    + "\n\n".join(
-        getsource(func)
-        for func in (_face_graph, _can_remove, _grow_connected, _connected_projection,
-                     expert_beso_propose)
+def make_reference_beso_source(radius=1.5, max_swap_frac=0.04):
+    """Build standalone Reference BESO source for isolated worker execution."""
+    return (
+        "from collections import deque\nimport numpy as np\n"
+        "from scipy.ndimage import convolve, label\n\n"
+        + "\n\n".join(
+            getsource(func)
+            for func in (_face_graph, _can_remove, _grow_connected, _connected_projection,
+                         reference_beso_propose)
+        )
+        + f"\ndef propose_design(request):\n    return reference_beso_propose(request, radius={float(radius)!r}, max_swap_frac={float(max_swap_frac)!r})\n"
     )
-    + "\npropose_design = expert_beso_propose\n"
-)
+
+
+REFERENCE_BESO_SOURCE = make_reference_beso_source()
+EXPERT_BESO_SOURCE = REFERENCE_BESO_SOURCE
 PARAMETRIC_SEARCH_SOURCE = (
     "import numpy as np\nfrom scipy.ndimage import label\n\n"
     + getsource(generate) + "\n\n" + getsource(parametric_search_propose)
@@ -275,7 +289,7 @@ class GeneralSIMP(SIMP):
         B, D, volume = operators(points, cells, problem.young, problem.poisson)
         self.ke = (B.transpose(0, 2, 1) @ D @ B) * volume[:, None, None]
         dofs = (cells[:, :, None] * 3 + np.arange(3)).reshape(len(cells), -1)
-        free = np.repeat(points[:, 0] != 0, 3)
+        free = _fixed_dof_mask(problem, points, cells)
         self.n = int(free.sum())
         local = np.full(points.size, -1, dtype=int)
         local[free] = np.arange(self.n)
@@ -285,8 +299,9 @@ class GeneralSIMP(SIMP):
         cols = np.tile(self.ld, (1, width))
         self.valid = (rows >= 0) & (cols >= 0)
         self.rr, self.cc = rows[self.valid], cols[self.valid]
+        loaded_faces = _loaded_face_nodes(problem, points, cells)
         self.F = np.column_stack([
-            traction(points, cells, -problem.force, axis)[free]
+            traction_on_faces(points, loaded_faces, -problem.force, axis)[free]
             for axis in problem.load_axes
         ])
 

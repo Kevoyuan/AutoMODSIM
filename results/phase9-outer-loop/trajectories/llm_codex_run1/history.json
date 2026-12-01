@@ -1,0 +1,296 @@
+[
+  {
+    "id": "exp_000",
+    "parent": null,
+    "hypothesis": "Initial common Reference BESO baseline across development boundary conditions.",
+    "score": 1.0,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0016687843317940724,
+        "relative_to_baseline": 1.0,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.0017401553565397337,
+        "relative_to_baseline": 1.0,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.015321707721300919,
+        "relative_to_baseline": 1.0,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.015321707721300919,
+        "relative_to_baseline": 1.0,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 24,
+    "runtime_seconds": 3.6233294170815498,
+    "editor_seconds": 0.0,
+    "tokens_used": null,
+    "error": null,
+    "timestamp": "2026-12-01T21:49:15.416134+00:00",
+    "source_sha256": "433d13b2347ffe02bdcede3232a8a716fafdf281246e578bdc3184c9b760d587"
+  },
+  {
+    "id": "exp_001",
+    "parent": "exp_000",
+    "hypothesis": "# Bending-aware initialization and reinforcement before removal\n\nUnder the existing six-call budget, a connected search that seeds material toward outer bending fibers and adds energy-guided reinforcement before pruning will achieve a mean best-compliance ratio below `1.0 - 1e-9` against `exp_000`, with all four development episodes feasible and complete.\n\nBoth bridge seeds improved on every call, from 0.00225872 to 0.00166878 and from 0.00224444 to 0.00174016. Both mounting seeds followed the same trajectory, from 0.02063979 to 0.01532171. The last call still lowered compliance by 1.6% and 1.7% on the bridge seeds and 4.0% on both mounting seeds, with volume fixed at 97 and 92 mm\u00b3 respectively. These traces motivate testing larger connected exchanges while the incumbent is improving. They do not identify which cells would have benefited from those exchanges.\n\nInitialization combines face-neighbor count with a weak bending-leverage estimate from pad span, load axes, physical spacing, and the domain's sectional centroids. The estimate favors midspan leverage for simple supports and uses a larger terminal pad group as a weak hint about the clamped end for cantilevers and brackets. Evolution ranks frontier cells by occupied-sample-normalized energy spread along domain faces, with a smaller bending term. Each addition precedes its paired removal so newly created face paths can preserve connectivity during pruning. An improving incumbent allows exchanges of roughly 9% of occupied cells per proposal. Rejections shrink the exchange and perturb the ranks.\n\nEvaluate on the existing bridge and mounting cases at seeds 11 and 29 with six controller FEM calls per episode. Test whether the mean step-0 compliance ratio to the matched baseline starts is below 1.0 and compare the change from step 0 to best observed compliance to assess the subsequent search. The decision uses the four final best-to-baseline ratios and feasibility. These comparisons evaluate the combined revision and cannot isolate either change.",
+    "score": 0.9681601232223698,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0016357772927068541,
+        "relative_to_baseline": 0.9802209078438955,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.0016690579206900453,
+        "relative_to_baseline": 0.9591430526116563,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.014794787118680066,
+        "relative_to_baseline": 0.96560953829655,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.014826310855722703,
+        "relative_to_baseline": 0.9676669941373772,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 48,
+    "runtime_seconds": 108.40891645802185,
+    "editor_seconds": 104.62916466698516,
+    "tokens_used": 24937,
+    "error": null,
+    "timestamp": "2026-12-01T21:51:03.826692+00:00",
+    "source_sha256": "f0d6eb354189ec199538850bd9e0d233e0987cfd73149c5cebc9ac99ff262a5b"
+  },
+  {
+    "id": "exp_002",
+    "parent": "exp_001",
+    "hypothesis": "# Opposing-face reinforcement and marginal-gain stopping\n\nUnder the existing six-call budget, ranking additions by whether they join two energy-bearing incumbent faces and stopping exchanges as estimated gain falls will lower the mean best-compliance ratio below the incumbent score of 0.9681601232223698 by more than 1e-9, with all four development episodes feasible and complete.\n\nIn `exp_001`, mounting compliance reached 0.01507903 and 0.01492705 at step 2 for seeds 11 and 29. The corresponding final episode bests were 0.01479479 and 0.01482631, gains of only 1.89% and 0.67% over step 2. At steps 3\u20135, six of twelve proposals failed to improve their episode best. Four misses came from the mounting case and two from bridge seed 29. Proposal volumes stayed fixed at 92 mm\u00b3 for mounting and 97 mm\u00b3 for bridge. These traces motivate testing how cells are exchanged within each proposal. They provide no cell-level evidence about which swaps caused the misses.\n\nKeep the pad-span initialization as a control. During evolution, retain the filtered energy and boundary-condition-dependent bending prior. Give a void an additional score when two surviving incumbent cells on opposite faces both carry filtered energy, using the weaker side and physical spacing to weight the pair. This favors additions that can connect loaded material across a gap. Add each candidate before checking for a connected removal. Compare the addition score with the removal cost and stop once feasible gains fall to 35% of the first exchange gain or lower. Allow a single feasible exploratory exchange when the initial estimate is nonpositive. After rejections, shrink the exchange cap and perturb ranks to explore a different move from the same incumbent.\n\nUse the existing bridge and mounting cases at seeds 11 and 29. Compare final best compliance against the common `exp_000` denominators and apply the existing keep rule. Verify that step-0 compliance matches `exp_001` for the same cases and seeds. As a secondary prediction, count whether fewer than six step-3\u20135 proposals fail to improve their episode best. The run tests the combined evolution change.",
+    "score": 0.9545130712921209,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0016351388785549564,
+        "relative_to_baseline": 0.9798383454361987,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.001605128258280255,
+        "relative_to_baseline": 0.9224051474760405,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.014779441241241722,
+        "relative_to_baseline": 0.9646079608146216,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.014574021123606964,
+        "relative_to_baseline": 0.9512008314416227,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 72,
+    "runtime_seconds": 111.83826483297162,
+    "editor_seconds": 107.85426137503237,
+    "tokens_used": 24544,
+    "error": null,
+    "timestamp": "2026-12-01T21:52:55.666832+00:00",
+    "source_sha256": "69c2fd091c3cb686e76b1d76d39640ddeb4c9021ef5d53dfbac39b0cb35158c5"
+  },
+  {
+    "id": "exp_003",
+    "parent": "exp_002",
+    "hypothesis": "# Backtracking after rejected material exchanges\n\nUnder the existing six-call budget, backtracking along a rejected exchange sequence and then trying distinct reinforcement sites will reduce mean best compliance relative to the common `exp_000` denominators below the `exp_002` score of 0.9545130712921209 by more than 1e-9, with all four development episodes feasible and complete.\n\nIn `exp_002`, four of twelve step-3 through step-5 proposals failed to improve their episode best. For mounting seed 11, compliance rose from a best of 0.01477944 at step 3 to 0.01532819 at step 4, and the retry at step 5 still measured 0.01485836. For bridge seed 29, step 4 rose from 0.00163652 to 0.00178250, while the step-5 retry reached 0.00160513. Bridge and mounting proposals held their respective volumes at 97 and 92 mm\u00b3 throughout. Rejected proposals therefore present a search opportunity at fixed volume. The traces show aggregate outcomes and do not resolve the effects of individual exchanges.\n\nKeep the incumbent initialization, including the bending prior based on pad span, domain sections, load axes, physical spacing, and boundary condition. Keep the energy filter, opposing-face reinforcement, and marginal-gain rule for the first proposal from each incumbent. When that proposal is rejected, replay the ordered moves and test the first half, rounded down, if the original proposal made multiple moves. Each prefix preserves connectivity because each addition and paired removal was already checked. If the prefix is rejected, or the original proposal made only one move, build a short alternative that excludes the original sequence's first addition. For further retries, also exclude the first addition of each previous alternative from that incumbent. This tests whether the strongest early exchanges work at a smaller step size and gives subsequent proposals a different place to reinforce when they do not.\n\nUse the existing bridge and mounting cases at seeds 11 and 29. Verify that proposals through each episode's first rejection match `exp_002` under the same controller. As a secondary prediction, at least one of the two retries after a step-4 rejection will beat the corresponding `exp_002` step-5 compliance. Apply the existing feasibility and keep criteria to the four final best-to-baseline ratios.",
+    "score": 0.9537259458518913,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0016351388785549564,
+        "relative_to_baseline": 0.9798383454361987,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.001605128258280255,
+        "relative_to_baseline": 0.9224051474760405,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.014731200817500931,
+        "relative_to_baseline": 0.9614594590537033,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.014574021123606964,
+        "relative_to_baseline": 0.9512008314416227,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 96,
+    "runtime_seconds": 131.12202400004026,
+    "editor_seconds": 124.50408729200717,
+    "tokens_used": 41442,
+    "error": null,
+    "timestamp": "2026-12-01T21:55:06.790984+00:00",
+    "source_sha256": "7d44418524c8237f4f89312e7cb6211304b6224ffac589283edb691e4470e66d"
+  },
+  {
+    "id": "exp_004",
+    "parent": "exp_003",
+    "hypothesis": "# Reinforce perpendicular load paths during connected exchanges\n\nAdding a bonus for a void that joins two perpendicular, energy-bearing faces will lower mean best compliance relative to the common `exp_000` denominators by more than `1e-9` below the `exp_003` score of 0.9537259458518913. All four development episodes must remain feasible and complete within six controller FEM calls each.\n\nIn `exp_003`, three of twelve step-3 through step-5 proposals failed to improve their episode best. Bridge seed 29 rose from 0.00163652 to 0.00178250 at step 4, mounting seed 11 rose from 0.01477944 to 0.01532819 at step 4, and mounting seed 29 rose from 0.01457402 to 0.01577703 at step 5. All proposals held volume at 97 mm\u00b3 for the bridge or 92 mm\u00b3 for the bracket. Mounting seed 29 also saw its 95th-percentile stress fall from 5.113 to 4.958 MPa on that last proposal. The compliance regression despite lower stress motivates testing a reinforcement criterion that accounts for how energy-bearing material connects. The aggregate traces leave the responsible cells unknown.\n\nThe incumbent gives an extra score to voids with opposing loaded faces. A diagonal or turning run of material can also gain a short face-connected path when a void touches two perpendicular loaded neighbors. For each such pair of surviving incumbent neighbors, award a bonus if the opposite corner is unoccupied, so the pair lacks an existing two-face route. Use the strongest pair, with its score limited by the weaker spacing-weighted, filtered cell sensitivity. Give the corner term a weight of 0.12 versus 0.20 for opposing faces. Recompute the bonus after each exchange and discount it when a candidate donor would take away a supporting neighbor. Choose a connected donor by the adjusted gain. Keep the pad- and boundary-condition-aware initialization, exchange cap, and retry schedule as controls.\n\nEvaluate the revision on the existing bridge and mounting cases at seeds 11 and 29. Verify that step-0 compliance matches `exp_003` for all four episodes, and test the secondary prediction that fewer than three step-3 through step-5 proposals fail to improve their episode best. Apply the existing keep rule to the four final best-to-baseline ratios.",
+    "score": 0.9627395593002602,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0016425295142556775,
+        "relative_to_baseline": 0.9842670996855724,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.001642788076569977,
+        "relative_to_baseline": 0.9440467889238523,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.014730728559095008,
+        "relative_to_baseline": 0.9614286362228209,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.014727466202036733,
+        "relative_to_baseline": 0.9612157123687952,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 120,
+    "runtime_seconds": 128.26358999998774,
+    "editor_seconds": 122.45708070800174,
+    "tokens_used": 29478,
+    "error": null,
+    "timestamp": "2026-12-01T21:57:15.061439+00:00",
+    "source_sha256": "8fc8b0b28b82bc07784121832cdfd8437433cb8af730628fe7173aa17fb68444"
+  },
+  {
+    "id": "exp_005",
+    "parent": "exp_003",
+    "hypothesis": "# Refine late exchanges using occupied face crossings\n\nStarting from the kept `exp_003` algorithm, scoring changes in sectional stiffness once the incumbent comes from step 2 or later will lower the mean best-compliance ratio below 0.9537259458518913 by more than 1e-9. All four development episodes must remain feasible and complete in six controller FEM calls each.\n\nIn `exp_003`, three of the twelve step-3 through step-5 proposals missed their episode best. Bridge seed 29 rose from 0.00163652 at step 3 to 0.00178250 at step 4, mounting seed 11 rose from 0.01477944 at step 3 to 0.01532819 at step 4, and mounting seed 29 rose from 0.01457402 at step 4 to 0.01577703 at step 5. All proposals held volume at 97 mm\u00b3 for the bridge or 92 mm\u00b3 for mounting. The perpendicular-neighbor bonus in `exp_004` increased the mean score to 0.9627395593002602 and increased those late misses to five. These proposal-level measurements motivate testing whether late exchanges benefit from accounting for how much occupied material already crosses each section. They leave the effect of individual cells unresolved.\n\nKeep the incumbent initialization, which uses the pad span, designable domain sections, load axes, physical spacing, and boundary condition to estimate bending leverage. Keep the first two evolution steps and the existing connectivity checks, exchange cap, and retry schedule. In late refinement, each axis-aligned plane between neighboring cell slices gets a capacity equal to the sum of stiffness weights of occupied face crossings. A face weight is one plus the bending leverage of its two cells. Hold demand fixed at the incumbent's summed face sensitivity times its regularized capacity, scaled by inverse axis spacing relative to the finest grid spacing. For each crossing plane, use demand divided by one plus current capacity as a compliance proxy. Add 0.35 times the predicted reduction to the addition score and charge 0.35 times the predicted increase to the donor score, updating capacities after each tentative addition and committed exchange. This gives extra weight to reinforcing highly loaded sections with few crossings and penalizes losing crossings during pruning. Planes with zero incumbent face energy contribute zero.\n\nOn the existing bridge and mounting cases at seeds 11 and 29, check that steps 0\u20132 reproduce `exp_003`. As a secondary prediction, fewer than three proposals at steps 3\u20135 will miss their episode best. Apply the existing keep rule to the four final best-to-`exp_000` compliance ratios.",
+    "score": 0.9791984006945248,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.001643950497145679,
+        "relative_to_baseline": 0.9851186074945375,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.0016765530698582562,
+        "relative_to_baseline": 0.9634502250374074,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.015016273254736031,
+        "relative_to_baseline": 0.9800652465038046,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.015140291404800195,
+        "relative_to_baseline": 0.9881595237423495,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 144,
+    "runtime_seconds": 160.36120545794256,
+    "editor_seconds": 154.76627033296973,
+    "tokens_used": 24673,
+    "error": null,
+    "timestamp": "2026-12-01T21:59:55.430761+00:00",
+    "source_sha256": "701df69fcdc67ef863902f9af25eb3e3711af8e1ad0adab0f9ee9908a2f923f3"
+  }
+]

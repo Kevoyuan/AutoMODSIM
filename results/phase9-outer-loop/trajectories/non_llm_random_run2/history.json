@@ -1,0 +1,296 @@
+[
+  {
+    "id": "exp_000",
+    "parent": null,
+    "hypothesis": "Initial common Reference BESO baseline across development boundary conditions.",
+    "score": 1.0,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0016687843317940724,
+        "relative_to_baseline": 1.0,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.0017401553565397337,
+        "relative_to_baseline": 1.0,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.015321707721300919,
+        "relative_to_baseline": 1.0,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.015321707721300919,
+        "relative_to_baseline": 1.0,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 24,
+    "runtime_seconds": 5.20732158399187,
+    "editor_seconds": 0.0,
+    "tokens_used": null,
+    "error": null,
+    "timestamp": "2026-12-01T22:12:15.264497+00:00",
+    "source_sha256": "433d13b2347ffe02bdcede3232a8a716fafdf281246e578bdc3184c9b760d587"
+  },
+  {
+    "id": "exp_001",
+    "parent": "exp_000",
+    "hypothesis": "[random_search round 1, seed=202] Test algorithm genome GENOME={\"decay_rate\": 0.536, \"filter_mode\": \"gaussian_hybrid\", \"filter_radius\": 1.353, \"init_swap_frac\": 0.0318, \"prior_family\": \"strut_tie\", \"prior_strength\": 1.363, \"stagnation_mode\": \"offset_scan\", \"symmetrize\": true} (incumbent_score=1.0).",
+    "score": 0.9794768725640555,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0015452346939692735,
+        "relative_to_baseline": 0.9259642870136648,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.0015452346939692735,
+        "relative_to_baseline": 0.8879866318613895,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.01611810382250632,
+        "relative_to_baseline": 1.0519782856905837,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.01611810382250632,
+        "relative_to_baseline": 1.0519782856905837,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 48,
+    "runtime_seconds": 4.9805028749397025,
+    "editor_seconds": 0.2635814589448273,
+    "tokens_used": null,
+    "error": null,
+    "timestamp": "2026-12-01T22:12:20.246534+00:00",
+    "source_sha256": "da0b99eba4b261aa393107230612898c4abf9a6668dfa96d221f994677ff5a21"
+  },
+  {
+    "id": "exp_002",
+    "parent": "exp_001",
+    "hypothesis": "[random_search round 2, seed=202] Test algorithm genome GENOME={\"decay_rate\": 0.816, \"filter_mode\": \"anisotropic_y\", \"filter_radius\": 1.59, \"init_swap_frac\": 0.0429, \"prior_family\": \"bbox_shell\", \"prior_strength\": 0.771, \"stagnation_mode\": \"rank_poll\", \"symmetrize\": true} (incumbent_score=0.9794768725640555).",
+    "score": 1.0111361888606774,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.001693746626542771,
+        "relative_to_baseline": 1.0149583707571501,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.0016487038278620541,
+        "relative_to_baseline": 0.9474463424578773,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.016153036911958216,
+        "relative_to_baseline": 1.0542582593128014,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.01574890424987148,
+        "relative_to_baseline": 1.0278817829148805,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 72,
+    "runtime_seconds": 4.563372208038345,
+    "editor_seconds": 0.2094347079982981,
+    "tokens_used": null,
+    "error": null,
+    "timestamp": "2026-12-01T22:12:24.811487+00:00",
+    "source_sha256": "2408f1bc9ee9df0e2c390454d400e25b3ca0d012984fcebc52727a3c104d16e8"
+  },
+  {
+    "id": "exp_003",
+    "parent": "exp_001",
+    "hypothesis": "[random_search round 3, seed=202] Test algorithm genome GENOME={\"decay_rate\": 0.644, \"filter_mode\": \"anisotropic_x\", \"filter_radius\": 1.935, \"init_swap_frac\": 0.0195, \"prior_family\": \"strut_tie\", \"prior_strength\": 1.063, \"stagnation_mode\": \"offset_scan\", \"symmetrize\": true} (incumbent_score=0.9794768725640555).",
+    "score": 1.0680465980929377,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0016766918744908516,
+        "relative_to_baseline": 1.0047385048781456,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.001702583298661699,
+        "relative_to_baseline": 0.9784087910675137,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.01753973617336222,
+        "relative_to_baseline": 1.1447637882412873,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.017532251824709105,
+        "relative_to_baseline": 1.1442753081848043,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 96,
+    "runtime_seconds": 4.764321332913823,
+    "editor_seconds": 0.39152795798145235,
+    "tokens_used": null,
+    "error": null,
+    "timestamp": "2026-12-01T22:12:29.577669+00:00",
+    "source_sha256": "7ce1e082042547486bed5c338f6501e97232fea2c25049d52af904367f61079f"
+  },
+  {
+    "id": "exp_004",
+    "parent": "exp_001",
+    "hypothesis": "[random_search round 4, seed=202] Test algorithm genome GENOME={\"decay_rate\": 0.835, \"filter_mode\": \"gaussian_hybrid\", \"filter_radius\": 1.277, \"init_swap_frac\": 0.0344, \"prior_family\": \"bbox_shell\", \"prior_strength\": 2.252, \"stagnation_mode\": \"offset_scan\", \"symmetrize\": true} (incumbent_score=0.9794768725640555).",
+    "score": 0.9523959268065554,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0016303910114403009,
+        "relative_to_baseline": 0.9769932401555473,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.0016174979670781986,
+        "relative_to_baseline": 0.9295135408453203,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.014469077383088084,
+        "relative_to_baseline": 0.9443514813281897,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.014689311051688532,
+        "relative_to_baseline": 0.9587254448971637,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 120,
+    "runtime_seconds": 4.531213458045386,
+    "editor_seconds": 0.20915670797694474,
+    "tokens_used": null,
+    "error": null,
+    "timestamp": "2026-12-01T22:12:34.110230+00:00",
+    "source_sha256": "4b790b058748e3a855d269e2a631716c08b2b9186b0f14c04b7650b2519de6c9"
+  },
+  {
+    "id": "exp_005",
+    "parent": "exp_004",
+    "hypothesis": "[random_search round 5, seed=202] Test algorithm genome GENOME={\"decay_rate\": 0.832, \"filter_mode\": \"isotropic\", \"filter_radius\": 1.277, \"init_swap_frac\": 0.0315, \"prior_family\": \"pad_distance\", \"prior_strength\": 0.305, \"stagnation_mode\": \"jitter_restart\", \"symmetrize\": true} (incumbent_score=0.9523959268065554).",
+    "score": 1.070971349602388,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "bridge_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.0018223192717812648,
+        "relative_to_baseline": 1.0920040637139314,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "bridge_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.001825037551353727,
+        "relative_to_baseline": 1.0487785153750755,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 11,
+        "fem_calls": 6,
+        "best": 0.016417997507162684,
+        "relative_to_baseline": 1.0715514096602727,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "mount_dev",
+        "seed": 29,
+        "fem_calls": 6,
+        "best": 0.016417997507162684,
+        "relative_to_baseline": 1.0715514096602727,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 24,
+    "cumulative_fem": 144,
+    "runtime_seconds": 4.348782582907006,
+    "editor_seconds": 0.1979682920500636,
+    "tokens_used": null,
+    "error": null,
+    "timestamp": "2026-12-01T22:12:38.460697+00:00",
+    "source_sha256": "6d7efa795257f7cf130d39b5909fd9702393db3ff8db8d2c6c80373d369cf9eb"
+  }
+]

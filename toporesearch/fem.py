@@ -34,27 +34,151 @@ def operators(points, cells, young, nu):
     return B, D, volume
 
 
-def traction(points, cells, force, axis):
+def boundary_tolerance(problem: Problem) -> float:
+    """Scale-aware coordinate tolerance strictly smaller than subvoxel spacing."""
+    extent = max(n * problem.spacing for n in problem.shape)
+    return max(1e-12 * extent, min(1e-9, 1e-5 * problem.spacing))
+
+
+def _coplanar_face_nodes(points, cells, axis, target_coord, center_predicate, *, tol=1e-9):
+    """Select exterior boundary face node tuples on a coordinate plane matching a centroid predicate."""
     dim = points.shape[1]
+    all_faces = np.concatenate(
+        [cells[:, face] for face in combinations(range(dim + 1), dim)],
+        axis=0,
+    )
+    if len(all_faces) == 0:
+        return np.empty((0, dim), dtype=cells.dtype)
+    sorted_faces = np.sort(all_faces, axis=1)
+    _, unique_idx, counts = np.unique(
+        sorted_faces, axis=0, return_index=True, return_counts=True
+    )
+    boundary_faces = all_faces[unique_idx[counts == 1]]
+    if len(boundary_faces) == 0:
+        return np.empty((0, dim), dtype=cells.dtype)
+    on_plane = np.all(
+        np.isclose(points[boundary_faces, axis], target_coord, rtol=0.0, atol=tol),
+        axis=1,
+    )
+    plane_nodes = boundary_faces[on_plane]
+    if len(plane_nodes) == 0:
+        return np.empty((0, dim), dtype=cells.dtype)
+    midp = points[plane_nodes].mean(axis=1)
+    keep = np.asarray(center_predicate(midp), dtype=bool)
+    return plane_nodes[keep]
+
+
+def traction_on_faces(points, face_nodes, force, axis):
+    dim = points.shape[1]
+    if len(face_nodes) == 0:
+        raise ValueError("missing loaded face")
     rhs = np.zeros_like(points)
-    end = points[:, 0] == points[:, 0].max()
-    for face in combinations(range(dim + 1), dim):
-        nodes = cells[:, face]
-        nodes = nodes[end[nodes].all(axis=1)]
-        edge = points[nodes[:, 1]] - points[nodes[:, 0]]
-        measure = np.linalg.norm(edge, axis=1)
-        if dim == 3:
-            measure = (
-                np.linalg.norm(
-                    np.cross(edge, points[nodes[:, 2]] - points[nodes[:, 0]]), axis=1
-                )
-                / 2
+    edge = points[face_nodes[:, 1]] - points[face_nodes[:, 0]]
+    measure = np.linalg.norm(edge, axis=1)
+    if dim == 3:
+        measure = (
+            np.linalg.norm(
+                np.cross(edge, points[face_nodes[:, 2]] - points[face_nodes[:, 0]]),
+                axis=1,
             )
-        np.add.at(rhs[:, axis], nodes, measure[:, None] / dim)
+            / 2
+        )
+    np.add.at(rhs[:, axis], face_nodes, measure[:, None] / dim)
     area = rhs.sum()
     if area <= 0:
         raise ValueError("missing loaded face")
     return (rhs * force / area).ravel()
+
+
+def traction(points, cells, force, axis):
+    span = float(np.ptp(points, axis=0).max()) if len(points) else 1.0
+    tol = max(1e-12 * span, min(1e-9, 1e-5 * span))
+    face_nodes = _coplanar_face_nodes(
+        points,
+        cells,
+        0,
+        float(points[:, 0].max()),
+        lambda m: np.ones(len(m), dtype=bool),
+        tol=tol,
+    )
+    return traction_on_faces(points, face_nodes, force, axis)
+
+
+def _loaded_face_nodes(problem: Problem, points: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    bc = problem.bc_type
+    tol = boundary_tolerance(problem)
+    if bc == "cantilever":
+        return _coplanar_face_nodes(
+            points,
+            cells,
+            0,
+            float(points[:, 0].max()),
+            lambda m: np.ones(len(m), dtype=bool),
+            tol=tol,
+        )
+    L = problem.shape[0] * problem.spacing
+    H = problem.shape[1] * problem.spacing
+    if bc == "simply_supported":
+        return _coplanar_face_nodes(
+            points,
+            cells,
+            1,
+            H,
+            lambda m: (m[:, 0] >= L / 2.0 - problem.load_half_width - tol)
+            & (m[:, 0] <= L / 2.0 + problem.load_half_width + tol),
+            tol=tol,
+        )
+    if bc == "mounting_bracket":
+        return _coplanar_face_nodes(
+            points,
+            cells,
+            0,
+            L,
+            lambda m: m[:, 1] <= problem.load_height + tol,
+            tol=tol,
+        )
+    raise ValueError(f"unsupported bc_type: {bc}")
+
+
+def _fixed_dof_mask(problem: Problem, points: np.ndarray, cells: np.ndarray = None) -> np.ndarray:
+    dim = points.shape[1]
+    bc = problem.bc_type
+    if bc == "cantilever":
+        return np.repeat(points[:, 0] != 0, dim)
+    if cells is None:
+        raise ValueError("cells required for non-cantilever fixed DOF selection")
+    free = np.ones((len(points), dim), dtype=bool)
+    L = problem.shape[0] * problem.spacing
+    H = problem.shape[1] * problem.spacing
+    tol = boundary_tolerance(problem)
+    if bc == "simply_supported":
+        left_faces = _coplanar_face_nodes(
+            points, cells, 1, 0.0, lambda m: m[:, 0] <= problem.support_width + tol, tol=tol
+        )
+        right_faces = _coplanar_face_nodes(
+            points, cells, 1, 0.0, lambda m: m[:, 0] >= L - problem.support_width - tol, tol=tol
+        )
+        if len(left_faces):
+            free[np.unique(left_faces), :] = False
+        if len(right_faces):
+            free[np.unique(right_faces), 1] = False
+    elif bc == "mounting_bracket":
+        ear_faces = _coplanar_face_nodes(
+            points,
+            cells,
+            0,
+            0.0,
+            lambda m: (m[:, 1] <= problem.ear_height + tol)
+            | (m[:, 1] >= H - problem.ear_height - tol),
+            tol=tol,
+        )
+        if len(ear_faces):
+            free[np.unique(ear_faces), :] = False
+    else:
+        raise ValueError(f"unsupported bc_type: {bc}")
+    if free.all():
+        raise ValueError("missing support boundary condition")
+    return free.ravel()
 
 
 def evaluate(problem: Problem, candidate, *, refinement: int = 1) -> tuple:
@@ -120,10 +244,11 @@ def solve_mesh(problem: Problem, points, cells, *, fraction=None):
         shape=(points.size, points.size),
     ).tocsc()
     axes = list(problem.load_axes)
+    loaded_faces = _loaded_face_nodes(problem, points, cells)
     F = np.column_stack(
-        [traction(points, cells, -problem.force, axis) for axis in axes]
+        [traction_on_faces(points, loaded_faces, -problem.force, axis) for axis in axes]
     )
-    free = np.repeat(points[:, 0] != 0, dim)
+    free = _fixed_dof_mask(problem, points, cells)
     U = np.zeros_like(F)
     with warnings.catch_warnings():
         warnings.simplefilter("error", MatrixRankWarning)
@@ -159,9 +284,19 @@ def solve_mesh(problem: Problem, points, cells, *, fraction=None):
         max_displacement_mm=float(np.linalg.norm(displacement, axis=1).max()),
         stress_p95_mpa=float(np.percentile(vm, 95, axis=0).max()),
         strain_energy_Nmm=energy.sum(axis=0).tolist(),
-        reactions_N=reaction.reshape(len(points), dim, -1)[points[:, 0] == 0]
-        .sum(axis=0)
-        .T.tolist(),
+        reactions_N=(
+            reaction.reshape(len(points), dim, -1)[points[:, 0] == 0]
+            .sum(axis=0)
+            .T.tolist()
+            if problem.bc_type == "cantilever"
+            else np.where(
+                (~free).reshape(len(points), dim, 1),
+                reaction.reshape(len(points), dim, -1),
+                0.0,
+            )
+            .sum(axis=0)
+            .T.tolist()
+        ),
     )
     fields = dict(
         points=points,

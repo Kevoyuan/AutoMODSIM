@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 — Phase 8 fixes, Phase 9 ablation & outer-loop controls, and container sandbox (2026-12-01)
+
+- Unified manifest provenance and append-only archiving (`toporesearch/manifest.py`): added strict SHA-256 cache verification (`case`, `strategy`, `evaluator`, `seed`, `budget`, `runtime_seconds > 0`, `best.npz` mask digest) and non-overwriting run directories (`allocate_run_dir`), fixing Phase 8 cache reuse and overwriting bugs.
+- Fixed Phase 8 runtime profiling and wall-clock protocol (`toporesearch/engine.py`, `results/phase8-controls/run_study.py`): recorded per-step `worker_seconds`, `fem_seconds`, and `seconds`; reconciled `process_and_controller_overhead_s` directly with archived episodes; removed the 200-iteration cap on `GeneralSIMP` wall-clock runs; standardized `reference_beso` naming with Huang & Xie (2007/2010) attribution.
+- Generalized physics, cross-solver, and SIMP to non-cantilever boundary conditions (`toporesearch/problems.py`, `fem.py`, `cross_solver.py`, `baselines.py`): added `SimplySupportedProblem` and `MountingBracketProblem` (`<= 4.45e-12` P1 cross-solver match).
+- Added Phase 9 component ablation & BC generalization (`toporesearch/ablation.py`, `results/phase9-ablation/`) and matched-budget outer-loop LLM vs. non-LLM discovery controls (`toporesearch/outer_baselines.py`, `outer_study.py`, `results/phase9-outer-loop/`).
+- Added fail-closed Docker worker sandboxing (`Dockerfile.sandbox`, `toporesearch/sandbox.py`, CLI `--sandbox docker`).
+
 ## 2.0.0 — TopoResearch minimal CPU core (2026-12-01)
 
 - Renamed project, Python package, and CLI from `AutoMODSIM` (`automodsim`) to `TopoResearch` (`toporesearch`); archived full v1 multi-backend preview at tag `archive/v1-multibackend`.

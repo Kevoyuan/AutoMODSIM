@@ -1,0 +1,101 @@
+{
+  "run_id": "78ba05983bed433fbffc9e95aaa4137f",
+  "iterations": 6,
+  "episode_budget": 6,
+  "refinement": 1,
+  "dev_seeds": [
+    11,
+    29
+  ],
+  "dev_cases": {
+    "bridge_dev": {
+      "name": "bridge_dev",
+      "shape": [
+        10,
+        5,
+        3
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.65,
+      "load_axes": [
+        1
+      ],
+      "support_width": 1.0,
+      "load_half_width": 1.0,
+      "bc_type": "simply_supported",
+      "problem_class": "SimplySupportedProblem"
+    },
+    "mount_dev": {
+      "name": "mount_dev",
+      "shape": [
+        9,
+        6,
+        3
+      ],
+      "spacing": 1.0,
+      "young": 70000.0,
+      "poisson": 0.3,
+      "density": 2.7e-06,
+      "force": 10.0,
+      "fraction": 0.7,
+      "load_axes": [
+        1
+      ],
+      "ear_height": 2.0,
+      "load_height": 2.0,
+      "cutout_x": 4.0,
+      "cutout_y": 4.0,
+      "bc_type": "mounting_bracket",
+      "problem_class": "MountingBracketProblem"
+    }
+  },
+  "protected_sha256": {
+    "problems.py": "7eae03b95062d4f2d9996cc2e960d7933644a9a48803b1f8c83a60862c2e35ea",
+    "fem.py": "1752203fc2f4b229eec091f8d457af6b94ceeb4d975632ed846d346a10d4d827",
+    "engine.py": "32953fd163d8d103f04c6195e8d08218a12725649566029e9841330eab4d7aea",
+    "strategies.py": "e71d26962b116e5bc413d3ba0be76ca4b8201ec779205f7191754a92bec7f558",
+    "cli.py": "740bd7ac335360ad282b800b2e4e45c47610acfd49cb06a83d8c967bc8fec6e5",
+    "worker.py": "78d30dc0cbda7503b53e97445c9f430c2cc61f84fb71059a77785616f4b3eae8",
+    "comparison.py": "e75fe910e0ce9439a5532da2602a032d25b72158379abaadac8e1a88d5bbcdc4",
+    "baselines.py": "d5d3b9ad3e3fa8cf5222dd71df8df05d7720d38394e9be56bc1a37357efd9188",
+    "cross_solver.py": "bc667b269df1adb53aec0dd24e6c627ecbb7ddbb2c746061f03c45cb454ee395",
+    "simp.py": "05de14f746cfb619b9c5d17dc10f91b0bf8b21cde382d2df92f1942a969b7ddc",
+    "manifest.py": "5b31612ca2b7dad62d10cd3d068d0d2bda57934882eee092680144ec13ccd0d9",
+    "sandbox.py": "1b124ec7607387b71379319f76bd4f8bf1aec57c360481618ba4ca368357011d",
+    "ablation.py": "59f09cfa16f8e3d4f92bdff8938d58fd62cd4e6e3d17767ec16a5511b6acda1b",
+    "outer_baselines.py": "18a84f9e2167cf762574817cc1f471699bdf0e377d421ca8a15d709f2eda868f",
+    "outer_study.py": "170864d5722eb34e30bd7fdae25d7c0fbb3cad06bed2a9299d06ee9fb5d9a4a3"
+  },
+  "editor_cmd": [
+    "/Users/kevinsyuan/orca/workspaces/TopoResearch/conch/.venv/bin/python",
+    "-m",
+    "toporesearch.outer_baselines",
+    "--mode",
+    "evolution",
+    "--seed",
+    "102"
+  ],
+  "editor_env": [],
+  "runtime": {
+    "python": "3.12.13",
+    "implementation": "CPython",
+    "system": "Darwin",
+    "machine": "arm64",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "skfem": "12.0.2",
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1"
+    },
+    "git": {
+      "commit": "d969ed76b8784c6efa0a901513fa7979fcd640fe",
+      "dirty": true
+    }
+  }
+}

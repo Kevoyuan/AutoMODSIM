@@ -23,11 +23,13 @@ DISPATCH = {
 }
 
 
-def evaluate_episode(problem, seed, budget, source, folder, deadline, *, refinement=1):
+def evaluate_episode(problem, seed, budget, source, folder, deadline, *, refinement=1, sandbox=None):
     """Preserve partial trace and return an explicit outcome on timeout."""
     error = None
     try:
         kwargs = {"refinement": refinement} if refinement != 1 else {}
+        if sandbox is not None:
+            kwargs["sandbox"] = sandbox
         best, trace = episode(problem, seed, budget, source, folder, deadline, **kwargs)
     except (TimeoutError, subprocess.TimeoutExpired) as exc:
         error = f"{type(exc).__name__}: {exc}"
@@ -42,6 +44,25 @@ def evaluate_episode(problem, seed, budget, source, folder, deadline, *, refinem
         fem_calls=sum(r["fem_calls"] for r in trace),
         error=error,
     )
+
+
+def _sandbox_policy_from_args(parser, args, *, allow_strategies_helper: bool, freeze_only: bool = False):
+    if args.sandbox_image is not None and args.sandbox != "docker":
+        parser.error("--sandbox-image requires --sandbox docker")
+    if args.sandbox is None:
+        return None
+    from .sandbox import SandboxPolicy, check_docker_available
+
+    policy = SandboxPolicy(
+        mode=args.sandbox,
+        image=args.sandbox_image or "toporesearch-sandbox:latest",
+        allow_strategies_helper=(allow_strategies_helper and args.sandbox == "docker"),
+    )
+    if not freeze_only and policy.mode == "docker":
+        ok, reason = check_docker_available()
+        if not ok:
+            parser.error(f"docker sandbox unavailable: {reason}")
+    return policy
 
 
 def main(argv=None) -> int:
@@ -78,6 +99,8 @@ def main(argv=None) -> int:
             sub.add_argument("--budget", type=int, default=5)
             sub.add_argument("--seed", type=int, default=11)
             sub.add_argument("--refinement", type=int, choices=(1, 2, 3), default=1)
+            sub.add_argument("--sandbox", choices=("process", "docker"), default=None)
+            sub.add_argument("--sandbox-image", default=None)
         if name in ("research", "demo"):
             sub.add_argument(
                 "--agent", choices=("heuristic", "coding"), default="heuristic"
@@ -90,6 +113,8 @@ def main(argv=None) -> int:
             sub.add_argument("--patience", type=int, default=5)
             sub.add_argument("--refinement", type=int, choices=(1, 2, 3), default=1)
             sub.add_argument("--design", type=Path)
+            sub.add_argument("--sandbox", choices=("process", "docker"), default=None)
+            sub.add_argument("--sandbox-image", default=None)
             sub.add_argument(
                 "--agent-env", action="append", default=[], metavar="NAME",
                 help="Forward an environment variable to the coding editor only; repeat as needed.",
@@ -107,6 +132,8 @@ def main(argv=None) -> int:
     comp.add_argument("--refinement", type=int, choices=(1, 2, 3), help="Search mesh refinement")
     comp.add_argument("--audit-refinement", type=int, choices=(1, 2, 3),
                       help="Re-solve each winning mask once on this mesh and score it")
+    comp.add_argument("--sandbox", choices=("process", "docker"), default=None)
+    comp.add_argument("--sandbox-image", default=None)
     candidate = comp.add_mutually_exclusive_group()
     candidate.add_argument("--research-run", type=Path)
     candidate.add_argument("--strategy-file", type=Path, help="Local trusted Python strategy to freeze")
@@ -122,17 +149,21 @@ def main(argv=None) -> int:
 
         options = {
             key: value for key, value in vars(args).items()
-            if key not in {"command", "out", "manifest", "freeze_only"} and value is not None
+            if key not in {"command", "out", "manifest", "freeze_only", "sandbox", "sandbox_image"} and value is not None
         }
         if args.manifest is not None and options:
             parser.error("--manifest takes its comparison settings from the frozen config")
+        sandbox_policy = _sandbox_policy_from_args(
+            parser, args, allow_strategies_helper=True, freeze_only=args.freeze_only
+        )
         try:
+            comp_kwargs = {"sandbox": sandbox_policy} if sandbox_policy is not None else {}
             result = (
-                replay_comparison(args.out, args.manifest)
+                replay_comparison(args.out, args.manifest, **comp_kwargs)
                 if args.manifest is not None
-                else compare(args.out, freeze_only=args.freeze_only, **options)
+                else compare(args.out, freeze_only=args.freeze_only, **options, **comp_kwargs)
             )
-        except (ValueError, OSError, KeyError, TypeError) as exc:
+        except (ValueError, OSError, KeyError, TypeError, RuntimeError) as exc:
             parser.error(str(exc))
         status = "frozen" if args.freeze_only else suite_status(result)
         save(args.out / "cli_status.json", dict(status=status))
@@ -151,10 +182,14 @@ def main(argv=None) -> int:
     elif args.command in ("optimize", "generate"):
         if args.budget < 1:
             parser.error("--budget must be positive")
+        ep_kwargs = {"refinement": args.refinement}
+        policy = _sandbox_policy_from_args(parser, args, allow_strategies_helper=True)
+        if policy is not None:
+            ep_kwargs["sandbox"] = policy
         args.out.parent.mkdir(parents=True, exist_ok=True)
         result = evaluate_episode(
             CASES[args.case], args.seed, args.budget, strategy_source(args.strategy),
-            args.out, time.monotonic() + 240, refinement=args.refinement,
+            args.out, time.monotonic() + 240, **ep_kwargs,
         )
         save(args.out / "summary.json", result)
         exit_code = int(result["status"] != "complete")
@@ -207,6 +242,12 @@ def main(argv=None) -> int:
             parser.error("--agent-env takes variable names, not values")
         default_design = Path("design.py")
         initial = args.design or (default_design if default_design.exists() else None)
+        run_kwargs = dict(agent_env=args.agent_env, refinement=args.refinement)
+        policy = _sandbox_policy_from_args(
+            parser, args, allow_strategies_helper=(args.agent == "heuristic")
+        )
+        if policy is not None:
+            run_kwargs["sandbox"] = policy
         result = run(
             args.out,
             args.iterations,
@@ -217,8 +258,7 @@ def main(argv=None) -> int:
             args.agent_command,
             initial,
             args.experiment_seconds,
-            agent_env=args.agent_env,
-            refinement=args.refinement,
+            **run_kwargs,
         )
         if args.command == "demo" and result["status"] == "complete":
             try:
