@@ -1,0 +1,40 @@
+{
+  "id": "exp_002",
+  "parent": "exp_001",
+  "strategy": "external",
+  "hypothesis": "# A spanwise shear web for the 3D chord layout\n\nExp_001 went 20 for 20 on feasibility and improved the 2D incumbent\nfrom 0.154148 at step 0 to 0.138861 and 0.137982 across the two seeds.\nThe 3D seeds started at 0.017235 and 0.017202 and finished at 0.016534\nand 0.016491, above the exp_000 bests of 0.014279 and 0.015191.\nThe exchanges recovered some compliance in 3D, but the starting\ngeometry left both seeds with a gap to the earlier bests.\n\nIn 3D, the chord priority varies with span and bending height, so\ncells across the width initially compete mostly on seeded jitter.\nGiving a centered spanwise web its own priority should preserve\nmaterial that transfers shear between the outer chords. The web\npriority broadens and shifts toward the loaded pad near the tip.\nUse the same combined chord and web priority in both connected\npruning and the geometric term of energy-guided exchanges. Keep the\n2D algorithm unchanged.\n\nUnder the existing five proposals per case and seeds 11 and 29,\npredict 20 feasible proposals, lower step-0 3D compliance on both\nseeds than exp_001, and lower best 3D compliance on both seeds.\nThe aggregate acceptance prediction is normalized mean best\ncompliance below 1.361133114325606. Compare the step-0 and best\ncompliance separately to test whether a better initial layout\nsurvives the exchange sequence.",
+  "score": 1.3468198826628988,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1388608558149202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13798239917786484,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.016284404248316814,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016086192623395404,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 55,
+  "runtime_seconds": 100.65992216602899,
+  "error": null,
+  "timestamp": "2026-11-30T23:58:35.650171+00:00",
+  "source_sha256": "191c296d21fe7ea8c9e83867303dfa22e66e57d6141731b38c08c8464f212626"
+}

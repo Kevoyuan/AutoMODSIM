@@ -1,0 +1,40 @@
+{
+  "id": "exp_004",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nConnectivity-constrained repair of baseline seeds, followed by paired\nstrain-energy-guided cell exchanges, will yield 20 feasible proposals and\nlower normalized mean best compliance below 1.4088021618580274 with the\nexisting five proposals per case and seed. I predict best 2D compliance\nbelow 0.1656035164 on both seeds and retention of first-proposal 3D\ncompliance below 0.016 on both seeds.\n\nThe baseline lost five proposals to disconnected solids, including the\nfirst proposal on each 2D seed. Its first 3D proposals were already strong\nat 0.0146029 and 0.0151909. Experiment 001 reached 0.1524626 and 0.1522749\nin 2D with energy-guided exchanges, but its 3D runs started at 0.0363216\nand ended at 0.0169279 and 0.0170613. Experiment 002 also finished above\nthe baseline normalized mean despite making all 20 proposals feasible.\nThese results motivate keeping the baseline's feasible 3D starting masks\nand testing measured-energy refinement from them.\n\nRepair erodes a connected domain toward each baseline seed, checking\nconnectivity after every deletion and prioritizing deletion outside the seed.\nAn intact seed at target volume passes through unchanged. In subsequent\nproposals, the maximum neighboring log-scaled energy and a contact term\nrank additions. Measured energy and neighborhood energy rank donor cells.\nEach trial addition stays in place while the algorithm searches for a\nvolume-balancing deletion that preserves connectivity. The 3D proposal at\nstep 2 retains a baseline exploration slot because the baseline's best 3D\nseed-11 result, 0.0142795, appeared at that step.\n\nTest through the controller on both development cases and seeds 11 and 29.\nRecord proposal feasibility, first 3D compliance, best compliance for each\ncase and seed, and normalized mean best compliance. Each prediction fails\nif its threshold is missed. Controller retention still requires a feasible\nresult for every case and seed and a normalized improvement greater than 1e-9.",
+  "score": 1.3167501866753064,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15057378366819996,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.14822551110300866,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014279457665465903,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.0144008484621472,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 95,
+  "runtime_seconds": 126.16032466699835,
+  "error": null,
+  "timestamp": "2026-12-01T00:02:54.176019+00:00",
+  "source_sha256": "05d168ff4d3a4c9cb2708f7273d7f7a494ca0654e59af343b61971629948e2c1"
+}

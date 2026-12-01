@@ -1,0 +1,40 @@
+{
+  "id": "exp_005",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Section-aware exchanges for late 2D refinement\n\nIn accepted exp_003, all 20 proposals were feasible at 75% volume. The final\n2D proposal improved seed 11 from 0.14297782 to 0.14151467 N\u00b7mm, but raised\nseed 29 from 0.14300922 to 0.15927488 N\u00b7mm, an 11.4% regression. Exp_004\nreduced the final 3D regressions to about 0.28% for both seeds and left the\naggregate best score unchanged. This iteration tests the final 2D exchange.\n\nStarting at step 4, evaluate each frontier addition and non-pad removal\njointly. Across each spanwise cut, count the faces that remain shared by\noccupied cells on both sides. Score bending using the inverse centroidal\nsecond moment of those faces weighted by squared distance to the loaded end,\nand score shear using inverse face count. Use unit cell dimensions in this\nsurrogate and an incumbent-energy term to favor material near loaded cells\nand retain energetic donors. Apply up to 4% of the target as individually\nconnected, volume-neutral exchanges and recompute the affected section scores\nafter each accepted exchange. Initialization, early 2D swaps, and the 3D\nproposal path follow exp_003.\n\nThe hypothesis is that evaluating the net change in shared faces will reduce\nlate regressions caused by swaps that weaken one cross-section while adding\nmaterial elsewhere. Run both development cases with seeds 11 and 29 under the\noriginal proposal limits. Predict all 20 proposals are feasible, the seed-29\nfinal 2D proposal improves on its entering incumbent of 0.143009223096981\nN\u00b7mm, and the normalized mean best compliance beats 1.2738852424783464 by\nmore than 1e-9. Compare each final 2D proposal with its entering incumbent and\nwith the matching exp_003 proposal. The controller supplies the compliance\nmeasurements.",
+  "score": 1.2772609293310937,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1429778200031274,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.143009223096981,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 115,
+  "runtime_seconds": 87.00980249990243,
+  "error": null,
+  "timestamp": "2026-12-01T00:01:55.868396+00:00",
+  "source_sha256": "7e9251e9088692219bbe2adcddc9e06ad365f37f51b028b6d20dc20671682ba2"
+}

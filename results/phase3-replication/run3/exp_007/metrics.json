@@ -1,0 +1,40 @@
+{
+  "id": "exp_007",
+  "parent": "exp_004",
+  "strategy": "external",
+  "hypothesis": "# Protect reinforcement attachments during 3D exchanges\n\nAt 75% volume, exp_004 evaluated all 20 proposals. Its 3D best compliances\nwere 0.01602104 and 0.01600127. Seed 29 regressed from 0.01708288 at step 1\nto 0.01714083 at step 2. Exp_006 changed which cells were added and reached\n0.01623167 and 0.01601007. Both experiments ranked removals by individual\ncell energy and geometric priority.\n\nIn 3D, give each addition's highest-energy occupied face neighbor last\npriority for removal. Rank other removal candidates using the original\nscore plus half the mean normalized energy of their occupied face\nneighbors in the incumbent. A connected deletion can still thin the\nmaterial around a stressed region. The neighborhood term should shift\ndeletions toward consistently low-energy regions, while the attachment\npriority should help additions retain the contact that motivated them.\nThe original connectivity check still applies to every deletion.\n\nWith the same five proposals per case and seeds 11 and 29, predict 20\nfeasible proposals, a mean best 3D compliance below 0.016011152785, and a\nnormalized mean best compliance below 1.3392010094394216. Compare best\ncompliance and improving exchange counts per seed with exp_004. Expect\nthe opening 3D proposals and the full 2D traces to match exp_004.\nThe controller will test these predictions.",
+  "score": 1.3528117909227801,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1388608558149202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13798239917786484,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.016020641565900766,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01662387111197746,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 155,
+  "runtime_seconds": 78.63398670894094,
+  "error": null,
+  "timestamp": "2026-12-01T00:06:26.069915+00:00",
+  "source_sha256": "eee0e3079f971f00f759126673e01595cd87351073d0c23520029da084e8c7de"
+}

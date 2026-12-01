@@ -1,0 +1,40 @@
+{
+  "id": "exp_001",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nConnected erosion ranked by a cantilever bending proxy, followed by small\nenergy-guided exchanges around the best evaluated mask, will yield feasible\nproposals at all five steps on both development cases and seeds 11 and 29.\nWith the same proposal limits, it will reduce the controller's normalized\nmean best compliance below 1.4088021618580274.\n\nThe random baseline lost five of 20 proposals to disconnected solids, with\ntwo losses on each 2D seed and one on 3D seed 29. At the same 0.75 volume\nfraction, feasible 2D proposals ranged from 0.1656035 to 0.3044399 in\ncompliance. Feasible 3D proposals ranged from 0.0142795 to 0.0254832.\nThe recorded reactions point along the second coordinate, so the initial\nranking favors material farther from the neutral axis for bending in that\ndirection, especially toward the root. A shear floor and a preference for\nremoving exposed cells temper that ranking. After an evaluation, measured\ncell energy protects highly loaded material, and nearby energy ranks candidate\nadditions. Each removal is checked for face connectivity.\n\nCompare per-proposal feasibility and each case/seed's best compliance through\nthe controller. The baseline best values for seeds 11 and 29 respectively\nwere 0.1656035 and 0.1656035 in 2D, and 0.0142795 and 0.0151909 in 3D.\nThe all-proposal feasibility prediction fails if any proposal is rejected.\nThe improvement prediction fails if the normalized mean drops by at most\n1e-9 or any case/seed has no feasible result.",
+  "score": 1.4465820577250654,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15246261409232012,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.15227491666557885,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.016927914572875846,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01706126447600499,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 35,
+  "runtime_seconds": 115.95936408394482,
+  "error": null,
+  "timestamp": "2026-11-30T23:56:55.564941+00:00",
+  "source_sha256": "127c7b1aa515cca76ce1f120cf7ed00713307e27c8249ba40937aed0974d39e3"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "exp_012",
+  "parent": "exp_011",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nRanking final 3D exchange donors by loss of local face connectivity will\nlower step-4 compliance on at least one development seed and improve the\ncontroller's normalized mean best compliance by more than 1e-9 from\nexp_011's 1.3100162446321573. I predict all 20 proposals will remain feasible\nunder the existing five proposals per case and seed.\n\nAt 75% volume in exp_011, step 4 reduced 3D compliance from 0.014200580 to\n0.014152597 on seed 11 and from 0.014425758 to 0.014219872 on seed 29. This\nsupports retaining the two contact-preserving additions. In exp_010, a\ndonor penalty based on occupied opposing faces improved the final seed-29\nproposal relative to exp_007 (0.014206478 versus 0.014241248) but worsened\nseed 11 (0.014237368 versus 0.014161324). An occupied face pair can still\nhave a short route around a donor, and contacts on different axes can\nalso lose their local connection when that donor is removed.\n\nFor each eligible donor, remove it from its one-cell halo and find which\nof its occupied face neighbors can still reach each other within that\nhalo. Add the second-highest component peak strain energy to the donor's\nown energy, with zero penalty when there is only one component or no\ncontacts. Rank donors against the current proposed geometry, including\nthe candidate addition, and keep the global face-connectivity check.\n\nCompare both 3D step-4 compliance values and the normalized mean against\nexp_011 at full precision. Use the 2D traces and 3D steps 0\u20133 as controls,\nand record feasibility and occupied fraction for all proposals.",
+  "score": 1.3100162446321573,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15057378366819996,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.14822551110300866,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014152596930492152,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014219871846576995,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 255,
+  "runtime_seconds": 84.83435087499674,
+  "error": null,
+  "timestamp": "2026-12-01T00:20:39.517996+00:00",
+  "source_sha256": "2b756972f4cab2640936c35c80c69cd7f1ecaaceb3e0d73451fa5d5bb5f2ba59"
+}

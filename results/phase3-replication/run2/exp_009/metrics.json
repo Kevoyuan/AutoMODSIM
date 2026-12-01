@@ -1,0 +1,40 @@
+{
+  "id": "exp_009",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Widthwise mirror exchanges in late 3D refinement\n\nIn accepted exp_003, both 3D seeds entered step 4 at 0.014113187551585582\nN\u00b7mm. Their final proposals rose to 0.01458884 and 0.01459626 N\u00b7mm at\n75% volume. Exp_007's through-connection scoring reduced both final\nvalues to 0.01412962 N\u00b7mm, still above the entering incumbent. These\ntraces motivate trying a coordinated move across the beam width under\nthe same proposal limit.\n\nWhen the 3D domain and pads are reflection-symmetric across the width,\nenumerate exchanges of whole reflection groups from the incumbent and\nits void. Prefer two-cell groups so an exchange reinforces both sides\nand preserves any existing widthwise symmetry. Rank equal-size exchanges\nby net energy-informed priority and net energy-weighted axial face\nsupport incident to the exchanged cells. Evaluate gained support on the\nexchanged geometry and submit the highest-ranked connected move of the\npreferred size. Apply this at step 4, with the accepted refinement as\nfallback. The 2D and earlier 3D proposals provide controls.\n\nTest both development cases with seeds 11 and 29 using five proposals\nper run. Predict all 20 proposals remain feasible and at least one final\n3D proposal improves on its entering incumbent. The primary criterion\nis a normalized mean best compliance reduction greater than 1e-9 from\n1.2738852424783464, with a feasible result in all four runs. Compare both\nfinal 3D compliances against exp_003 and exp_007 using controller results.",
+  "score": 1.2737448225570083,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1415146651513969,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.143009223096981,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014106768355181553,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 195,
+  "runtime_seconds": 152.35873404191807,
+  "error": null,
+  "timestamp": "2026-12-01T00:10:16.622929+00:00",
+  "source_sha256": "16d095939fc6d0c46907119bfa503917d9aa55acb343c82c3125e19e985728a0"
+}

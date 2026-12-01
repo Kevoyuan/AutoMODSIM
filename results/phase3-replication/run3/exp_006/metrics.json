@@ -1,0 +1,40 @@
+{
+  "id": "exp_006",
+  "parent": "exp_004",
+  "strategy": "external",
+  "hypothesis": "# Discount shared energy evidence within a 3D exchange batch\n\nAt 75% volume, exp_004 evaluated all 20 proposals. In 3D, seed 29 rose\nfrom 0.01708288 at step 1 to 0.01714083 at step 2. In exp_002, seed 11\nrose from 0.01628440 at step 2 to 0.01814382 at step 3. The 3D bests\nin exp_004 averaged 0.016011152785, above exp_000's mean of\n0.014735196675. Exp_003 broadened the energy neighborhood and was\ndiscarded. Exp_005 penalized loss of inter-section contact during the\ninitial carve and raised opening compliance on both seeds.\n\nA single occupied cell can supply high energy evidence to several\ncandidate additions in the same batch. This can spend multiple exchanges\nreinforcing one region based on the same measurement. Hypothesis: selecting\nadditions sequentially and halving the score contribution of each selected\ncandidate's two strongest occupied face neighbors for subsequent picks\nwill spread reinforcement across more distinct energy sources and lower\nmean best 3D compliance. The 0.5 discount is a heuristic. The initial\ncarve, exchange sizes, removal scoring and 2D algorithm provide controls.\n\nTest against exp_004 using the existing five proposal slots per case and\nseeds 11 and 29. Predict 20 feasible proposals, matching opening 3D\ncompliance and matching 2D traces. Predict mean best 3D compliance below\n0.016011152785 and normalized mean best compliance below\n1.3392010094394216. Compare best compliance and the count of incumbent\nimprovements per 3D seed. Compliance predictions await controller FEM.",
+  "score": 1.3440010437102208,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1388608558149202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13798239917786484,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.01623166812661466,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01601006753583228,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 135,
+  "runtime_seconds": 125.20219275006093,
+  "error": null,
+  "timestamp": "2026-12-01T00:05:07.427813+00:00",
+  "source_sha256": "5e09a24586b9308ee2d2aa3c12323f673e90341636ce57b28e85eb73a5eb0a89"
+}

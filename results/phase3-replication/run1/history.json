@@ -1,0 +1,692 @@
+[
+  {
+    "id": "exp_000",
+    "parent": null,
+    "strategy": "random",
+    "hypothesis": "Uniformly sampling flange, web and taper weights can find a feasible low-compliance layout.",
+    "score": 1.4088021628580274,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16560351639041704,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16560351639041704,
+        "feasible_rate": 0.6
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014279457665465903,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01519093518372604,
+        "feasible_rate": 0.8
+      }
+    ],
+    "fem_calls": 15,
+    "cumulative_fem": 15,
+    "runtime_seconds": 12.160360166919418,
+    "error": null,
+    "timestamp": "2026-11-30T23:54:59.601171+00:00",
+    "source_sha256": "bb40681ab2049b189c98bd25e583fe15b8cbbab3f7e95937c93e001fe2ea9aee"
+  },
+  {
+    "id": "exp_001",
+    "parent": "exp_000",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nConnected erosion ranked by a cantilever bending proxy, followed by small\nenergy-guided exchanges around the best evaluated mask, will yield feasible\nproposals at all five steps on both development cases and seeds 11 and 29.\nWith the same proposal limits, it will reduce the controller's normalized\nmean best compliance below 1.4088021618580274.\n\nThe random baseline lost five of 20 proposals to disconnected solids, with\ntwo losses on each 2D seed and one on 3D seed 29. At the same 0.75 volume\nfraction, feasible 2D proposals ranged from 0.1656035 to 0.3044399 in\ncompliance. Feasible 3D proposals ranged from 0.0142795 to 0.0254832.\nThe recorded reactions point along the second coordinate, so the initial\nranking favors material farther from the neutral axis for bending in that\ndirection, especially toward the root. A shear floor and a preference for\nremoving exposed cells temper that ranking. After an evaluation, measured\ncell energy protects highly loaded material, and nearby energy ranks candidate\nadditions. Each removal is checked for face connectivity.\n\nCompare per-proposal feasibility and each case/seed's best compliance through\nthe controller. The baseline best values for seeds 11 and 29 respectively\nwere 0.1656035 and 0.1656035 in 2D, and 0.0142795 and 0.0151909 in 3D.\nThe all-proposal feasibility prediction fails if any proposal is rejected.\nThe improvement prediction fails if the normalized mean drops by at most\n1e-9 or any case/seed has no feasible result.",
+    "score": 1.4465820577250654,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15246261409232012,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.15227491666557885,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.016927914572875846,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01706126447600499,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 35,
+    "runtime_seconds": 115.95936408394482,
+    "error": null,
+    "timestamp": "2026-11-30T23:56:55.564941+00:00",
+    "source_sha256": "127c7b1aa515cca76ce1f120cf7ed00713307e27c8249ba40937aed0974d39e3"
+  },
+  {
+    "id": "exp_002",
+    "parent": "exp_000",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nRanking cell removal by its effect on the entire cross-section will improve the\n3D starting designs while preserving the feasibility gains of connected erosion.\nAt the existing five proposals per case and seed, I predict 20 feasible\nproposals, first-proposal 3D compliance below 0.020 on both seeds, and a\ncontroller normalized mean best compliance below 1.4088021618580274.\n\nAt a volume fraction of 0.75, the previous connected erosion experiment\nstarted at 0.0363216 compliance on both 3D seeds and recovered to 0.0169279\nand 0.0170613. The random baseline found 0.0142795 and 0.0151909. In 2D,\nconnected erosion improved the best results to 0.1524626 and 0.1522749\nfrom 0.1656035 on both seeds. It also avoided the five disconnected proposals\nseen in the random baseline. The 3D recovery over the five proposals suggests\nthat spending fewer evaluations on repairing the first layout could matter.\n\nThe proposal minimizes a section proxy combining inverse centroidal bending\ninertia weighted by squared distance to the loaded end, inverse area for shear,\nand a preference for continuity along the span. It estimates the loaded end\nfrom the axial pad counts and uses the observed second-coordinate load\ndirection. Recomputing the centroid and inertia after each deletion penalizes\nunbalanced thinning and weak sections. Step 2 independently constructs a\nlayout with higher shear and continuity weights. Other later proposals make\nvolume-preserving exchanges around the incumbent, combining the section\nproxy with measured cell energy and adjacent energy when ranking additions.\n\nEvaluate through the controller on both development cases and seeds 11 and 29.\nRecord first-proposal compliance, feasibility at each step, the best compliance\nfor each case and seed, and the normalized mean. Each prediction fails if its\nthreshold is missed. Controller retention still depends on feasible results\nfor all case-seed pairs and a normalized improvement greater than 1e-9.",
+    "score": 1.4437376151077146,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16751845226364298,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16751845226364298,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.015519595466116162,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.015143914843017173,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 55,
+    "runtime_seconds": 121.58384400000796,
+    "error": null,
+    "timestamp": "2026-11-30T23:58:57.158318+00:00",
+    "source_sha256": "5b79e4dd03641599479a20876c07189899ad7c335d7a16bd74f43ea29af2126c"
+  },
+  {
+    "id": "exp_003",
+    "parent": "exp_000",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nA spanwise tapered layout with a smooth central groove, followed by\nvolume-preserving exchanges guided by spatially smoothed strain energy, will\nproduce 20 feasible proposals and reduce normalized mean best compliance\nbelow 1.4088021618580274 under the existing five proposals per case and seed\n(11 and 29). I predict first-proposal 3D compliance below 0.020 on both seeds\nand best 2D compliance below 0.1656035164 on both seeds.\n\nThe random baseline lost five proposals to disconnected solids. At 75%\nvolume, its two first 3D proposals reached 0.0146029 and 0.0151909. The\nsection-based experiment started at 0.0224119 and 0.0223162 and finished at\n0.0155196 and 0.0151439. Its 2D best was 0.1675185 on both seeds, while the\nearlier cellwise erosion experiment improved from 0.2722210 to 0.1524626\nand 0.1522749. These traces motivate a better initial shape and reserving\nlater steps for energy-guided refinement.\n\nThe initial ranking retains outer bending fibers and more material near the\nmounting end. It favors a smooth central cut away from the pads, with a\nwidthwise bias toward retaining a central web in 3D. Later steps diffuse\nmeasured energy across face neighbors to rank adjacent void cells and give\nnew material priority during erosion. Exchange batches shrink with step,\nand step 2 tests a steeper taper with lower energy weight. Deletions require\nface connectivity throughout.\n\nUse the controller to record every proposal's feasibility, first 3D\ncompliance, each 2D best compliance, and the normalized mean. Each\nprediction fails if its stated threshold is missed.",
+    "score": 1.620994333641102,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.17480493193071822,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.19039731802666182,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.017792586654557543,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.017792586654557543,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 75,
+    "runtime_seconds": 110.8363212919794,
+    "error": null,
+    "timestamp": "2026-12-01T00:00:48.003731+00:00",
+    "source_sha256": "ed5f71a9f86142c5f3946f5b8fce0706a7d45ff54da5ede6c77f744c48b92ac1"
+  },
+  {
+    "id": "exp_004",
+    "parent": "exp_000",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nConnectivity-constrained repair of baseline seeds, followed by paired\nstrain-energy-guided cell exchanges, will yield 20 feasible proposals and\nlower normalized mean best compliance below 1.4088021618580274 with the\nexisting five proposals per case and seed. I predict best 2D compliance\nbelow 0.1656035164 on both seeds and retention of first-proposal 3D\ncompliance below 0.016 on both seeds.\n\nThe baseline lost five proposals to disconnected solids, including the\nfirst proposal on each 2D seed. Its first 3D proposals were already strong\nat 0.0146029 and 0.0151909. Experiment 001 reached 0.1524626 and 0.1522749\nin 2D with energy-guided exchanges, but its 3D runs started at 0.0363216\nand ended at 0.0169279 and 0.0170613. Experiment 002 also finished above\nthe baseline normalized mean despite making all 20 proposals feasible.\nThese results motivate keeping the baseline's feasible 3D starting masks\nand testing measured-energy refinement from them.\n\nRepair erodes a connected domain toward each baseline seed, checking\nconnectivity after every deletion and prioritizing deletion outside the seed.\nAn intact seed at target volume passes through unchanged. In subsequent\nproposals, the maximum neighboring log-scaled energy and a contact term\nrank additions. Measured energy and neighborhood energy rank donor cells.\nEach trial addition stays in place while the algorithm searches for a\nvolume-balancing deletion that preserves connectivity. The 3D proposal at\nstep 2 retains a baseline exploration slot because the baseline's best 3D\nseed-11 result, 0.0142795, appeared at that step.\n\nTest through the controller on both development cases and seeds 11 and 29.\nRecord proposal feasibility, first 3D compliance, best compliance for each\ncase and seed, and normalized mean best compliance. Each prediction fails\nif its threshold is missed. Controller retention still requires a feasible\nresult for every case and seed and a normalized improvement greater than 1e-9.",
+    "score": 1.3167501866753064,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15057378366819996,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14822551110300866,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014279457665465903,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.0144008484621472,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 95,
+    "runtime_seconds": 126.16032466699835,
+    "error": null,
+    "timestamp": "2026-12-01T00:02:54.176019+00:00",
+    "source_sha256": "05d168ff4d3a4c9cb2708f7273d7f7a494ca0654e59af343b61971629948e2c1"
+  },
+  {
+    "id": "exp_005",
+    "parent": "exp_004",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nReplacing the final 3D exchange batch with at most two spatially separated, contact-preserving exchanges will reduce best compliance on at least one 3D seed and lower normalized mean best compliance by more than 1e-9 from exp_004's 1.3167501866753064. All 20 proposals should remain feasible under the existing five-proposal limit per case and seed.\n\nIn exp_004, the final 3D proposals had compliance 0.01490775 and 0.01572895 for seeds 11 and 29. Both were worse than their entering incumbents of 0.01427946 and 0.01440085. The same final exchange improved both 2D incumbents, from 0.15465040 to 0.15057378 and from 0.15420305 to 0.14822551. This motivates restricting the change to the final 3D proposal.\n\nThe revised exchange ranks void cells by the sum of their two strongest occupied face-contact energies. It retains an addition's occupied contacts while removing a low-energy non-pad donor, subject to a connectivity check. A second addition cannot share those contacts. The smaller batch tests whether concentrating changes on supported additions and limiting simultaneous deletions improves late refinement.\n\nUse the controller on both development cases and seeds 11 and 29 with the existing budget. Compare final 3D proposal compliance with each entering incumbent, confirm feasibility and reproduction of the earlier proposals and 2D results, and compare normalized mean best compliance with exp_004.",
+    "score": 1.3115564420117378,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15057378366819996,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14822551110300866,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014161323766243655,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01428155403389203,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 115,
+    "runtime_seconds": 96.4202846250264,
+    "error": null,
+    "timestamp": "2026-12-01T00:04:30.632216+00:00",
+    "source_sha256": "deea46dc953dd5d11a2bdb6f7893dbcfc3d74c8478d412c8ed9de896103261c2"
+  },
+  {
+    "id": "exp_006",
+    "parent": "exp_005",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nConnecting disconnected 2D seed regions with paths that minimize the number\nof added cells before trimming to the volume cap will improve the starting\nlayout and leave more of the five-proposal budget for refinement.\n\nIn exp_005, both 2D seeds started at 0.77588249 compliance with a 0.75\nvolume fraction and a 55.28 MPa 95th-percentile stress. The first energy\nexchange reduced compliance to 0.25574827 on both seeds. The final bests\nwere 0.15057378 and 0.14822551 for seeds 11 and 29. The equal-volume\nimprovement suggests that placement of material in the initial repair is\nworth testing. The existing repair starts from the entire domain and\nprioritizes preserving sampled cells. The new repair first connects sampled\nregions with minimum-added-cell paths, then prioritizes exposed original\ncells for deletion. Each deletion preserves pad inclusion and face\nconnectivity. This aims to retain the sampled layout while making the\nmaterial cost of reconnection explicit.\n\nUnder the existing controller budget, predict first-proposal 2D compliance\nbelow 0.25574827 on both seeds, 20 feasible proposals, and a normalized mean\nbest compliance more than 1e-9 below exp_005's 1.3115564420117378. Compare\nper-proposal feasibility, occupied fraction, first-proposal compliance,\neach case and seed's best compliance, and the normalized mean. Each\nprediction fails if its threshold is missed. The 3D proposal sequence is\na control and should reproduce exp_005.",
+    "score": 1.3962743476585198,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.16775967603794392,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.16775967603794392,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014161323766243655,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.01428155403389203,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 135,
+    "runtime_seconds": 111.04245445900597,
+    "error": null,
+    "timestamp": "2026-12-01T00:06:21.692423+00:00",
+    "source_sha256": "0894f40829d8866427d63b366f8537b70a0ae24e732de9a79df9f0f7a5cedac4"
+  },
+  {
+    "id": "exp_007",
+    "parent": "exp_005",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nWhen a sampled 3D design at step 2 is disconnected, use that proposal to\nreinforce gaps in the evaluated incumbent. I predict that the resulting\nseed-29 step-2 compliance will beat its entering incumbent of 0.01484461\nand that the normalized mean best compliance will improve by more than\n1e-9 from exp_005's 1.3115564420117378. I expect all 20 proposals to remain\nfeasible at the existing five proposals per case and seed.\n\nAt 75% volume in exp_005, the 3D step-2 proposal reached 0.01427946 on\nseed 11 and 0.05765483 on seed 29. Seed 29's sampled layout was disconnected\nin exp_000. In exp_005, the final two contact-preserving exchanges improved\nthe 3D seed-29 incumbent from 0.01440085 to 0.01428155. These traces motivate\nusing the disconnected exploration slot for a small exchange that joins\noccupied material across gaps in the current layout.\n\nRank vacant frontier cells by the sum of the weaker occupied-face energy\nacross each opposing pair of faces. Break ties by the existing two-contact\nenergy score, which also ranks candidates when no opposing pair has positive\nenergy. Place up to two spatially separated additions and preserve their\noccupied contacts while removing low-energy donors. Check face connectivity\nafter each deletion and preserve the pads and volume cap.\n\nUse the controller on both development cases and seeds 11 and 29. Record the\nstep-2 operation, the entering incumbent and proposal compliance, feasibility\nand volume at every step, and the final normalized mean. Compare the 2D\ntraces and the 3D seed-11 trace with exp_005 as controls. The step-2 prediction\nrequires the gap-reinforcement branch to trigger for seed 29 and beat its\nentering incumbent. Overall retention follows the existing controller rule.",
+    "score": 1.3106747437779689,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15057378366819996,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14822551110300866,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014161323766243655,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014241247828919735,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 155,
+    "runtime_seconds": 222.9097470000852,
+    "error": null,
+    "timestamp": "2026-12-01T00:10:04.611944+00:00",
+    "source_sha256": "d589934bfa860049f2a9c30330b0ca4671f3531c6736495c62398f9c13ea5001"
+  },
+  {
+    "id": "exp_008",
+    "parent": "exp_007",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nAt 3D step 3, filling two adjacent vacancies as a single exchange will\nimprove compliance on at least one development seed relative to exp_007's\nstep-3 proposal. I predict 20 feasible proposals and a normalized mean\nbest compliance below 1.3106747427779689 with five proposals per case and\nseed (11 and 29).\n\nIn exp_007, both 3D step-3 proposals occupied 75% of the domain. Seed 11\nregressed from 0.01427946 to 0.01454710, while seed 29 improved from\n0.01453442 to 0.01428175. The final two contact-preserving exchanges\nimproved both incumbents to 0.01416132 and 0.01424125. The 2D step-3\nexchange improved both seeds, so this experiment targets 3D step 3.\n\nIndependent frontier rankings can miss pairs of vacancies that together\nconnect energetic occupied regions. Each vacancy in the pair must have\nits own occupied face contact. The weaker of the two strongest contact\nenergies ranks the pair. Both additions enter together, with their face\ncontacts protected while low-energy donors are removed. A failed\ndeletion sequence discards the entire pair. If no pair can be placed,\nthe existing step-3 exchange is used.\n\nUse the controller to record the operation, feasibility, volume fraction\nand compliance for each proposal, and compare the final normalized mean\nagainst exp_007. The step-3 prediction requires a paired exchange to\nbeat 0.01454710 for seed 11 or 0.01428175 for seed 29, using the full\nprecision in evidence.json. The normalized mean and feasibility\npredictions are evaluated separately under the existing retention rule.",
+    "score": 1.3128116703067212,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15057378366819996,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14822551110300866,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014173673078085303,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.0143265865869639,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 175,
+    "runtime_seconds": 130.2315481249243,
+    "error": null,
+    "timestamp": "2026-12-01T00:12:14.973154+00:00",
+    "source_sha256": "3f2d2f1f8a8396f853a6fbf362fa1bf9e3b2853814a460833886b03a033abdbc"
+  },
+  {
+    "id": "exp_009",
+    "parent": "exp_007",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nRecomputing local support after each cell swap in the final 2D proposal\nwill lower final-proposal compliance on at least one development seed\nwithout worsening best compliance on either 2D seed. I predict 20 feasible\nproposals and a normalized mean best compliance below 1.3106747427779689,\nusing the existing five proposals per case and seed.\n\nIn exp_007, the last 2D exchange reduced compliance from 0.15465040 to\n0.15057378 on seed 11 and from 0.15420305 to 0.14822551 on seed 29, all at\n75% volume. The existing final exchange ranks the full batch once, so later\nswaps use priorities computed before earlier changes to cell support.\nThe new exchange uses the same swap budget and the incumbent's measured\nenergies. After each successful swap, it recomputes occupied face counts.\nA vacant cell gains priority when it borders energetic cells with few\noccupied neighbors. A donor incurs a higher removal cost when its removal\nwould reduce support for those cells. Each addition keeps its strongest\noriginal contact, and each deletion preserves face connectivity.\n\nCompare per-proposal feasibility, occupied fraction, final-proposal\ncompliance and best compliance on both seeds against exp_007 at full\nprecision. The first four 2D proposals and all 3D proposals serve as\ncontrols. The controller applies its existing retention rule.",
+    "score": 1.3140258063814694,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15465039933982042,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14560137716937105,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014161323766243655,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014241247828919735,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 195,
+    "runtime_seconds": 132.53845604194794,
+    "error": null,
+    "timestamp": "2026-12-01T00:14:27.548336+00:00",
+    "source_sha256": "f5314c38dd99d12cac57c54b9187d264ca82dbf3ad3c767d4387ee4a8ced0aa7"
+  },
+  {
+    "id": "exp_010",
+    "parent": "exp_007",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nJointly ranking addition and removal pairs in the final 3D proposal will\nbeat exp_007's step-4 compliance on at least one seed and lower the\nnormalized mean best compliance by more than 1e-9 from 1.3106747437779689.\nI predict all 20 proposals will remain feasible under the existing five\nproposals per case and seed.\n\nAt 75% volume in exp_007, the two contact-preserving swaps reduced 3D\ncompliance from 0.014279458 to 0.014161324 on seed 11 and from 0.014281748\nto 0.014241248 on seed 29. The accepted algorithm first ranks additions\nby contact energy, then takes the lowest-energy feasible donor. A donor\nwith low measured energy can still sit between two energetic occupied\nfaces. Removing it may weaken a local load path while leaving the body\nface-connected.\n\nKeep the two-swap limit and the existing sum of the two strongest contact\nenergies as the addition benefit. Score each feasible pair by this benefit\nminus the donor's energy and the sum of the weaker face energy along each\noccupied opposing pair through the donor. Recompute the rankings after\neach swap, protect retained addition contacts, and check face connectivity\nbefore committing. The opposing-face term is a geometric proxy for load\npath continuity whose effect on compliance the controller will test.\n\nCompare step-4 compliance against exp_007 at full precision on both 3D\nseeds. Use both 2D traces and 3D steps 0\u20133 as controls. Record feasibility,\noccupied fraction, and final normalized mean under the existing controller\nretention rule.",
+    "score": 1.3115776119914098,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15057378366819996,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14822551110300866,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014237367626044273,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014206477944590696,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 215,
+    "runtime_seconds": 139.84713129210286,
+    "error": null,
+    "timestamp": "2026-12-01T00:16:47.422448+00:00",
+    "source_sha256": "d22f2e0d7640c388db104b9b6a64aedff3f2e3a4024150256e10f971e876d00a"
+  },
+  {
+    "id": "exp_011",
+    "parent": "exp_007",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nA single energy-weighted bypass at 3D step 3 will improve step-3\ncompliance on both development seeds relative to exp_007 and lower\nnormalized mean best compliance by more than 1e-9 from 1.3106747437779689.\nI predict all 20 proposals will remain feasible.\n\nIn exp_007, the 3D step-3 batch increased compliance on seed 11 from\n0.014279458 to 0.014547099 and reduced it on seed 29 from 0.014534418 to\n0.014281748. Both proposals used 75% volume. The smaller, contact-preserving\nstep-4 exchanges then reached 0.014161324 and 0.014241248. Exp_010's\nalternative donor ranking at step 4 improved seed 29 but lost more on\nseed 11, increasing the normalized mean to 1.3115776119914098.\n\nFor each frontier vacancy at step 3, consider each pair of opposing occupied\nfaces. Adding the vacancy creates a two-edge path between them. Rank\nvacancies by the sum of the weaker endpoint energy for each pair times\nthe fraction of its current shortest occupied path saved. Break ties by\ncontact energy. This favors a connection between two energetic regions\nthat currently communicate through a detour. Protect all attachment\ncontacts while selecting a low-energy donor and verify face connectivity.\n\nCompare step-3 compliance at matched occupied fraction and final best\ncompliance on both seeds under the existing five-proposal budget. The 2D\ntraces and 3D steps 0\u20132 are controls. Step 4 uses the existing algorithm and\ncan receive a different incumbent. Apply the controller's retention rule.",
+    "score": 1.3100162446321573,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15057378366819996,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14822551110300866,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014152596930492152,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014219871846576995,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 235,
+    "runtime_seconds": 147.21970295801293,
+    "error": null,
+    "timestamp": "2026-12-01T00:19:14.653511+00:00",
+    "source_sha256": "cb5ab985b7055fb10884668de0ba9baa07d449438c8880bdba86deee0e7b301b"
+  },
+  {
+    "id": "exp_012",
+    "parent": "exp_011",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nRanking final 3D exchange donors by loss of local face connectivity will\nlower step-4 compliance on at least one development seed and improve the\ncontroller's normalized mean best compliance by more than 1e-9 from\nexp_011's 1.3100162446321573. I predict all 20 proposals will remain feasible\nunder the existing five proposals per case and seed.\n\nAt 75% volume in exp_011, step 4 reduced 3D compliance from 0.014200580 to\n0.014152597 on seed 11 and from 0.014425758 to 0.014219872 on seed 29. This\nsupports retaining the two contact-preserving additions. In exp_010, a\ndonor penalty based on occupied opposing faces improved the final seed-29\nproposal relative to exp_007 (0.014206478 versus 0.014241248) but worsened\nseed 11 (0.014237368 versus 0.014161324). An occupied face pair can still\nhave a short route around a donor, and contacts on different axes can\nalso lose their local connection when that donor is removed.\n\nFor each eligible donor, remove it from its one-cell halo and find which\nof its occupied face neighbors can still reach each other within that\nhalo. Add the second-highest component peak strain energy to the donor's\nown energy, with zero penalty when there is only one component or no\ncontacts. Rank donors against the current proposed geometry, including\nthe candidate addition, and keep the global face-connectivity check.\n\nCompare both 3D step-4 compliance values and the normalized mean against\nexp_011 at full precision. Use the 2D traces and 3D steps 0\u20133 as controls,\nand record feasibility and occupied fraction for all proposals.",
+    "score": 1.3100162446321573,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15057378366819996,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14822551110300866,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014152596930492152,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014219871846576995,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 255,
+    "runtime_seconds": 84.83435087499674,
+    "error": null,
+    "timestamp": "2026-12-01T00:20:39.517996+00:00",
+    "source_sha256": "2b756972f4cab2640936c35c80c69cd7f1ecaaceb3e0d73451fa5d5bb5f2ba59"
+  },
+  {
+    "id": "exp_013",
+    "parent": "exp_011",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nAt 3D step 3, scoring a one-cell bypass across perpendicular as well as\nopposing occupied faces will lower compliance on at least one development\nseed relative to exp_011. I predict all 20 proposals will remain feasible and\nthe normalized mean best compliance will improve by more than 1e-9 from\n1.3100162446321573.\n\nAt 75% volume in exp_011, the opposing-face bypass reduced compliance from\n0.014279457665465903 to 0.014200579962965856 on seed 11 and from\n0.014534417565951497 to 0.014425757690137566 on seed 29. The final best\nvalues were 0.014152596930492152 and 0.014219871846576995, respectively.\nExp_012's final-step donor penalty produced identical compliance traces,\nso this experiment changes which vacancy receives material at step 3.\n\nFor each frontier vacancy, score every unordered pair of occupied faces\nwith positive energy. Multiply the weaker contact energy by the fraction\nof the shortest occupied path that a two-edge route through the vacancy\nwould save, then sum across pairs. A perpendicular pair with an existing\ntwo-edge route contributes zero. This tests whether longer detours around\nmissing corners identify useful reinforcement. Break ties by contact energy\nand cell coordinates. Keep the existing donor order, contact protection,\nconnectivity check and one-cell exchange limit.\n\nUse both 2D traces and 3D steps 0\u20132 as controls. Compare step-3 compliance\nat matched occupied fraction, final best compliance on both seeds and the\nnormalized mean under the existing controller budget. Step 4 can receive\na different incumbent. Check feasibility and occupied fraction throughout.",
+    "score": 1.3100162446321573,
+    "decision": "discard",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.15057378366819996,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14822551110300866,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014152596930492152,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014219871846576995,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 275,
+    "runtime_seconds": 158.51299554202706,
+    "error": null,
+    "timestamp": "2026-12-01T00:23:18.056172+00:00",
+    "source_sha256": "6e00a49a68ec1bbd80b64ba8f6a4e0972c6452c9220592a534f777f1c5682ed6"
+  },
+  {
+    "id": "exp_014",
+    "parent": "exp_011",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nAdding cross-section bending leverage to the final 2D energy-guided exchange\nwill lower best compliance on at least one development seed while matching\nor improving the best on the other. Under the existing five proposals per\ncase and seed (11 and 29), I predict 20 feasible proposals and a normalized\nmean best compliance improvement greater than 1e-9 from exp_011's\n1.3100162446321573.\n\nIn exp_011, the final 2D proposal reduced compliance from 0.15465040 to\n0.15057378 on seed 11 and from 0.15420305 to 0.14822551 on seed 29. Both\nstayed at 75% occupancy. The seed 11 proposal also increased 95th-percentile\nstress from 20.99 to 22.30 MPa. In exp_009, updating face-contact priorities\nimproved seed 29 to 0.14560138, but seed 11 retained its entering best of\n0.15465040. Local contact counts omit how far a cell lies from its section's\ncentroid, which determines its contribution to the section's second moment\nof area.\n\nThe final 2D proposal estimates each addition's moment gain and each donor's\nmoment loss from the incumbent section, including the centroid shift. It\nranks additions higher and makes donors harder to remove as their relative\nmoment change grows, alongside the existing strain-energy priorities.\nThe existing swap budget and connectivity checks still apply.\n\nCompare final-proposal compliance, best compliance, feasibility, and\noccupied fraction against exp_011. Check the first four 2D proposals and all\n3D proposals against the same reference traces as controls.",
+    "score": 1.2946216659034202,
+    "decision": "keep",
+    "cases": [
+      {
+        "case": "cantilever_2d",
+        "seed": 11,
+        "best": 0.14687880250594884,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_2d",
+        "seed": 29,
+        "best": 0.14524787909352352,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 11,
+        "best": 0.014152596930492152,
+        "feasible_rate": 1.0
+      },
+      {
+        "case": "cantilever_3d",
+        "seed": 29,
+        "best": 0.014219871846576995,
+        "feasible_rate": 1.0
+      }
+    ],
+    "fem_calls": 20,
+    "cumulative_fem": 295,
+    "runtime_seconds": 97.7447786249686,
+    "error": null,
+    "timestamp": "2026-12-01T00:24:55.830390+00:00",
+    "source_sha256": "702284e5f316a8c913f400ca912fbb70df76f4213bec2260c4074420f3ec4e88"
+  },
+  {
+    "id": "exp_015",
+    "parent": "exp_014",
+    "strategy": "external",
+    "hypothesis": "# Hypothesis\n\nJointly ranking 2D addition and removal pairs at step 4 by their net effect on\nsection bending stiffness will lower best compliance on at least one of\ndevelopment seeds 11 and 29. With five proposals per case and seed, I predict\n20 feasible proposals and a normalized mean best compliance more than 1e-9\nbelow exp_014's 1.2946216659034202.\n\nIn exp_014, the step-4 section-weighted exchange reduced compliance from\n0.15465040 to 0.14687880 on seed 11 and from 0.15420305 to 0.14524788 on seed 29\nat 75% volume. Its separate addition and removal scores use the entering\nsection geometry for the entire batch. An addition and removal in the same\nsection can shift its centroid together, so those separate scores can misrank\nthe pair. The new exchange scores the net change in inverse second moment for\neach affected section, weighted by its measured energy, and updates the\nsection geometry after each accepted swap. It retains the incumbent-derived\nlocal energy terms. Compare the seed-level best scores against 0.14687880 and\n0.14524788, and use the controller's aggregate to judge the prediction.",
+    "score": null,
+    "decision": "discard",
+    "cases": [],
+    "fem_calls": 0,
+    "cumulative_fem": 295,
+    "runtime_seconds": 88.58584162499756,
+    "error": "ValueError external editor exited with status 1",
+    "timestamp": "2026-12-01T00:26:24.452361+00:00",
+    "source_sha256": "06fbd4908c9aafc97c84e35e654eafb7063bf33af3ac0ade41de96648eb39728"
+  },
+  {
+    "id": "exp_016",
+    "parent": "exp_014",
+    "strategy": "external",
+    "hypothesis": "External proposal failed before declaring a hypothesis.",
+    "score": null,
+    "decision": "discard",
+    "cases": [],
+    "fem_calls": 0,
+    "cumulative_fem": 295,
+    "runtime_seconds": 16.46874124999158,
+    "error": "ValueError external editor exited with status 1",
+    "timestamp": "2026-12-01T00:26:40.968801+00:00",
+    "source_sha256": "702284e5f316a8c913f400ca912fbb70df76f4213bec2260c4074420f3ec4e88"
+  },
+  {
+    "id": "exp_017",
+    "parent": "exp_014",
+    "strategy": "external",
+    "hypothesis": "External proposal failed before declaring a hypothesis.",
+    "score": null,
+    "decision": "discard",
+    "cases": [],
+    "fem_calls": 0,
+    "cumulative_fem": 295,
+    "runtime_seconds": 13.389495249954052,
+    "error": "ValueError external editor exited with status 1",
+    "timestamp": "2026-12-01T00:26:54.368408+00:00",
+    "source_sha256": "702284e5f316a8c913f400ca912fbb70df76f4213bec2260c4074420f3ec4e88"
+  },
+  {
+    "id": "exp_018",
+    "parent": "exp_014",
+    "strategy": "external",
+    "hypothesis": "External proposal failed before declaring a hypothesis.",
+    "score": null,
+    "decision": "discard",
+    "cases": [],
+    "fem_calls": 0,
+    "cumulative_fem": 295,
+    "runtime_seconds": 11.687169582932256,
+    "error": "ValueError external editor exited with status 1",
+    "timestamp": "2026-12-01T00:27:06.075649+00:00",
+    "source_sha256": "702284e5f316a8c913f400ca912fbb70df76f4213bec2260c4074420f3ec4e88"
+  },
+  {
+    "id": "exp_019",
+    "parent": "exp_014",
+    "strategy": "external",
+    "hypothesis": "External proposal failed before declaring a hypothesis.",
+    "score": null,
+    "decision": "discard",
+    "cases": [],
+    "fem_calls": 0,
+    "cumulative_fem": 295,
+    "runtime_seconds": 18.064845290966332,
+    "error": "ValueError external editor exited with status 1",
+    "timestamp": "2026-12-01T00:27:24.152211+00:00",
+    "source_sha256": "702284e5f316a8c913f400ca912fbb70df76f4213bec2260c4074420f3ec4e88"
+  },
+  {
+    "id": "exp_020",
+    "parent": "exp_014",
+    "strategy": "external",
+    "hypothesis": "External proposal failed before declaring a hypothesis.",
+    "score": null,
+    "decision": "discard",
+    "cases": [],
+    "fem_calls": 0,
+    "cumulative_fem": 295,
+    "runtime_seconds": 16.91426266601775,
+    "error": "ValueError external editor exited with status 1",
+    "timestamp": "2026-12-01T00:27:41.083636+00:00",
+    "source_sha256": "702284e5f316a8c913f400ca912fbb70df76f4213bec2260c4074420f3ec4e88"
+  }
+]

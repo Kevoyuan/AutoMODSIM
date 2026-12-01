@@ -1,0 +1,40 @@
+{
+  "id": "exp_007",
+  "parent": "exp_005",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nWhen a sampled 3D design at step 2 is disconnected, use that proposal to\nreinforce gaps in the evaluated incumbent. I predict that the resulting\nseed-29 step-2 compliance will beat its entering incumbent of 0.01484461\nand that the normalized mean best compliance will improve by more than\n1e-9 from exp_005's 1.3115564420117378. I expect all 20 proposals to remain\nfeasible at the existing five proposals per case and seed.\n\nAt 75% volume in exp_005, the 3D step-2 proposal reached 0.01427946 on\nseed 11 and 0.05765483 on seed 29. Seed 29's sampled layout was disconnected\nin exp_000. In exp_005, the final two contact-preserving exchanges improved\nthe 3D seed-29 incumbent from 0.01440085 to 0.01428155. These traces motivate\nusing the disconnected exploration slot for a small exchange that joins\noccupied material across gaps in the current layout.\n\nRank vacant frontier cells by the sum of the weaker occupied-face energy\nacross each opposing pair of faces. Break ties by the existing two-contact\nenergy score, which also ranks candidates when no opposing pair has positive\nenergy. Place up to two spatially separated additions and preserve their\noccupied contacts while removing low-energy donors. Check face connectivity\nafter each deletion and preserve the pads and volume cap.\n\nUse the controller on both development cases and seeds 11 and 29. Record the\nstep-2 operation, the entering incumbent and proposal compliance, feasibility\nand volume at every step, and the final normalized mean. Compare the 2D\ntraces and the 3D seed-11 trace with exp_005 as controls. The step-2 prediction\nrequires the gap-reinforcement branch to trigger for seed 29 and beat its\nentering incumbent. Overall retention follows the existing controller rule.",
+  "score": 1.3106747437779689,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15057378366819996,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.14822551110300866,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014161323766243655,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014241247828919735,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 155,
+  "runtime_seconds": 222.9097470000852,
+  "error": null,
+  "timestamp": "2026-12-01T00:10:04.611944+00:00",
+  "source_sha256": "d589934bfa860049f2a9c30330b0ca4671f3531c6736495c62398f9c13ea5001"
+}

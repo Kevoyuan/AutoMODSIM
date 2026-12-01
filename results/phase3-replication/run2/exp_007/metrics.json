@@ -1,0 +1,40 @@
+{
+  "id": "exp_007",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Net through-connection scoring for the final 3D exchange\n\nBoth 3D runs in accepted exp_003 reached 0.014113187551585582 N\u00b7mm\nat step 3. Their final proposals increased compliance to 0.01458884\nand 0.01459626 N\u00b7mm at the same 75% volume. The final paired exchanges\nin exp_004 reduced those regressions to 0.01415310 N\u00b7mm for both seeds.\nThe two-cell additions in exp_006 brought both to 0.01414639 N\u00b7mm.\nNeither revision improved the entering incumbent.\n\nAn exchange can create a through-connection centered on an existing\nneighbor or destroy one centered away from the donor. Starting at step\n4 in 3D, score each frontier addition and non-pad donor together. Use\nthe existing energy-informed priority difference plus the net change\nin energy-weighted opposing face pairs across all affected occupied\ncenters. Take the highest-ranked face-connected exchange under the\nvolume cap. Keep the existing initialization, early 3D refinement,\nand 2D proposals as controls.\n\nWith the original five proposals per run on both cases and seeds 11\nand 29, predict all 20 proposals are feasible and at least one final\n3D proposal improves on its entering incumbent. Compare the final 3D\nproposals to exp_003, exp_004, and exp_006. The primary criterion is a\nnormalized mean best compliance improvement greater than 1e-9 from\n1.2738852424783464 with a feasible result in all four runs. The\ncontroller measures compliance.",
+  "score": 1.2738852424783464,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1415146651513969,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.143009223096981,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 155,
+  "runtime_seconds": 88.99224216700532,
+  "error": null,
+  "timestamp": "2026-12-01T00:05:24.668018+00:00",
+  "source_sha256": "913221438ab6bd9a155809a7692139ad379abd06a51cda5333d94709959819cd"
+}

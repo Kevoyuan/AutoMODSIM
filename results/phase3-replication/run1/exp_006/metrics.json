@@ -1,0 +1,40 @@
+{
+  "id": "exp_006",
+  "parent": "exp_005",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nConnecting disconnected 2D seed regions with paths that minimize the number\nof added cells before trimming to the volume cap will improve the starting\nlayout and leave more of the five-proposal budget for refinement.\n\nIn exp_005, both 2D seeds started at 0.77588249 compliance with a 0.75\nvolume fraction and a 55.28 MPa 95th-percentile stress. The first energy\nexchange reduced compliance to 0.25574827 on both seeds. The final bests\nwere 0.15057378 and 0.14822551 for seeds 11 and 29. The equal-volume\nimprovement suggests that placement of material in the initial repair is\nworth testing. The existing repair starts from the entire domain and\nprioritizes preserving sampled cells. The new repair first connects sampled\nregions with minimum-added-cell paths, then prioritizes exposed original\ncells for deletion. Each deletion preserves pad inclusion and face\nconnectivity. This aims to retain the sampled layout while making the\nmaterial cost of reconnection explicit.\n\nUnder the existing controller budget, predict first-proposal 2D compliance\nbelow 0.25574827 on both seeds, 20 feasible proposals, and a normalized mean\nbest compliance more than 1e-9 below exp_005's 1.3115564420117378. Compare\nper-proposal feasibility, occupied fraction, first-proposal compliance,\neach case and seed's best compliance, and the normalized mean. Each\nprediction fails if its threshold is missed. The 3D proposal sequence is\na control and should reproduce exp_005.",
+  "score": 1.3962743476585198,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.16775967603794392,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.16775967603794392,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014161323766243655,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.01428155403389203,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 135,
+  "runtime_seconds": 111.04245445900597,
+  "error": null,
+  "timestamp": "2026-12-01T00:06:21.692423+00:00",
+  "source_sha256": "0894f40829d8866427d63b366f8537b70a0ae24e732de9a79df9f0f7a5cedac4"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "exp_012",
+  "parent": "exp_011",
+  "strategy": "external",
+  "hypothesis": "# Rank 3D incumbent exchanges by marginal shear flexibility\n\nAt 75% volume, exp_011 evaluated all 20 proposals. Compared with exp_010,\nits mean opening 3D compliance rose from 0.01562493 to 0.01587214,\nwhile its best 3D compliance improved for both seeds. Seed 11 reached\n0.01461961 in slot 3, then regressed to 0.0146661 in slot 4. Seed 29\nreached 0.01438712 in slot 4. Exp_008's section-area preservation helped\nseed 29 relative to its parent, exp_004, but hurt seed 11. Section area alone\ndoes not identify the faces carrying shear within the section.\n\nA frontier cell can reinforce a high-energy neighbor while leaving the\nshear ligament unchanged. Rank 3D additions and deletions using both the\nincumbent energy heuristic and the marginal shared-face shear flexibility\nof the affected slice. Recompute the geometry term after each accepted\nedit so a batch accounts for its earlier changes. Use the carve's shear\nweight and cap the exchange contribution at 0.75 in normalized ranking\nunits. Preserve the opening carve and use the 2D runs as controls.\n\nWith the same five slots per case and seeds 11 and 29, predict 20 feasible\nproposals and mean best 3D compliance below 0.014503365, the exp_011 mean\nrounded to nine decimals. The controller's acceptance criterion remains a\nnormalized mean improvement greater than 1e-9 from 1.2732352966581244.\nCompare each 3D seed's best and its slot 1\u20134 compliance relative to the\nincumbent entering that slot to see whether the exchange ranking improves\nthe search across both seeds.",
+  "score": 1.3105288084415545,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1388608558149202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13798239917786484,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.015119245949442216,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.015592330386437125,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 255,
+  "runtime_seconds": 210.71301379206125,
+  "error": null,
+  "timestamp": "2026-12-01T00:20:35.373179+00:00",
+  "source_sha256": "ad6d1cc354063815db0a02133120c4834b1f55ce943adb290cfd446001488215"
+}

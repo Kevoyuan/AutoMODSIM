@@ -1,0 +1,40 @@
+{
+  "id": "exp_013",
+  "parent": "exp_011",
+  "strategy": "external",
+  "hypothesis": "# Adapt 3D exchange size to measured compliance gains\n\nExp_011 evaluated all 20 proposals at 75% volume. In 3D, seed 11\nimproved from 0.01472636 in slot 2 to 0.01461961 in slot 3, then\nregressed to 0.01466609 in slot 4. Seed 29 improved from 0.01505755\nto 0.01492593 and then to 0.01438712 over the same slots. Exp_012\nused the same opening designs and changed the exchange ranking, but\nits 3D bests worsened to 0.01511925 and 0.01559233.\n\nHypothesis: smaller exchanges after weak measured gains will improve\nmean best 3D compliance by making finer edits as the incumbent improves.\nKeep the accepted carve and energy ranking. Record the entering score and\nslot with each 3D exchange. When the preceding exchange became the\nincumbent, scale the scheduled batch by its fractional score gain divided\nby 1%, clipped to 50\u2013100%, then round to at least one cell. When the\nincumbent is an older recorded exchange, use half the scheduled batch.\nUse the scheduled size when feedback is unavailable. The 1% threshold\nand 50% floor are heuristics. Based on exp_011's gains, the first three\n3D exchange sizes should match the parent and the fourth should shrink\nfor both seeds. Seed 29's strong fourth-slot result is a direct test of\nwhether that shrinkage sacrifices a productive move.\n\nWith five slots per case and seeds 11 and 29, predict 20 feasible\nproposals, matching 3D openings and 2D traces, and mean best 3D\ncompliance below exp_011's 0.014503365 (rounded). Compare the fourth-slot\ncompliance against the entering incumbent and the parent for each seed.\nThe controller's normalized mean improvement threshold remains greater\nthan 1e-9 from 1.2732352966581244.",
+  "score": 1.2744018813493296,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1388608558149202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13798239917786484,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014619613428734777,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014440446240071436,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 275,
+  "runtime_seconds": 156.8020859590033,
+  "error": null,
+  "timestamp": "2026-12-01T00:23:12.194385+00:00",
+  "source_sha256": "85a9ec7c2f1bbf6902bf0a724e1272e9b32585364e2174bc7bc05b8bb1064bcc"
+}

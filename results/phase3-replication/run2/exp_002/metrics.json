@@ -1,0 +1,40 @@
+{
+  "id": "exp_002",
+  "parent": "exp_001",
+  "strategy": "external",
+  "hypothesis": "# Directional energy-guided swaps\n\nKeep the connected-pruning initialization from exp_001. Rank additions by the strongest sum of incumbent energy signals across the two faces on an axis, combined with the existing beam prior. A single occupied face supplies half of the directional signal that two equally energetic opposing faces supply. Use free neighbors when available so mandatory pad energies do not dominate an adjacent void. Rank removals primarily by measured cell energy, with a smaller contribution from the beam prior. Keep the connectivity check and reduce the exchange size to 2% of the target from step 3 onward.\n\nIn exp_001 all 20 proposals were feasible at 0.75 volume fraction. The first swap reduced 3D seed 11 compliance from 0.01649119 to 0.01477364 N\u00b7mm, but the next three proposals all had higher compliance. The last proposal also raised compliance from the incumbent best of 0.14300922 to 0.15927488 in 2D seed 29 and from 0.01447409 to 0.01536521 in 3D seed 29. These outcomes motivate testing whether favoring additions that connect energetic faces, retaining high-energy occupied cells, and moving less material late makes better use of the same proposal budget.\n\nRun both development cases with seeds 11 and 29 under the original limits. Predict all proposals remain feasible and normalized mean best compliance improves on 1.2962273794163797 by more than 1e-9. As a secondary check, predict fewer late proposals (steps 3 and 4) exceed the best compliance entering their step, compared with four of eight in exp_001. Record each proposal's feasibility and compliance and compare per-run bests at the end.",
+  "score": 1.307128508717964,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15230888672668402,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.1475603222263886,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.0140622342703374,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014065381210714434,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 55,
+  "runtime_seconds": 100.3679988749791,
+  "error": null,
+  "timestamp": "2026-11-30T23:58:11.301216+00:00",
+  "source_sha256": "8ed43031c66c12f962ccf1593f6962e041b2c547077a3fb76063edc79f9a9f1f"
+}

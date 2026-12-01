@@ -1,0 +1,40 @@
+{
+  "id": "exp_004",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Paired exchanges for late 3D refinement\n\nIn accepted experiment exp_003, all 20 proposals were feasible at 75% volume. Both 3D seeds reached a best of 0.014113187551585582 N\u00b7mm at step 3, then worsened to 0.01458884 and 0.01459626 N\u00b7mm at step 4, respectively. In exp_002, the smaller step-4 exchanges still regressed from step 3, but by roughly 0.3\u20130.4%, compared with 3.4% for both seeds in exp_003. Exp_002 also changed the ranking rules, so the batch-size effect remains unresolved.\n\nStarting at step 4 in 3D, score each candidate addition jointly with a non-pad donor. Evaluate the addition's opposing-face bonus after removing that donor, and check connectivity on the exchanged solid. This prevents a proposed addition from receiving credit for a face pair that its own donor would break. Limit the exchange to approximately 1% of the target and recompute scores between exchanges. Keep the existing initialization, early 3D proposals, and 2D logic to isolate the late-stage change.\n\nUnder the original proposal limits, test both development cases with seeds 11 and 29. Predict all 20 proposals will be feasible, both step-4 3D proposals will beat the corresponding exp_003 step-4 proposals, and at least one will improve on its entering incumbent. The primary success criterion is a normalized mean best compliance below the exp_003 score of 1.2738852424783464 by more than 1e-9, with a feasible result in all four runs. Compare proposal-level compliance and final per-run bests at full precision.",
+  "score": 1.2738852424783464,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1415146651513969,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.143009223096981,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 95,
+  "runtime_seconds": 70.28306216700003,
+  "error": null,
+  "timestamp": "2026-12-01T00:00:28.848652+00:00",
+  "source_sha256": "66713b62b398dc0be070209858539c74f7ee4d75bd31a19b247845f57b892e56"
+}

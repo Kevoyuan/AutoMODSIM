@@ -1,0 +1,40 @@
+{
+  "id": "exp_005",
+  "parent": "exp_004",
+  "strategy": "external",
+  "hypothesis": "# Preserve load-transfer area between adjacent 3D sections\n\nExp_004 was feasible on all 20 proposals. At the same 0.75 volume fraction,\nits 3D opening compliances were 0.01806277 and 0.01808786 for seeds 11 and 29,\nversus 0.01723498 and 0.01720183 in exp_002. Exp_004 recovered through\nincumbent exchanges and reached best values of 0.01602104 and 0.01600127.\nThe opening regression suggests testing whether the carve's slice-wise\nstiffness proxy misses how well adjacent sections transfer load.\n\nThe revised 3D carve includes the marginal increase in regularized\ninverse shared face area across each neighboring spanwise interface.\nA deletion that breaks a longitudinal face contact costs more when few\ncontacts remain. Recompute the affected slice and both neighboring slices\nafter each connected deletion. This should preserve more continuous\nload paths for the same material budget. The 2D traces serve as controls.\n\nWith the same five proposals per case and seeds 11 and 29, predict 20 feasible\nproposals, mean 3D opening compliance below 0.01807531934, and mean 3D best\ncompliance below 0.01601115279. Compare opening and best compliance per seed\nagainst exp_004. Aggregate acceptance requires normalized mean best\ncompliance below 1.3392010094394216.",
+  "score": 1.3510560429780663,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1388608558149202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13798239917786484,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.016380289041195602,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.0161839608734957,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 115,
+  "runtime_seconds": 94.3482804580126,
+  "error": null,
+  "timestamp": "2026-12-01T00:03:02.203823+00:00",
+  "source_sha256": "73691629be63afc9e81c7cf7e7b891e297dc3a4eeea0209d9479f12a42d25aec"
+}

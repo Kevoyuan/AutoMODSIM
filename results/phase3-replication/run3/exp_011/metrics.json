@@ -1,0 +1,40 @@
+{
+  "id": "exp_011",
+  "parent": "exp_010",
+  "strategy": "external",
+  "hypothesis": "# Measure shared faces in the 3D shear proxy\n\nThe accepted exp_010 lowered step-0 3D compliance from 0.01806277 and\n0.01808786 in exp_004 to 0.01555413 and 0.01569573 for seeds 11 and 29.\nIts best values reached 0.01464230 and 0.01455674. All 20 proposals\nwere feasible. Exp_005 penalized loss of spanwise overlap and raised\nboth opening compliances above 0.0209.\n\nExp_010 estimates the ligament at each interface between bending rows\nusing the smaller row's cell count. If the rows have material at\ndifferent width positions, that estimate overstates the area available\nto transfer shear. Use the actual number of shared faces and compute\nthe marginal flexibility separately for each proposed cell deletion.\nThis favors retaining an aligned ligament where the first moment\npredicts high shear flow. Keep the existing flexibility weights and\nthe 0.5-face floor so this comparison isolates the ligament estimate.\n\nWith the same five proposal slots per case and seeds 11 and 29,\npredict 20 feasible proposals, mean step-0 3D compliance below\n0.01562493, and normalized mean best compliance below 1.277442093034937\n(the exp_010 score less the required improvement). Compare the opening\nand best compliance per 3D seed and use the unchanged 2D traces as\ncontrols. A better opening mean with no aggregate improvement would\nsupport the initialization prediction alone.",
+  "score": 1.2732352966581244,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1388608558149202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13798239917786484,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014619613428734777,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014387116654187758,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 235,
+  "runtime_seconds": 128.7555253340397,
+  "error": null,
+  "timestamp": "2026-12-01T00:17:04.648090+00:00",
+  "source_sha256": "e4ae08ab02f6cfc11fd7dd605e4e719ad99622876bcc24d1492096b807af5d66"
+}

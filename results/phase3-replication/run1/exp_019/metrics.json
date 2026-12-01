@@ -1,0 +1,15 @@
+{
+  "id": "exp_019",
+  "parent": "exp_014",
+  "strategy": "external",
+  "hypothesis": "External proposal failed before declaring a hypothesis.",
+  "score": null,
+  "decision": "discard",
+  "cases": [],
+  "fem_calls": 0,
+  "cumulative_fem": 295,
+  "runtime_seconds": 18.064845290966332,
+  "error": "ValueError external editor exited with status 1",
+  "timestamp": "2026-12-01T00:27:24.152211+00:00",
+  "source_sha256": "702284e5f316a8c913f400ca912fbb70df76f4213bec2260c4074420f3ec4e88"
+}

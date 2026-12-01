@@ -1,0 +1,40 @@
+{
+  "id": "exp_003",
+  "parent": "exp_001",
+  "strategy": "external",
+  "hypothesis": "# Dynamic face-pair scoring for 3D refinement\n\nIn exp_001, all 20 proposals were feasible at 0.75 volume fraction. In 3D seed 11, compliance fell from 0.01649119 to 0.01477364 N\u00b7mm on the first swap, and all three later proposals exceeded that best. In exp_002, the 3D best improved for both seeds, to 0.01406223 and 0.01406538 N\u00b7mm, while both 2D bests regressed and the normalized mean rose from 1.29622738 to 1.30712851. That experiment changed several ranking and batch rules together, so its traces do not isolate the effect of directional scoring.\n\nKeep exp_001 initialization, 2D refinement, and exchange sizes. In 3D refinement, add a bonus to the existing priority for each axis with two occupied opposing face neighbors. Weight each pair by one plus the smaller of its neighbors' log-scaled incumbent energies, with a missing measurement contributing zero energy. Recompute the bonus after each addition and removal so newly completed pairs can affect subsequent choices. Use the same bonus to protect through-connections during removal, with an explicit face-connectivity check after each attempted deletion. The hypothesis is that favoring these local through-connections improves 3D stiffness under a fixed volume cap.\n\nTest both development cases with seeds 11 and 29 under the original per-run limits. Predict all 20 proposals remain feasible, both 3D bests beat the corresponding exp_001 values of 0.01477364 and 0.01447409 N\u00b7mm (compare at full precision), and the normalized mean best compliance falls below 1.2962273784163797. Compare per-step compliance against the incumbent entering that step to identify where gains occur. The 2D traces provide a control because their proposal logic is preserved.",
+  "score": 1.2738852424783464,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1415146651513969,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.143009223096981,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 75,
+  "runtime_seconds": 67.24817554105539,
+  "error": null,
+  "timestamp": "2026-11-30T23:59:18.555836+00:00",
+  "source_sha256": "d66a925e9f2f119813f5e3402faf41314c570620182ab5cdc4f51d5f1411d904"
+}

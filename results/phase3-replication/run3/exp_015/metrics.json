@@ -1,0 +1,15 @@
+{
+  "id": "exp_015",
+  "parent": "exp_014",
+  "strategy": "external",
+  "hypothesis": "# Use coupled bending stresses in the 3D shear proxy\n\nExp_014 evaluated all 20 proposals at 75% volume. Compared with exp_011, its\ncoupled bending carve improved both 3D openings to 0.015740492 and 0.015691003\nfor seeds 11 and 29. Seed 11 reached 0.014337863 in slot 4. Seed 29 regressed\nfrom 0.014708594 in slot 2 to 0.014797565 in slot 3 and finished at 0.014624609,\nabove its exp_011 best of 0.014387117.\n\nThe carve now uses the same lateral curvature correction as the bending\ntensor when estimating shear flow. For each candidate deletion, it integrates\nthe centered linear stress profile across the bending rows, including the\nwidth coordinate of the cells in each row. It divides the cumulative row\nmoment by the effective shear-proxy inertia and weights the squared flow by\nthe inverse shared-face count. For zero product of inertia the formula\nreduces to the prior shear estimate. Keep the existing energy exchanges and\nuse the 2D traces as controls.\n\nWith five proposal slots per case and seeds 11 and 29, predict 20 feasible\nproposals and mean best 3D compliance below the exp_014 mean of 0.014481236\n(rounded). Compare the opening and best compliance for each seed. The\nopening comparison tests the direct effect of the carve, and the best\ncompliance measures the result after the energy exchanges. The controller's\nnormalized mean improvement threshold remains greater than 1e-9 from\n1.2722671352318762.",
+  "score": null,
+  "decision": "discard",
+  "cases": [],
+  "fem_calls": 0,
+  "cumulative_fem": 295,
+  "runtime_seconds": 96.5231068340363,
+  "error": "ValueError external editor exited with status 1",
+  "timestamp": "2026-12-01T00:26:24.452491+00:00",
+  "source_sha256": "edd253c4d56e4a8e25b37b86219567fa669dfb3b5df5cd3475acf154a799e365"
+}

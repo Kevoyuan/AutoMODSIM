@@ -1,0 +1,7 @@
+# Paired exchanges for late 3D refinement
+
+In accepted experiment exp_003, all 20 proposals were feasible at 75% volume. Both 3D seeds reached a best of 0.014113187551585582 N·mm at step 3, then worsened to 0.01458884 and 0.01459626 N·mm at step 4, respectively. In exp_002, the smaller step-4 exchanges still regressed from step 3, but by roughly 0.3–0.4%, compared with 3.4% for both seeds in exp_003. Exp_002 also changed the ranking rules, so the batch-size effect remains unresolved.
+
+Starting at step 4 in 3D, score each candidate addition jointly with a non-pad donor. Evaluate the addition's opposing-face bonus after removing that donor, and check connectivity on the exchanged solid. This prevents a proposed addition from receiving credit for a face pair that its own donor would break. Limit the exchange to approximately 1% of the target and recompute scores between exchanges. Keep the existing initialization, early 3D proposals, and 2D logic to isolate the late-stage change.
+
+Under the original proposal limits, test both development cases with seeds 11 and 29. Predict all 20 proposals will be feasible, both step-4 3D proposals will beat the corresponding exp_003 step-4 proposals, and at least one will improve on its entering incumbent. The primary success criterion is a normalized mean best compliance below the exp_003 score of 1.2738852424783464 by more than 1e-9, with a feasible result in all four runs. Compare proposal-level compliance and final per-run bests at full precision.

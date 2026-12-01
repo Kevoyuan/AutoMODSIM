@@ -1,0 +1,15 @@
+{
+  "id": "exp_015",
+  "parent": "exp_014",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nJointly ranking 2D addition and removal pairs at step 4 by their net effect on\nsection bending stiffness will lower best compliance on at least one of\ndevelopment seeds 11 and 29. With five proposals per case and seed, I predict\n20 feasible proposals and a normalized mean best compliance more than 1e-9\nbelow exp_014's 1.2946216659034202.\n\nIn exp_014, the step-4 section-weighted exchange reduced compliance from\n0.15465040 to 0.14687880 on seed 11 and from 0.15420305 to 0.14524788 on seed 29\nat 75% volume. Its separate addition and removal scores use the entering\nsection geometry for the entire batch. An addition and removal in the same\nsection can shift its centroid together, so those separate scores can misrank\nthe pair. The new exchange scores the net change in inverse second moment for\neach affected section, weighted by its measured energy, and updates the\nsection geometry after each accepted swap. It retains the incumbent-derived\nlocal energy terms. Compare the seed-level best scores against 0.14687880 and\n0.14524788, and use the controller's aggregate to judge the prediction.",
+  "score": null,
+  "decision": "discard",
+  "cases": [],
+  "fem_calls": 0,
+  "cumulative_fem": 295,
+  "runtime_seconds": 88.58584162499756,
+  "error": "ValueError external editor exited with status 1",
+  "timestamp": "2026-12-01T00:26:24.452361+00:00",
+  "source_sha256": "06fbd4908c9aafc97c84e35e654eafb7063bf33af3ac0ade41de96648eb39728"
+}

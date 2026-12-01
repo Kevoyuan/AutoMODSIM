@@ -1,0 +1,40 @@
+{
+  "id": "exp_006",
+  "parent": "exp_003",
+  "strategy": "external",
+  "hypothesis": "# Two-cell axial reinforcement in late 3D refinement\n\nIn accepted exp_003, both 3D seeds reached 0.014113187551585582 N\u00b7mm\nat step 3. Step 4 increased compliance to 0.014588843077467684 and\n0.014596255538522108 N\u00b7mm for seeds 11 and 29 respectively, despite both\nproposals being feasible at 75% volume. Exp_004's smaller paired exchanges\nreduced both final compliances to 0.014153098495705809 N\u00b7mm but improved\nneither incumbent. A possible limitation is that adding cells individually\ncan overlook two adjacent void cells that together extend a spanwise rib.\n\nAt step 4 and later in 3D, consider adjacent void pairs along the span with\nat least one cell touching the incumbent. Rank each pair on the geometry\nwith both cells present, using the existing energy-informed priority and\nface-pair bonus plus a reward for occupied axial endpoints weighted by\ntheir measured energy. Keep those endpoints and the mandatory pads while\nremoving the lowest-priority connected donors under the volume cap. Test\none feasible pair per proposal. Initialization, the first three refinement\nsteps, and the 2D proposal logic follow exp_003.\n\nTest both development cases with seeds 11 and 29 at the original proposal\nlimits. Predict all 20 proposals remain feasible and at least one final\n3D proposal improves on its entering incumbent of 0.014113187551585582\nN\u00b7mm. The primary criterion is a normalized mean best compliance\nimprovement greater than 1e-9 from exp_003's 1.2738852424783464, with a\nfeasible result in every run. Compare final 3D proposals against the\nmatching exp_003 and exp_004 proposals to measure the effect of coordinated\nadditions. Compliance measurements come from the controller.",
+  "score": 1.2738852424783464,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1415146651513969,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.143009223096981,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 135,
+  "runtime_seconds": 119.7820238750428,
+  "error": null,
+  "timestamp": "2026-12-01T00:03:55.662985+00:00",
+  "source_sha256": "d388c41f069c9e5975684666ce6a2f6615201840f5a404f0ab0721cd4f70d7e3"
+}

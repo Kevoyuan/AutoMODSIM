@@ -1,0 +1,40 @@
+{
+  "id": "exp_009",
+  "parent": "exp_007",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nRecomputing local support after each cell swap in the final 2D proposal\nwill lower final-proposal compliance on at least one development seed\nwithout worsening best compliance on either 2D seed. I predict 20 feasible\nproposals and a normalized mean best compliance below 1.3106747427779689,\nusing the existing five proposals per case and seed.\n\nIn exp_007, the last 2D exchange reduced compliance from 0.15465040 to\n0.15057378 on seed 11 and from 0.15420305 to 0.14822551 on seed 29, all at\n75% volume. The existing final exchange ranks the full batch once, so later\nswaps use priorities computed before earlier changes to cell support.\nThe new exchange uses the same swap budget and the incumbent's measured\nenergies. After each successful swap, it recomputes occupied face counts.\nA vacant cell gains priority when it borders energetic cells with few\noccupied neighbors. A donor incurs a higher removal cost when its removal\nwould reduce support for those cells. Each addition keeps its strongest\noriginal contact, and each deletion preserves face connectivity.\n\nCompare per-proposal feasibility, occupied fraction, final-proposal\ncompliance and best compliance on both seeds against exp_007 at full\nprecision. The first four 2D proposals and all 3D proposals serve as\ncontrols. The controller applies its existing retention rule.",
+  "score": 1.3140258063814694,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15465039933982042,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.14560137716937105,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014161323766243655,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014241247828919735,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 195,
+  "runtime_seconds": 132.53845604194794,
+  "error": null,
+  "timestamp": "2026-12-01T00:14:27.548336+00:00",
+  "source_sha256": "f5314c38dd99d12cac57c54b9187d264ca82dbf3ad3c767d4387ee4a8ced0aa7"
+}

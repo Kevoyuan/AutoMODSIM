@@ -1,0 +1,40 @@
+{
+  "id": "exp_004",
+  "parent": "exp_002",
+  "strategy": "external",
+  "hypothesis": "# Cross-sectional stiffness during the 3D initial carve\n\nExp_002 evaluated all 20 proposals at the 0.75 volume fraction. Its\n3D opening compliances were 0.01723498 and 0.01720183 for seeds 11\nand 29, identical to exp_001. The exchanges brought the best values\nto 0.01628440 and 0.01608619, still above exp_000's 0.01427946 and\n0.01519094. Exp_003 changed the neighborhood energy estimate and\nfinished at 0.01630298 and 0.01615529. This iteration targets the\nstarting geometry.\n\nHypothesis: At fixed volume, ranking 3D carve deletions by their\nmarginal effect on section stiffness will lower the mean opening\ncompliance across both seeds. Static geometric ranking cannot tell\nwhen earlier deletions have already thinned a section. For each\nspanwise slice, estimate bending compliance from inverse centroidal\nsecond moment weighted by squared distance to the tip, with a small\narea regularizer. Add an inverse-area shear term and retain chord/web\npriority as a geometric bias. Recompute the affected section after\neach connected deletion. A slice that has already lost area or\nbending stiffness should become more expensive to thin further.\n\nUsing the existing five proposal slots per case and seeds 11 and 29,\npredict 20 feasible proposals, mean step-0 3D compliance below\n0.017218404, and mean best 3D compliance below 0.016185299.\nCompare step-0 and best compliance per seed with exp_002. The 2D\ntraces serve as controls and should match. Aggregate acceptance\nrequires normalized mean best compliance below 1.3468198816628988.\nThe section proxy assumes cantilever bending and shear dominate and\nits predictions will be tested by the controller.",
+  "score": 1.3392010104394216,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1388608558149202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13798239917786484,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.016021037756423103,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.016001267813644447,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 95,
+  "runtime_seconds": 102.5112885000417,
+  "error": null,
+  "timestamp": "2026-12-01T00:01:27.835916+00:00",
+  "source_sha256": "0a39b9230260e05a013ee84b1922c7c0d5eb34b1e280984ffa05ee545a73944d"
+}

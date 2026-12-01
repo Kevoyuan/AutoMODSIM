@@ -1,0 +1,40 @@
+{
+  "id": "exp_014",
+  "parent": "exp_011",
+  "strategy": "external",
+  "hypothesis": "# Account for coupled bending in the 3D initial carve\n\nExp_011 used all 20 proposal slots feasibly. Its 3D openings were\n0.0159102 and 0.0158341 for seeds 11 and 29. Later exchanges brought\nthose scores down to 0.01461961 in slot 3 and 0.01438712 in slot 4,\nrespectively. Exp_012 kept the openings and changed how exchanges were\nranked, raising mean best 3D compliance to 0.01535579. Exp_013 reduced\nlate exchange sizes and raised seed 29's best to 0.01444045. These\nresults motivate testing a change to the opening geometry while retaining\nthe accepted exchange heuristic.\n\nThe accepted carve estimates bending stiffness from a section's height\ndistribution. When material is distributed diagonally across the width,\nthe product of inertia couples vertical and lateral bending. For the\nsame height moment, that coupling increases flexibility under a vertical\nbending moment with free lateral curvature. Use the effective stiffness\nobtained by subtracting the squared product of inertia divided by the\nwidth moment. Retain the existing height regularizer and apply the same\nper-cell regularizer to the width moment. Recompute the centered moments\nfor each candidate deletion using the centroid shift. Keep the existing\nshear term, exchange algorithm, and 2D path.\n\nWith five proposal slots per case and seeds 11 and 29, predict 20 feasible\nproposals, mean opening 3D compliance below 0.01587214, and mean best 3D\ncompliance below 0.014503365, using the rounded exp_011 means. Compare\nopening and best compliance for each seed and use the 2D traces as\ncontrols. An opening gain alone supports the carve prediction only.\nThe controller's acceptance criterion remains a normalized mean\nimprovement greater than 1e-9 from 1.2732352966581244.",
+  "score": 1.2722671352318762,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1388608558149202,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13798239917786484,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014337862737721516,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014624608537143959,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 295,
+  "runtime_seconds": 95.61684329202399,
+  "error": null,
+  "timestamp": "2026-12-01T00:24:47.823238+00:00",
+  "source_sha256": "c3b53e59d073ad82c1348b840d261c2044faf1cf407ed6c636de294b308927a8"
+}

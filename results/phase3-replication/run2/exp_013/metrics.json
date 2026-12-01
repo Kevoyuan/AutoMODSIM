@@ -1,0 +1,40 @@
+{
+  "id": "exp_013",
+  "parent": "exp_010",
+  "strategy": "external",
+  "hypothesis": "# Account for axial face overlap in the final 2D exchange\n\nAt 75% volume, exp_010's final single-cell exchange reduced 2D compliance\nfrom 0.14297782 to 0.14126583 N\u00b7mm for seed 11 and from 0.14300922 to\n0.14041913 N\u00b7mm for seed 29. The corresponding stress p95 rose from\n20.814 to 20.905 MPa and from 20.043 to 20.160 MPa. Exp_011 reproduced\nthose results when it attempted an additional axial swap. In 3D, exp_012\nmade axial overlap stiffness the primary ranking term and both final\nproposals rose to 0.01420876 N\u00b7mm from their 0.01411319 N\u00b7mm incumbents.\n\nTest whether preserving axial face overlap as a secondary term improves\nthe final 2D single-cell exchange. Two adjacent sections can each have\ngood bending inertia while sharing few occupied faces for load transfer.\nAdd the reduction in a penalty of 0.10 times section height divided by\nthe number of shared occupied rows (floored at 0.5) to the existing\nsectional flexibility and energy gain. Recompute each affected interface\nonce using the combined addition and removal. Retain the connectivity\ncheck and equal-volume exchange.\n\nWith the same five proposals per run on both development cases and seeds\n11 and 29, predict all 20 proposals remain feasible and at least one final\n2D proposal beats its exp_010 counterpart. Compare normalized mean best\ncompliance to 1.2671950552712676 and apply the controller's improvement\nthreshold of greater than 1e-9 with feasible results in all four runs.\nThe first four proposals and both 3D runs are controls.",
+  "score": 1.2671950552712676,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.14126583453475375,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.14041912812606921,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014106768355181553,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 275,
+  "runtime_seconds": 139.9303392909933,
+  "error": null,
+  "timestamp": "2026-12-01T00:24:06.880450+00:00",
+  "source_sha256": "3dc88e061f6cd2c1e80973d8f3ca67dd942b70604f14e41f3a7f33230ed50335"
+}

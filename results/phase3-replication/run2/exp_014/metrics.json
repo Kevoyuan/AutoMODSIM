@@ -1,0 +1,40 @@
+{
+  "id": "exp_014",
+  "parent": "exp_010",
+  "strategy": "external",
+  "hypothesis": "# Joint ranking for the final 2D exchange\n\nAt 75% volume, exp_010's final single-cell exchange reduced compliance from\n0.14297782 to 0.14126583 N\u00b7mm for seed 11 and from 0.14300922 to 0.14041913\nN\u00b7mm for seed 29. Exp_011 reproduced both final values when it searched for\na second addition on the first addition's axial fiber. Exp_009's larger\nexchange had raised seed 29's final compliance to 0.15927488 N\u00b7mm. These\nresults motivate testing a two-cell move whose additions can reinforce\ndifferent sections and whose donors are evaluated together.\n\nAt step 4, expand the eight highest-ranked connected single-cell exchanges\nusing any second frontier addition and any other non-pad incumbent donor.\nEvaluate each pair relative to the entering incumbent, recomputing the\ncentroid, inertia and area of every affected section from the combined\nedits. Keep the existing energy term fixed to the entering incumbent.\nSubmit a connected two-cell exchange only if its proxy gain exceeds the\nbest connected single-cell gain. Both exchanges preserve occupied volume.\n\nWith five proposals per run on both development cases and seeds 11 and 29,\npredict all 20 proposals remain feasible and at least one final 2D\ncompliance improves on its exp_010 counterpart. Test whether normalized\nmean best compliance falls below 1.2671950552712676 by more than 1e-9,\nwith feasible results in all four runs. Steps 0\u20133 and both 3D runs serve as\ncontrols. Use controller compliance to evaluate the prediction.",
+  "score": 1.262547000833664,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.14105293147194944,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.13861738240829946,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014106768355181553,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014113187551585582,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 295,
+  "runtime_seconds": 122.03876329201739,
+  "error": null,
+  "timestamp": "2026-12-01T00:26:08.927442+00:00",
+  "source_sha256": "c7c65e680f7e534d7a38d47c6c0b06b095cdf89b387578194cff5ea76e470f8c"
+}

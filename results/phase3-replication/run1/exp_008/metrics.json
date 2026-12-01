@@ -1,0 +1,40 @@
+{
+  "id": "exp_008",
+  "parent": "exp_007",
+  "strategy": "external",
+  "hypothesis": "# Hypothesis\n\nAt 3D step 3, filling two adjacent vacancies as a single exchange will\nimprove compliance on at least one development seed relative to exp_007's\nstep-3 proposal. I predict 20 feasible proposals and a normalized mean\nbest compliance below 1.3106747427779689 with five proposals per case and\nseed (11 and 29).\n\nIn exp_007, both 3D step-3 proposals occupied 75% of the domain. Seed 11\nregressed from 0.01427946 to 0.01454710, while seed 29 improved from\n0.01453442 to 0.01428175. The final two contact-preserving exchanges\nimproved both incumbents to 0.01416132 and 0.01424125. The 2D step-3\nexchange improved both seeds, so this experiment targets 3D step 3.\n\nIndependent frontier rankings can miss pairs of vacancies that together\nconnect energetic occupied regions. Each vacancy in the pair must have\nits own occupied face contact. The weaker of the two strongest contact\nenergies ranks the pair. Both additions enter together, with their face\ncontacts protected while low-energy donors are removed. A failed\ndeletion sequence discards the entire pair. If no pair can be placed,\nthe existing step-3 exchange is used.\n\nUse the controller to record the operation, feasibility, volume fraction\nand compliance for each proposal, and compare the final normalized mean\nagainst exp_007. The step-3 prediction requires a paired exchange to\nbeat 0.01454710 for seed 11 or 0.01428175 for seed 29, using the full\nprecision in evidence.json. The normalized mean and feasibility\npredictions are evaluated separately under the existing retention rule.",
+  "score": 1.3128116703067212,
+  "decision": "discard",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.15057378366819996,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.14822551110300866,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014173673078085303,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.0143265865869639,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 175,
+  "runtime_seconds": 130.2315481249243,
+  "error": null,
+  "timestamp": "2026-12-01T00:12:14.973154+00:00",
+  "source_sha256": "3f2d2f1f8a8396f853a6fbf362fa1bf9e3b2853814a460833886b03a033abdbc"
+}

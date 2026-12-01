@@ -1,0 +1,30 @@
+[
+  {
+    "case": "cantilever_2d",
+    "seed": 11,
+    "initial": 0.16560351639041704,
+    "winner": 0.15012621553987854,
+    "contribution_pp": 2.5346446168540973
+  },
+  {
+    "case": "cantilever_2d",
+    "seed": 29,
+    "initial": 0.16560351639041704,
+    "winner": 0.15012621553987854,
+    "contribution_pp": 2.5346446168540973
+  },
+  {
+    "case": "cantilever_3d",
+    "seed": 11,
+    "initial": 0.014279457665465903,
+    "winner": 0.01414979399960875,
+    "contribution_pp": 0.20133364111757507
+  },
+  {
+    "case": "cantilever_3d",
+    "seed": 29,
+    "initial": 0.01519093518372604,
+    "winner": 0.01414979399960875,
+    "contribution_pp": 1.6166189975434377
+  }
+]

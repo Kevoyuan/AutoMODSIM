@@ -1,0 +1,40 @@
+{
+  "id": "exp_001",
+  "parent": "exp_000",
+  "strategy": "external",
+  "hypothesis": "# Connected pruning and energy-guided swaps\n\nStarting with a connected solid and pruning low-priority cells should yield feasible first proposals on both development cantilevers. Giving outer fibers more weight near the mounting end preserves bending stiffness where the bending moment is highest. Favoring a web toward the loaded end retains a path for shear. Later proposals use the incumbent's cell energy to prioritize adjacent additions and retain highly loaded cells while testing small, volume-neutral changes.\n\nThe random baseline lost five of 20 proposals to disconnected solids, including four in 2D. Feasible 2D proposals at the same 0.75 volume fraction ranged from 0.16560 to 0.30444 N\u00b7mm in compliance. The 3D seed 11 proposals ranged from 0.01428 to 0.02548 N\u00b7mm at that same fraction. This spread motivates refining the best observed layout instead of resampling flange, web and taper weights independently.\n\nTest on both development cases with seeds 11 and 29 under the original proposal limits. Predict zero disconnected proposals and a normalized mean best compliance below 1.4088021618580274, with a feasible result in all four runs. Record the first proposal's compliance and the best after refinement for each run to see whether the swaps improve on the starting layout.",
+  "score": 1.2962273794163797,
+  "decision": "keep",
+  "cases": [
+    {
+      "case": "cantilever_2d",
+      "seed": 11,
+      "best": 0.1415146651513969,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_2d",
+      "seed": 29,
+      "best": 0.143009223096981,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 11,
+      "best": 0.014773637681292588,
+      "feasible_rate": 1.0
+    },
+    {
+      "case": "cantilever_3d",
+      "seed": 29,
+      "best": 0.014474092253331527,
+      "feasible_rate": 1.0
+    }
+  ],
+  "fem_calls": 20,
+  "cumulative_fem": 35,
+  "runtime_seconds": 91.42537050007377,
+  "error": null,
+  "timestamp": "2026-11-30T23:56:30.916047+00:00",
+  "source_sha256": "d8aa093935ad3e17bd8e3c172731d5c1e303f29a407fbfe4859c40debe1d0efc"
+}
