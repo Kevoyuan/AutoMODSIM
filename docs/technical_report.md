@@ -87,6 +87,14 @@ Phase 7 在选定最终尺寸前冻结了策略、基线、预算及判读规则
 | L 型支架，单轴 | Hybrid-24 | 12.54% | 13.73% |
 | L 型支架，双轴 | Hybrid-24 | 25.26% | 25.79% |
 
+### 2.6 Phase 8 强非 LLM 对照、独立 `scikit-fem` 交叉验证与 Profiling
+
+在 [Phase 8](../results/phase8-controls/README.md) 中，我们新增三类强非 LLM 基线（专家手写 `expert_beso`、同参数空间无梯度 `parametric_search`、支持任意非矩形/穿孔域的 `general_simp`），引入全新穿孔算例 `holed_cantilever_z`（`11×6×3` 中心贯通孔），并对全部 25 个胜出掩码使用第三方开源库 `scikit-fem 12.0.2` 进行独立 P1 四面体与 Q1 六面体复算：
+
+1. **独立求解器精度验证**：25 个胜出掩码上 `scikit-fem` P1 与自研 `fem.py` 的最大相对柔度误差为 **`1.26e-12`**（机器精度），排除了内部刚度组装或面力积分存在系统性数值错误的可能。
+2. **强非 LLM 对照与跨单元族稳定性（24 次 FEM，0.5 mm）**：在 `rectangle_z`、`bracket_z`、`bracket_yz` 与 `holed_cantilever_z` 四个算例上，`phase6` 在 P1 四面体与独立 Q1 六面体双求解器上均位列第一（优于 `expert_beso` 3.7%–20.6% P1 / 4.2%–24.6% Q1，并首次在 L 型支架与穿孔域上直接击败同预算 `general_simp`）。在 `rectangle_yz` 上，P1 略倾向 `phase6`（`-0.54%`）而 Q1 略倾向 `general_simp`（`+0.63%`），与 Phase 7 的 `Within margin` 判定一致。
+3. **Profiling 与同墙钟预算（5.0 s 进程内）**：拆解 `rectangle_z` 24 次求解耗时发现，子进程模式下 **94%–98%** 的耗时来自每次提案拉起独立 `worker.py` 进程的启动开销（`phase6` 算法本身 24 次仅耗 `0.10 s`）。在 5.0 s 同墙钟进程内预算下，`expert_beso`（582 次求解）在 `bracket_z` 上将与 `phase6` 的差距缩小至 `0.6%`，进一步印证了自主发现算法的核心优势在于**低求解预算下的样本效率**。
+
 ---
 
 ## 3. 力学机理分析
