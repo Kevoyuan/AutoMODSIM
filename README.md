@@ -1,8 +1,6 @@
 # TopoResearch
 
-> Formerly **AutoMODSIM**.
-
-**Minimal CPU Framework for Autonomous Engineering Algorithm Research**
+**Minimal CPU Framework for Autonomous Topology Optimization Algorithm Research**
 
 Inspired by [Karpathy's autoresearch](https://github.com/karpathy/autoresearch), TopoResearch studies whether an AI agent can autonomously discover better *algorithms for generating structural designs*, rather than merely generating one structure. Everything runs on CPU using NumPy and SciPy, with zero model training, no GPU, and no hidden test server.
 
