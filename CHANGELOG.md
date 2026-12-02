@@ -1,7 +1,8 @@
 # Changelog
 
-## 2.1.0 — Phase 8 fixes, Phase 9 ablation & outer-loop controls, and container sandbox (2026-12-01)
+## 2.1.0 — Phase 8 fixes, Phase 9 ablation & outer-loop controls, container sandbox & final closeout docs (2026-12-02)
 
+- Refactored root `README.md` into a final research-project homepage with key findings, peak & mean benchmark tables, historical commit reproducibility guide, and data-driven publication figures (`docs/figures/`, `scripts/generate_readme_figures.py`); moved full CLI/adapter/Docker usage to `docs/usage.md` and updated `docs/technical_report.md` through Phase 9 (`v2.1.0`).
 - Unified manifest provenance and append-only archiving (`toporesearch/manifest.py`): added strict SHA-256 cache verification (`case`, `strategy`, `evaluator`, `seed`, `budget`, `runtime_seconds > 0`, `best.npz` mask digest) and non-overwriting run directories (`allocate_run_dir`), fixing Phase 8 cache reuse and overwriting bugs.
 - Fixed Phase 8 runtime profiling and wall-clock protocol (`toporesearch/engine.py`, `results/phase8-controls/run_study.py`): recorded per-step `worker_seconds`, `fem_seconds`, and `seconds`; reconciled `process_and_controller_overhead_s` directly with archived episodes; removed the 200-iteration cap on `GeneralSIMP` wall-clock runs; standardized `reference_beso` naming with Huang & Xie (2007/2010) attribution.
 - Generalized physics, cross-solver, and SIMP to non-cantilever boundary conditions (`toporesearch/problems.py`, `fem.py`, `cross_solver.py`, `baselines.py`): added `SimplySupportedProblem` and `MountingBracketProblem` (`<= 4.45e-12` P1 cross-solver match).
